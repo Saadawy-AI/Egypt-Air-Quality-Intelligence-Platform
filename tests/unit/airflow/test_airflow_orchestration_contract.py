@@ -57,7 +57,7 @@ def test_local_scheduler_can_reach_kafka_but_not_business_databases():
     assert "OLAP_PGDATABASE" not in scheduler["environment"]
 
 
-def test_airflow_dags_only_orchestrate_ingestion_and_databricks():
+def test_airflow_dags_orchestrate_ingestion_databricks_health_and_research_forecast():
     dags = ROOT / "05_Orchestration" / "Airflow" / "dags"
     names = {path.name for path in dags.glob("eaqi_*.py")}
     assert names == {
@@ -67,6 +67,7 @@ def test_airflow_dags_only_orchestrate_ingestion_and_databricks():
         "eaqi_platform_health.py",
         "eaqi_monthly_pm25_analytics.py",
         "eaqi_cams_eac4_gold_refresh.py",
+        "eaqi_five_day_research_forecast.py",
     }
     source = "\n".join(
         path.read_text(encoding="utf-8") for path in dags.glob("eaqi_*.py")

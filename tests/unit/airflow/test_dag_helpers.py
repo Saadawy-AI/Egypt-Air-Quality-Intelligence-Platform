@@ -42,6 +42,7 @@ def test_only_expected_orchestration_dags_exist():
         "eaqi_platform_health",
         "eaqi_monthly_pm25_analytics",
         "eaqi_cams_eac4_gold_refresh",
+        "eaqi_five_day_research_forecast",
     }
     assert "egypt_air_quality_backup" not in contracts
 
@@ -67,6 +68,19 @@ def test_cloud_pipeline_is_hourly_and_serialized():
         "publish_aqi_gold",
         "export_aqi_snapshot",
     }
+
+
+def test_five_day_research_forecast_is_daily_serialized_and_inference_only():
+    _, config, _ = _dag_contracts()["eaqi_five_day_research_forecast"]
+    assert config["schedule"] == "30 6 * * *"
+    assert config["catchup"] is False
+    assert config["max_active_runs"] == 1
+    source = (DAGS_DIR / "eaqi_five_day_research_forecast.py").read_text(
+        encoding="utf-8"
+    )
+    assert "BashOperator" in source
+    assert "publish_daily_eaqi_five_day_forecast.py" in source
+    assert "run_databricks_job" not in source
 
 
 def test_databricks_job_client_submits_and_polls(monkeypatch):

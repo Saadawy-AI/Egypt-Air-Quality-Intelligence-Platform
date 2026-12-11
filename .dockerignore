@@ -32,3 +32,6 @@ replay_pid*.log
 
 # Research model artifacts are provided by controlled bind mounts, not image layers.
 07_Machine_Learning/Models/
+
+# Local-only consolidation archive; never include historical copies in image contexts.
+.local_archive/

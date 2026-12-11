@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-labelledby="title desc">
+  <title id="title">EAQI mark</title>
+  <desc id="desc">A stylized sun over a skyline with flowing air-quality lines.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101d33"/>
+      <stop offset="1" stop-color="#07111f"/>
+    </linearGradient>
+    <linearGradient id="air" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#36c6b4"/>
+      <stop offset="1" stop-color="#69d5ef"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="224" height="224" rx="52" fill="url(#bg)"/>
+  <circle cx="164" cy="78" r="34" fill="#ffbd69"/>
+  <path d="M42 150V116h22v34h12V95h22v55h13v-25h18v25h12v-40h17v40h12v-23h19v23h14v14H42z" fill="#e6edf5" opacity=".96"/>
+  <path d="M42 169c24-15 45-15 68 0s44 15 68 0 35-14 44-9" fill="none" stroke="url(#air)" stroke-width="9" stroke-linecap="round"/>
+  <path d="M42 190c24-12 45-12 68 0s44 12 68 0 35-11 44-7" fill="none" stroke="url(#air)" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+  <circle cx="60" cy="72" r="5" fill="#69d5ef"/>
+  <circle cx="82" cy="54" r="3.5" fill="#69d5ef" opacity=".8"/>
+  <circle cx="103" cy="77" r="4" fill="#69d5ef" opacity=".65"/>
+</svg>

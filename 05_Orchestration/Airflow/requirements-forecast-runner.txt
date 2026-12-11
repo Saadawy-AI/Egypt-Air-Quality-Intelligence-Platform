@@ -1,0 +1,10 @@
+# Isolated runtime for the daily NOAA GFS -> EAQI five-day research forecast DAG.
+numpy==2.1.3
+pandas==2.2.3
+joblib==1.4.2
+scikit-learn==1.6.1
+catboost==1.2.8
+eccodes==2.50.1
+openpyxl==3.1.5
+shapely==2.2.0
+requests==2.32.5

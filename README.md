@@ -1,294 +1,193 @@
-# Egypt Air Quality Intelligence (EAQI)
+<!-- Project identity -->
+<p align="center">
+  <img src="docs/assets/eaqi-mark.svg" alt="Egypt Air Quality Intelligence logo" width="132">
+</p>
 
-An end-to-end data engineering and analytics platform for collecting, processing, validating, and presenting air-quality and weather information across Egypt's 27 governorates. The platform combines Python ingestion, Azure Event Hubs, Azure Databricks, PySpark, Delta Lake, Apache Airflow, and Streamlit. A separate research workspace evaluates multi-source pollutant forecasting without presenting unvalidated research models as production forecasts.
+<h1 align="center">Egypt Air Quality Intelligence</h1>
+<p align="center"><strong>EAQI · End-to-end air-quality data engineering for Egypt</strong></p>
+<p align="center">
+  Ingest · Stream · Process · Govern · Analyze · Monitor
+</p>
 
-> **Implementation snapshot — 11 December 2026**
-> The hourly governorate AQI monitoring path is operational and has completed a scheduled end-to-end refresh. Monthly PM2.5 analytics and CAMS EAC4 products are independently published and validated. The five-day ML forecast remains research-only and release-gated.
+<p align="center">
+  <a href="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/actions/workflows/ci.yml"><img src="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/actions/workflows/ci.yml/badge.svg?branch=main" alt="Continuous Integration"></a>
+  <a href="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/actions/workflows/security-secrets.yml"><img src="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/actions/workflows/security-secrets.yml/badge.svg?branch=main" alt="Secret scanning"></a>
+  <img src="https://img.shields.io/github/license/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2?color=blue" alt="MIT License">
+  <img src="https://img.shields.io/github/last-commit/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/main" alt="Last commit">
+  <img src="https://img.shields.io/badge/governorates-27-0f9d8a" alt="27 governorates">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Apache_Airflow-3.x-017CEE?logo=apacheairflow&logoColor=white" alt="Apache Airflow">
+  <img src="https://img.shields.io/badge/Apache_Spark-PySpark-E25A1C?logo=apachespark&logoColor=white" alt="Apache Spark">
+  <img src="https://img.shields.io/badge/Kafka-Azure_Event_Hubs-231F20?logo=apachekafka&logoColor=white" alt="Kafka and Event Hubs">
+  <img src="https://img.shields.io/badge/Azure-Databricks-0078D4?logo=databricks&logoColor=white" alt="Azure Databricks">
+  <img src="https://img.shields.io/badge/Delta_Lake-Lakehouse-00A36C" alt="Delta Lake">
+  <img src="https://img.shields.io/badge/Streamlit-Dashboards-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit">
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose">
+</p>
 
 ---
 
-## Contents
+## 🌍 Project overview
 
-- [Platform capabilities](#platform-capabilities)
-- [Architecture and data flow](#architecture-and-data-flow)
-- [Products and release status](#products-and-release-status)
-- [Technology stack](#technology-stack)
-- [Repository structure](#repository-structure)
-- [Cloud environment: Azure and Databricks](#cloud-environment-azure-and-databricks)
-- [Local development](#local-development)
-- [Data contracts and quality controls](#data-contracts-and-quality-controls)
-- [Testing and validation](#testing-and-validation)
-- [Security and operational guardrails](#security-and-operational-guardrails)
-- [Documentation index](#documentation-index)
-- [Current limitations and next engineering gates](#current-limitations-and-next-engineering-gates)
+EAQI is an end-to-end data engineering and analytics platform that collects, validates, processes, and publishes air-quality and weather information for **Egypt's 27 governorates**.
 
-## Platform capabilities
+The platform combines Python ingestion services, Kafka-compatible event transport, Azure Databricks, PySpark, Delta Lake, Apache Airflow, and Streamlit. It separates operational monitoring and published analytics from exploratory machine-learning work, with explicit data-quality contracts and release controls.
 
-- Ingests air-quality, weather, and station-observation data from Open-Meteo/CAMS Global, OpenAQ, and research sources including CAMS EAC4.
-- Uses Azure Event Hubs' Kafka endpoint as the cloud event transport.
-- Runs cloud Spark transformations as Databricks Jobs using PySpark and Delta Lake.
-- Implements a medallion data layout: **Bronze → Silver → Gold**.
-- Models monthly analytics and hourly AQI monitoring as separate Gold domains with distinct fact grains and quality contracts.
-- Uses Apache Airflow as the orchestration and cross-layer health-control plane.
-- Publishes validated, read-only consumer snapshots for Streamlit.
-- Provides a separate PostgreSQL OLTP operations console for service telemetry, alert/notification lifecycle, delivery attempts, Airflow DAG visibility, database diagnostics, and audit history.
-- Collects Docker service state through a restricted read-only socket proxy and records freshness-aware service history in OLTP.
-- Maintains point-in-time source lineage, data qualification, reproducible research cohorts, temporal validation, and fail-closed ML release gates.
-- Keeps PostgreSQL limited to operational OLTP and Airflow metadata; it is not the analytical warehouse.
+### What the platform delivers
 
-## Architecture and data flow
+- **Multi-source ingestion** from Open-Meteo / CAMS Global, OpenAQ, weather feeds, and CAMS EAC4 reanalysis.
+- **Event-driven transport** through Azure Event Hubs using the Kafka protocol, with local Kafka reserved for development and diagnostics.
+- **Distributed processing** in Azure Databricks using PySpark and Delta Lake.
+- **Medallion lakehouse** organization: Bronze → Silver → Gold.
+- **Workflow orchestration** with Airflow scheduling, retries, publication checks, and cross-layer health monitoring.
+- **Governed consumer outputs** through validated snapshots and Streamlit dashboards.
+- **Operational control plane** with service telemetry, notification lifecycle, audit history, and health visibility.
+- **Research governance** with source qualification, temporal validation, reproducible cohorts, and fail-closed ML release gates.
 
-### Cloud production/analytics path
+> [!IMPORTANT]
+> The five-day PM2.5 / PM10 model is a **research-only emulator**, not an approved operational forecast. Its targets are CAMS EAC4 modeled values rather than independent ground-station measurements. It is not promoted to Forecast Gold or represented as regulatory air-quality guidance.
 
-```text
-External data providers
-  ├── Open-Meteo Air Quality / CAMS Global
-  ├── Open-Meteo Weather
-  ├── OpenAQ station measurements
-  └── CAMS EAC4 reanalysis (qualified research / analytics workflows)
-                |
-                v
-      Python ingestion services
-      (normalization, validation,
-       response-vintage and lineage)
-                |
-                v
-      Azure Event Hubs (Kafka)
-                |
-                v
-      Apache Airflow orchestration
-      ├── source publishing
-      ├── Databricks job sequencing
-      ├── publication contract gates
-      └── platform health checks
-                |
-                v
-       Azure Databricks Serverless
-           PySpark + Delta Lake
-                |
-                v
-       ADLS Gen2 / Delta tables
-         Bronze -> Silver -> Gold
-                |
-        +-------+--------------------+
-        |                            |
-        v                            v
-  Monthly PM2.5 Gold            Hourly AQI Gold
-  Star Schema / ranking        current + 48h view
-        |                            |
-        v                            v
-  Validated JSON snapshot      Validated JSON snapshot
-        |                            |
-        +-------------+--------------+
-                      |
-                      v
-               Streamlit dashboards
+## 📊 Products and release status
+
+| Product | Status | Description |
+|---|---|---|
+| Governorate hourly AQI monitoring | Operational monitoring path | Provider-supplied AQI and pollutant sub-indices, with a validated 27-governorate / 48-hour consumer contract. |
+| Monthly PM2.5 analytics | Published analytics product | CAMS Global concentration summaries, dimensional facts, coverage checks, and governorate rankings. |
+| CAMS EAC4 historical analytics | Validated analytics workflow | Separate hourly, daily, and monthly reanalysis products. |
+| Seasonal air-quality trends | Exploratory analytics | Descriptive seasonal patterns from versioned CAMS EAC4 research extracts. |
+| Published AI forecast | Release-gated consumer | Displays only a separately validated and approved Forecast Gold snapshot. |
+| Five-day AI forecast research | Research only | Reproducible PM2.5 / PM10 inference experiment; not production approved. |
+
+### Interpretation and data quality
+
+- AQI values from CAMS Global are atmospheric model output, not ground-station observations or regulatory-certified measurements.
+- PM2.5 concentration and AQI are different measures and are not treated as interchangeable.
+- Source event time, provider retrieval time, model/run vintage, and publication time remain distinct in lineage.
+- The hourly AQI publication contract checks all 27 governorates and 48 consecutive future hours before export.
+- Monthly analytics uses a month × governorate × metric × source fact grain with explicit completeness checks.
+
+## 🏗️ Architecture
+
+### Cloud data path
+
+```mermaid
+flowchart LR
+    A[External providers<br/>Open-Meteo · OpenAQ · CAMS] --> B[Python ingestion<br/>Normalize · Validate · Lineage]
+    B --> C[Azure Event Hubs<br/>Kafka protocol]
+    C --> D[Azure Databricks<br/>PySpark]
+    D --> E[ADLS Gen2<br/>Delta Lake]
+    E --> F[Bronze → Silver → Gold]
+    F --> G[Validated snapshots]
+    G --> H[Streamlit dashboards]
+
+    O[Apache Airflow<br/>Schedules · Retries · Gates · Health] -. orchestrates .-> B
+    O -. submits and monitors .-> D
+    O -. validates publication .-> G
+    P[PostgreSQL OLTP] <--> Q[Operations API<br/>Telemetry · Alerts · Audit]
+    Q --> R[Platform Operations UI]
 ```
 
-### Local development and control plane
+### Runtime boundaries
 
-The local Docker Compose environment provides development Kafka/Spark services, application services, Airflow, its dedicated metadata PostgreSQL database, operational OLTP PostgreSQL, the control API, and Streamlit. Local Kafka and Spark are for development, diagnostics, and tests; they are **not** the production Event Hubs/Databricks/ADLS path.
+| Component | Responsibility |
+|---|---|
+| Apache Airflow | Orchestrates ingestion and Databricks workflows, validates publication contracts, and monitors platform health. |
+| Docker Compose | Owns the local container lifecycle. Airflow does not have unrestricted Docker control. |
+| Azure Event Hubs | Cloud event transport using the Kafka protocol. |
+| Local Kafka / Spark | Development, diagnostics, and isolated tests; not a substitute for the cloud production path. |
+| Databricks + Delta Lake | Distributed transformations and analytical storage. |
+| PostgreSQL | Operational OLTP and Airflow metadata only; it is not the analytical warehouse. |
+| Streamlit | Read-only consumer interface for validated analytics and operational views. |
 
-Airflow orchestrates the workflows; Docker Compose owns container lifecycle. The Streamlit analytics containers consume validated snapshots and do not query a PostgreSQL OLAP database.
+## 🖥️ Streamlit applications
 
-### Layer responsibility
+The main analytics interface is split into focused pages:
 
-| Layer | Main technology | Responsibility | Runtime boundary |
-|---|---|---|---|
-| Source adapters | Python | Provider API access, normalization, source metadata, lineage | Local/Airflow |
-| Event transport | Azure Event Hubs (Kafka protocol) | Durable cloud ingestion topics | Azure |
-| Orchestration | Apache Airflow | Scheduling, retries, job sequencing, health and publication gates | Docker |
-| Distributed processing | Azure Databricks Serverless / PySpark | Bronze, Silver, Gold transformations and validation | Azure |
-| Analytical storage | ADLS Gen2 / Delta Lake | Durable lakehouse tables and checkpoints | Azure |
-| Catalog/governance | Unity Catalog | Table discovery, metadata and governed access | Databricks workspace |
-| Operational data | PostgreSQL | Application operations and Airflow metadata only | Docker/local |
-| Consumer interface | Streamlit | Read-only validated analytics and monitoring | Docker/local |
+| Page | Purpose |
+|---|---|
+| [Live AQI Monitoring](09_Consumption/Streamlit/pages/01_Live_AQI_Monitoring.py) | Current and near-term AQI monitoring across governorates. |
+| [Five-Day AI Air Quality Forecast](09_Consumption/Streamlit/pages/02_Five_Day_AI_Air_Quality_Forecast.py) | Research-only five-day PM2.5 / PM10 experiment. |
+| [Published AI Air Quality Forecast](09_Consumption/Streamlit/pages/03_Published_AI_Air_Quality_Forecast.py) | Approved forecast snapshot consumer; requires release approval. |
+| [CAMS Global Forecast Explorer](09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Explorer.py) | CAMS Global forecast exploration. |
+| [Historical CAMS EAC4 Analysis](09_Consumption/Streamlit/pages/05_Historical_CAMS_EAC4_Analysis.py) | Historical reanalysis analytics. |
+| [Multi-Source Air Quality Analytics](09_Consumption/Streamlit/pages/06_Multi_Source_Air_Quality_Analytics.py) | Cross-source analytics and comparisons. |
+| [Seasonal Air Quality Trends](09_Consumption/Streamlit/pages/07_Seasonal_Air_Quality_Trends.py) | Seasonal and temporal patterns. |
+| [Platform Operations Center](09_Consumption/Streamlit/pages/03_Platform_Operations.py) | Platform health, services, alerts, notifications, and audit visibility. |
 
-## Products and release status
+## ⚙️ Airflow orchestration
 
-### 1. Governorate hourly AQI monitoring — operational
+The Airflow control plane currently discovers seven EAQI DAGs:
 
-- Provider: Open-Meteo Air Quality API, CAMS Global domain.
-- Geography: 27 Egyptian governorates.
-- Measures: provider-supplied US AQI and PM2.5, PM10, NO2, CO, O3, and SO2 sub-indices.
-- Gold fact grain: event instant × governorate × source × AQI standard.
-- Consumer contract: common model timestamp and the first 48 consecutive future hourly instants available for all 27 governorates.
-- Publication guard: 27 unique governorates, contiguous 48-hour coverage, and source retrieval age within the configured freshness limit (default 180 minutes).
-- Dashboard: `09_Consumption/Streamlit/pages/01_AQI_Monitoring.py`.
-- Snapshot: `06_Lakehouse_Storage/Analytics_Data/aqi_snapshot.json` (curated consumer artifact, versioned through Git LFS and refreshed by the validated export job).
+| DAG | Schedule / mode | Role |
+|---|---|---|
+| <code>eaqi_databricks_data_pipeline</code> | Hourly | Coordinates cloud source publishing, Bronze / Silver / Gold processing, and AQI snapshot export. |
+| <code>eaqi_local_ingestion</code> | Hourly | Local development-broker ingestion. |
+| <code>eaqi_platform_health</code> | Every 15 minutes | Read-only infrastructure probes and product snapshot checks. |
+| <code>eaqi_five_day_research_forecast</code> | Daily, 06:30 Africa/Cairo | Runs research inference and publishes the research dashboard snapshot. |
+| <code>eaqi_monthly_pm25_analytics</code> | Manual | Monthly PM2.5 analytics workflow. |
+| <code>eaqi_cams_eac4_gold_refresh</code> | Manual | CAMS EAC4 Gold refresh and validation. |
+| <code>eaqi_databricks_ml_training</code> | Manual, release-gated | Candidate training; remains fail-closed until required approvals and evidence exist. |
 
-**Latest verified recovery:** the already-scheduled Airflow run on 10 December completed source publishing, Bronze, Silver, AQI Gold, and snapshot export successfully. The refreshed snapshot contained 27 governorates and 1,944 series rows (27 × 48 × 1), with 48 common consecutive future hours. The subsequent scheduled health run passed all nine health checks. The 22.1-minute source age was the observed value at that validation time, not a permanent freshness guarantee. See [Airflow control-plane evidence](docs/architecture/AIRFLOW_CONTROL_PLANE_2026-12-10.md).
+Airflow coordinates data workflows and health checks. Docker Compose remains responsible for container lifecycle; this separation is intentional.
 
-**Interpretation caveat:** these AQI values are atmospheric model output, not ground-station observations or regulatory-certified measurements. The platform preserves the provider-supplied AQI; it does not derive an arithmetic national AQI from pollutant concentrations.
+## 🧰 Technology stack
 
-### 2. Monthly governorate PM2.5 analytics — published analytics product
-
-- Metric: PM2.5 concentration (µg/m³), based on CAMS Global model output.
-- Fact grain: month × governorate × metric × source.
-- Dimensions: date, governorate, metric, and data source.
-- Coverage in the validated published snapshot: 27 governorates × 12 months = 324 fact rows and 27 ranking rows.
-- Eligibility: all 12 months and at least 95% temporal and spatial coverage per month.
-- Ranking: computed using a PySpark window; it is not stored as a fact attribute.
-- Streamlit consumer: monthly analytics dashboard.
-
-**Interpretation caveat:** CAMS Global is atmospheric model output, not a ground monitoring station network or regulatory-certified observation.
-
-### 3. CAMS EAC4 analytics — independently validated workflow
-
-CAMS EAC4 reanalysis supports separate hourly/daily/monthly analytics and research datasets. Its Gold refresh and monthly verification are independent of the hourly AQI product and monthly CAMS Global ranking product. The current health workflow validates the exported EAC4 snapshot and its independent monthly verification before treating it as healthy.
-
-### 4. Seasonal CAMS EAC4 analytics — research / exploratory view
-
-- Dashboard: `09_Consumption/Streamlit/pages/07_Seasonal_Analytics.py`.
-- Shared analytics logic: `09_Consumption/Streamlit/seasonal_analytics.py`.
-- Uses the versioned 2024–2025 CAMS EAC4 research extract and provenance manifest from `06_Lakehouse_Storage/Analytics_Data/`.
-- Exposes governorate/season/period comparisons and seasonal profiles. The view is descriptive reanalysis analytics, not an operational forecast or station-observation product.
-
-### 5. Five-day PM2.5/PM10 forecast — research only; not production
-
-The repository contains research source qualification, point-in-time joins, feature engineering, temporal holdouts, candidate training, inference contracts, monitoring, and a gated Streamlit forecast interface.
-
-The operational release is **blocked by policy** until all required evidence gates pass, including complete five-day coverage, independent validation labels, acceptable holdout performance, a reproducible approved dataset manifest, and explicit release approval. A research model, research snapshot, or UI page does not imply an operational forecast. ML training remains disabled by default and its Airflow DAG is paused/manual.
-
-The current five-day research emulator is a separate 26-governorate experiment (Damietta excluded) with 104 archived weekly forecast origins and 81,120 cohort rows. Separate CatBoost models were trained for PM2.5 and PM10. Its held-out five-day smoke fixture contains 780 rows (26 × 5 × 3 periods × 2 pollutants) and is reproduced in CI from the real Git LFS artifacts.
-
-The targets are CAMS EAC4 modeled reanalysis values, not station measurements. Historical NOAA GFS provider publication/availability timestamps are not verified; point-in-time and operational forecast eligibility remain false. The model is therefore suitable for reproducible research evaluation only. It must not be advertised as a live five-day forecast or deployed to Forecast Gold. The production forecast dashboard continues to require its independent release-approved snapshot.
-
-
-## Technology stack
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python,azure,docker,postgres,git,github" alt="Core platform technologies">
+</p>
 
 | Area | Technologies |
 |---|---|
-| Languages | Python, SQL, YAML, JSON, Bicep |
-| Ingestion | Requests/HTTP clients, OpenAQ and Open-Meteo adapters, Kafka producer |
-| Streaming / messaging | Azure Event Hubs (Kafka protocol), local Kafka for development |
-| Processing | Azure Databricks Serverless, Apache Spark, PySpark |
-| Lakehouse | ADLS Gen2, Delta Lake, Bronze/Silver/Gold |
-| Governance | Unity Catalog |
+| Languages and formats | Python, SQL, YAML, JSON, Bicep |
+| Ingestion and transport | Requests, OpenAQ, Open-Meteo, Apache Kafka, Azure Event Hubs |
+| Distributed processing | Apache Spark, PySpark, Azure Databricks |
+| Lakehouse and governance | Delta Lake, ADLS Gen2, Unity Catalog |
 | Orchestration | Apache Airflow |
-| Application | Streamlit, Python HTTP control API |
+| Application and APIs | Streamlit, Python control API |
 | Operational persistence | PostgreSQL |
 | Infrastructure | Docker Compose, Azure Bicep |
-| Quality | Pytest, Ruff, schema/data-contract validation |
+| Quality and security | Pytest, Ruff, data-contract checks, Gitleaks |
 
-## Repository structure
+## 🗂️ Repository structure
 
-The numbered folders below are the canonical architecture navigation layer. Each folder links to the implementation, runtime configuration, datasets or evidence currently responsible for that capability.
+The numbered directories are the canonical capability map:
 
-~~~text
+```text
 .
-├── .github/
-│   └── workflows/
-├── 01_Data_Sources/
-├── 02_Data_Ingestion/
-├── 03_Data_Transport/
-├── 04_Big_Data_Processing/
-├── 05_Orchestration/
-├── 06_Lakehouse_Storage/
-├── 07_Machine_Learning/
-├── 08_Analytics/
-├── 09_Consumption/
-├── 10_Notifications/
-├── 11_Monitoring_Quality/
-├── 12_Infrastructure_DevOps/
-├── docs/                    # Architecture, guides, operations and dated evidence
-├── scripts/                 # Audits, builders, validators and maintenance tools
-├── tests/                   # Executable unit, integration, acceptance and PostgreSQL tests
-├── docker-compose*.yml      # Root Compose entry points
-├── pytest.ini               # Test configuration
-├── ruff.toml                # Lint/format configuration
-├── requirements-*.txt      # Root dependency sets
+├── 01_Data_Sources/              # Source registry and provider definitions
+├── 02_Data_Ingestion/             # API adapters, collectors, validation, lineage
+├── 03_Data_Transport/             # Kafka clients, schemas, security helpers
+├── 04_Big_Data_Processing/        # PySpark Bronze / Silver / Gold processing
+├── 05_Orchestration/              # Airflow DAGs and orchestration helpers
+├── 06_Lakehouse_Storage/          # Lakehouse contracts and curated artifacts
+├── 07_Machine_Learning/           # Research datasets, training, inference, evaluation
+├── 08_Analytics/                  # Analytics logic and snapshot exporters
+├── 09_Consumption/                # Streamlit applications and internal APIs
+├── 10_Notifications/              # Notification and delivery workers
+├── 11_Monitoring_Quality/         # Health checks, quality, telemetry
+├── 12_Infrastructure_DevOps/      # Azure, Databricks, Docker, PostgreSQL
+├── docs/                          # Architecture, operations, reports, evidence
+├── scripts/                       # Audits, builders, validators, maintenance
+├── tests/                         # Unit, integration, acceptance, runtime tests
+├── docker-compose.yml             # Canonical local runtime
 └── README.md
-~~~
+```
 
-### Runtime implementation paths
+Additional navigation: [Project map](docs/PROJECT_MAP.md) · [Scripts index](scripts/README.md) · [ML workspace guide](07_Machine_Learning/ML_WORKSPACE_GUIDE.md) · [Databricks guide](12_Infrastructure_DevOps/Databricks/README.md) · [Azure guide](12_Infrastructure_DevOps/Azure/README.md).
 
-The numbered capability folders own the active implementation. Small Python import namespaces are located inside their corresponding layers (for example, the Spark namespace is under 04_Big_Data_Processing/Shared_Components and the ML namespace is under 07_Machine_Learning); no application compatibility package is kept at repository root.
-
-| Runtime path | Role |
-|---|---|
-| 01_Data_Sources/Registry/ | Governed source catalog and implemented-source registry |
-| 02_Data_Ingestion/Source_Adapters/ | OpenAQ and Open-Meteo provider API clients |
-| 02_Data_Ingestion/Collectors/ingestion/ | Collection pipelines, backfills, normalization, lineage and provider publishers |
-| 03_Data_Transport/Kafka/ | Runtime Kafka producer and consumer clients; topic/schema documentation |
-| 03_Data_Transport/Security/ | Shared Kafka SASL/TLS and Event Hubs authentication helpers |
-| 04_Big_Data_Processing/Bronze/ and Silver/ | PySpark Bronze ingestion and Silver validation/curation |
-| 04_Big_Data_Processing/Gold/AQI/ and Gold/Monthly/ | Separate hourly AQI and monthly PM2.5 Delta Gold publishers |
-| 04_Big_Data_Processing/DWH/ and Shared_Components/ | DWH helpers and common Spark/lake utilities |
-| 06_Lakehouse_Storage/ | Tracked storage contracts and placeholders; generated data/checkpoints are runtime state |
-| 07_Machine_Learning/ | ML contracts, research datasets, training, evaluation, inference and ignored local model outputs |
-| 08_Analytics/ | AQI, monthly and CAMS analytics/exporters |
-| 09_Consumption/Streamlit/ | Consumer dashboards and visualisation |
-| 09_Consumption/APIs/control_api/ | Internal platform operations API |
-| 10_Notifications/notifications/ | Notification delivery and platform telemetry workers |
-| 11_Monitoring_Quality/monitoring/ | Platform health, quality and telemetry repository |
-| 12_Infrastructure_DevOps/ | Azure, Databricks Jobs, Docker and PostgreSQL OLTP definitions |
-| docs/archive/ | Retired code, historical configuration and research manifests; not active runtime code |
-| Local data/ (Git-ignored) | Runtime snapshots, logs, staging inputs and reference data; not committed to the repository |
-| tests/ | Executable unit, integration, acceptance, end-to-end, performance and PostgreSQL tests |
-
-Docker Compose, CI, pytest, Python imports and Airflow discovery use the owning-layer paths. The numbered folders contain the maintained implementations. Broker names, payload schemas, consumer groups, source contracts, cloud checkpoint paths and runtime data locations were not changed by this repository-layout cleanup.
-
-Historical research iterations, audit evidence, and retired workspace configuration are intentionally retained under docs/archive/ and docs/reports/. They preserve traceability and must not be treated as active production code.
-
-## Cloud environment: Azure and Databricks
-
-### Read-only live resource observations — 11 December 2026
-
-The following state was inspected through the selected Azure subscription and authenticated Databricks Workspace API. These checks did not deploy, modify, or start cloud resources.
-
-| Resource | Observed state |
-|---|---|
-| Azure Databricks workspace | `eaqi-databricks-workspace`, Premium, UAE North, ARM provisioning state `Succeeded` |
-| Unity Catalog | ARM `isUcEnabled=true`; Workspace API confirms attached metastore and default catalog `eaqi_databricks_workspace` |
-| Catalog | `eaqi_databricks_workspace`; schemas `default` and `information_schema` |
-| Default schema | 16 tables observed: 15 external Delta tables and one managed Delta table |
-| ADLS Gen2 | `egypthairqualitylake`, StorageV2, HNS enabled, Standard_LRS, TLS 1.2 |
-| Event Hubs | `eaqi-eventhubs-uaenorth-01`, Standard, Active, Kafka enabled |
-| Event Hub topics | `air-quality`, `openaq-measurements`, `weather` |
-| Key Vault | Existing Standard vault; see the Azure audit for access model and network observations |
-
-The storage, Event Hubs, and Key Vault resources reported public network access enabled at inspection time. Storage blob public access was disabled. Public network access being enabled is not the same as anonymous data access; it is nevertheless a network-hardening item. The local Bicep defaults and live resources have documented configuration drift. **Do not redeploy Bicep simply to make the live resources match the template.**
-
-### Databricks Jobs and schedules
-
-The live workspace contained 21 EAQI-related Jobs at inspection time. The seven Jobs referenced by the current Airflow health/control plane were resolved by ID and name. The Bronze and Silver incremental Jobs retain Databricks schedule definitions but their schedule pause status is **PAUSED**; the hourly Airflow DAG owns the current production orchestration path. The AQI Gold, AQI export, monthly Silver, monthly Gold, and monthly export Jobs are one-time/manual definitions.
-
-The latest listed runs for the seven Airflow-integrated Jobs were successful during the read-only review. A Job definition check is not a promise that every future run will succeed; Airflow validates the actual product snapshot after publication.
-
-| Workload | Live Job ID |
-|---|---:|
-| Bronze incremental | `958782656785206` |
-| Silver incremental | `68058165618266` |
-| AQI Gold publisher | `1002054200749385` |
-| AQI snapshot export | `720727514352538` |
-| CAMS EAC4-to-monthly Silver | `246058908267391` |
-| Monthly PM2.5 Gold publisher | `823616020007830` |
-| Monthly ranking snapshot export | `15471607376558` |
-
-The local JSON files in `12_Infrastructure_DevOps/Databricks/jobs/` are maintained deployment/configuration artifacts, not a complete or guaranteed-current export of the workspace. Review notebook paths, task definitions, compute mode, and permissions before deploying any JSON.
-
-### Azure Infrastructure as Code status
-
-`12_Infrastructure_DevOps/Azure/` contains an initial Bicep foundation. Deployment switches default to `false`; it is not a complete production landing zone. Private endpoints/DNS, Databricks network injection, workload identity bindings, full Key Vault RBAC/rotation, Container Apps application deployment, and end-to-end disaster-recovery validation remain open architecture/security work.
-
-The previous portal warning about reduced default Databricks compute size is **not resolved by the resource inventory**. A current regional quota/compute-startup investigation is still required. No compute, SQL Warehouse, or Databricks Job was started during this repository review.
-
-See [Azure infrastructure notes](12_Infrastructure_DevOps/Azure/README.md), [Databricks job/workspace notes](12_Infrastructure_DevOps/Databricks/README.md), and the [project runtime map](docs/PROJECT_MAP.md).
-
-## Local development
+## 🚀 Run locally
 
 ### Prerequisites
 
-- Git
-- Git LFS (`git lfs install`)
+- Git and Git LFS
 - Docker Desktop with Docker Compose v2
-- Python 3.11+ (the project has also been exercised with Python 3.13 in the current workstation)
-- A local `.env` created from `.env.example`
+- Python 3.11+ for local development and tests
+- A local environment file copied from <code>.env.example</code>
 
-Some optional research scripts require additional dependencies or source credentials. Install only the dependency set required for the workflow being run.
-
-### Setup
+### Clone and configure
 
 ```cmd
 git lfs install
@@ -298,129 +197,88 @@ git lfs pull
 copy .env.example .env
 ```
 
-Edit `.env` locally and replace all placeholder secrets. Do not commit it.
+Edit <code>.env</code> locally and replace placeholders with your own credentials. Never commit environment files or secret values.
 
-### Curated data and model artifacts
-
-Selected consumer snapshots, CAMS EAC4 analytical extracts, CAPMAS map assets,
-and research model bundles are versioned through Git LFS under
-`06_Lakehouse_Storage/Analytics_Data/` and `07_Machine_Learning/Models/`.
-After cloning, run `git lfs pull`; without Git LFS the repository contains small
-pointer files rather than the underlying data/model objects. New generated
-runtime outputs, checkpoints, and unapproved model artifacts remain local and
-are not automatically committed.
-
-Validate and start the canonical local stack:
+### Validate and start the local stack
 
 ```cmd
-docker compose config --quiet
-docker compose up -d --build
-docker compose ps -a
+docker compose -p eaqi-v2-full config -q
+docker compose -p eaqi-v2-full up -d --build
+docker compose -p eaqi-v2-full ps -a
 ```
 
-Common local endpoints:
-
-| Service | URL |
+| Service | Local URL |
 |---|---|
-| Analytics dashboard | http://localhost:18501 |
+| Streamlit analytics | http://localhost:18501 |
 | Platform Operations | http://localhost:18502 |
-| Airflow | http://localhost:8082 |
+| Airflow UI | http://localhost:8082 |
 
-Useful commands:
-
-```cmd
-docker compose logs -f streamlit
-docker compose logs -f airflow-scheduler
-docker compose ps -a
-```
-
-Optional developer/test overlays are `docker-compose.devtools.yml` and `docker-compose.spark-test.yml`. Use them only for their documented development/test purpose.
-
-**Data safety:** never use `docker compose down -v` for routine cleanup. Named volumes may contain operational PostgreSQL data, Airflow metadata, Kafka state, or other runtime state.
-
-### Databricks access
-
-Cloud access is not required to run the local unit tests. For approved cloud operations, authenticate using the organization's configured Azure/Databricks identity and the least-privilege permissions required. Never place PATs, client secrets, SAS tokens, storage keys, or connection strings in source files or notebooks.
-
-The local snapshot refresh scripts call pre-created Jobs and therefore have cloud-side effects. Inspect their arguments and confirm the intended Job before running them.
-
-## Data contracts and quality controls
-
-- **Time:** Africa/Cairo is the reporting and operational timezone. UTC is retained for canonical event instants and source lineage.
-- **Geography:** governorate identity and coordinates are centralized in the ingestion configuration; CAPMAS geometry/metadata is retained as reference evidence.
-- **Source lineage:** provider retrieval time, event/model time, source identifiers, and response-vintage metadata are kept distinct.
-- **AQI product:** provider-supplied US AQI is not mixed with concentration measures; publication requires 27 governorates and 48 contiguous future hours.
-- **Monthly PM2.5:** the fact grain is month × governorate × metric × source; eligibility and coverage checks precede ranking publication.
-- **Research ML:** training datasets require explicit source eligibility and point-in-time joins. Research models cannot publish an operational forecast without an approved release artifact.
-- **Database separation:** PostgreSQL stores operational records and Airflow metadata only. Delta Lake/Databricks is the analytical warehouse.
-
-## Testing and validation
-
-Install the development, test, and research dependencies in a development environment (not in a production/runtime container):
+Useful diagnostics:
 
 ```cmd
-python -m pip install -r 02_Data_Ingestion/Collectors/ingestion/requirements.txt -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt -r 07_Machine_Learning/requirements.txt -r 11_Monitoring_Quality/monitoring/requirements.txt -r requirements-dev.txt -r requirements-noaa-gfs.txt -r requirements-research.txt pyyaml "streamlit==1.67.0"
+docker compose -p eaqi-v2-full logs -f streamlit
+docker compose -p eaqi-v2-full logs -f airflow-scheduler
+docker compose -p eaqi-v2-full ps -a
 ```
 
-Run the full unit suite from the repository root:
+Optional developer overlays are <code>docker-compose.devtools.yml</code> and <code>docker-compose.spark-test.yml</code>. Use them only for the development and test scenarios documented in their files.
+
+> [!CAUTION]
+> Do not use <code>docker compose down -v</code> or volume-prune commands for routine cleanup. Named volumes may hold PostgreSQL data, Airflow metadata, Kafka state, or other runtime state.
+
+## ✅ Tests and verification
+
+Install the dependency sets required by the test areas you intend to run. The CI workflow contains the canonical dependency and test matrix.
 
 ```cmd
 python -m pytest -q
-```
-
-Run Spark Python-worker integration tests in the isolated Linux Spark test image:
-
-```cmd
-docker compose -f docker-compose.spark-test.yml --profile spark-tests run --build --rm spark-tests
-```
-
-Run style checks:
-
-```cmd
 ruff check .
 ruff format --check .
+docker compose -p eaqi-v2-full config -q
 ```
 
-Validate Compose and Bicep templates:
+Useful focused regression suite:
 
 ```cmd
-docker compose config --quiet
-az bicep build --file 12_Infrastructure_DevOps/Azure/main.bicep --stdout
+python -m pytest tests/unit/airflow tests/unit/ingestion -q
 ```
 
-The 11 December 2026 local validation of this v2 worktree completed with **704 passed, 16 skipped, 1 non-blocking warning**. The isolated Linux Spark worker suite completed **22 passed, 5 skipped**. Skips include retired legacy Gold tests, PostgreSQL/Spark registry integration tests that require a dedicated disposable test DSN, and checks that require git-ignored research datasets or snapshots. These results apply to the validated local revision; they do not prove the GitHub Actions workflow is green. Re-run the suites after code changes and review the matching CI run after publishing.
+**Latest local verification (12 December 2026):**
 
-## Security and operational guardrails
+- 367 tests passed; 9 skipped in the Airflow and ingestion regression suites.
+- Airflow DAG discovery completed without import errors.
+- The manual platform-health run passed all 9 health checks.
+- Docker Compose configuration validation passed.
 
-1. Keep `.env`, `.env.*` (except `.env.example`), `.databrickscfg`, tokens, connection strings, private keys, and cloud credentials out of Git.
-2. Do not store raw secrets in reports, notebooks, screenshots, test fixtures, or CI logs.
-3. Do not start Databricks compute, SQL Warehouses, Jobs, Azure deployments, or paid resources without explicit approval.
-4. Keep the Bronze/Silver/Gold/checkpoint paths and Unity Catalog dependencies stable; never delete production data or checkpoints as repository cleanup.
-5. Keep ML training disabled until all task-specific release gates and approvals pass.
-6. Treat local research panels, experiment outputs, and forecast snapshots as non-production unless explicitly validated and released.
-7. Preserve workspace notebook paths referenced by live Jobs. A local filesystem rename does not update Databricks workspace paths.
-8. Use the root `docker-compose.yml` as the canonical local runtime entrypoint.
+These are local validation results for the workstation revision. They do not imply that every future run or the latest GitHub Actions workflow is green; use the live workflow badges above for CI status.
 
-## Documentation index
+## 🔐 Security, operations, and model guardrails
 
-| Document | Purpose |
+- Keep <code>.env</code>, <code>.env.*</code> (except <code>.env.example</code>), <code>.databrickscfg</code>, tokens, keys, connection strings, and cloud credentials out of source control.
+- Do not paste secrets into reports, notebooks, screenshots, test fixtures, or CI logs.
+- Review cloud-side effects before starting Databricks Jobs, compute, SQL Warehouses, or Azure deployments.
+- Preserve Delta tables, Unity Catalog objects, external locations, storage credentials, volumes, checkpoints, Kafka state, and runtime databases.
+- Do not promote research models or forecasts without independent labels, temporal validation, complete product coverage, reproducible evidence, and explicit release approval.
+- Review Airflow and Docker changes together; Airflow is not granted unrestricted Docker socket access.
+- Treat model-derived AQI and CAMS concentrations as modeled estimates, not station truth or regulatory certification.
+
+## 📚 Documentation
+
+| Document | What it covers |
 |---|---|
-| [Project map](docs/PROJECT_MAP.md) | Detailed end-to-end flow, component boundaries, live observations and ML status |
-| [Airflow control plane](docs/architecture/AIRFLOW_CONTROL_PLANE_2026-12-10.md) | DAGs, health checks, safety boundaries and latest runtime verification |
-| [AQI methodology](docs/architecture/AQI_METHODOLOGY_AND_PIPELINE.md) | AQI semantics, data model and publication flow |
-| [Timezone policy](docs/architecture/TIMEZONE_POLICY.md) | Cairo-local reporting and UTC event-time rules |
-| [DWH star schema](docs/architecture/dwh/GOVERNORATE_POLLUTION_STAR_SCHEMA_V1.md) | Monthly analytical model and aggregation rules |
-| [ML workspace guide](07_Machine_Learning/ML_WORKSPACE_GUIDE.md) | Contracts, training, inference, monitoring and release gates |
-| [Databricks workspace guide](12_Infrastructure_DevOps/Databricks/README.md) | Job definitions, workspace paths and live configuration |
-| [Azure infrastructure guide](12_Infrastructure_DevOps/Azure/README.md) | Bicep modules, deployment switches, drift and readiness |
-| [Scripts index](scripts/README.md) | Audit, builder, validation and operational scripts |
-| [Evidence index](docs/reports/README.md) | Dated audits, source qualification and research reports |
+| [Project map](docs/PROJECT_MAP.md) | Component ownership, runtime boundaries, and system navigation. |
+| [Airflow control-plane architecture](docs/architecture/AIRFLOW_CONTROL_PLANE_2026-12-11.md) | DAG responsibilities, schedules, health checks, and control boundaries. |
+| [AQI methodology](docs/architecture/AQI_METHODOLOGY_AND_PIPELINE.md) | AQI semantics, data model, and publication flow. |
+| [Timezone policy](docs/architecture/TIMEZONE_POLICY.md) | Africa/Cairo reporting and UTC event-time rules. |
+| [Monthly PM2.5 star schema](docs/architecture/dwh/GOVERNORATE_POLLUTION_STAR_SCHEMA_V1.md) | Dimensional model and aggregation grain. |
+| [ML workspace guide](07_Machine_Learning/ML_WORKSPACE_GUIDE.md) | Dataset contracts, research, inference, and release gates. |
+| [Azure infrastructure guide](12_Infrastructure_DevOps/Azure/README.md) | Bicep foundation, configuration drift, and infrastructure limitations. |
+| [Databricks guide](12_Infrastructure_DevOps/Databricks/README.md) | Workspace and Job configuration. |
+| [Evidence index](docs/reports/README.md) | Dated audits, data qualification, and research reports. |
 
-## Current limitations and next engineering gates
+---
 
-- Investigate the Azure Databricks regional quota/default-compute-size warning using current quota and workspace diagnostics.
-- Close private networking, DNS, identity, and Key Vault governance gaps before production hardening.
-- Reconcile the Bicep desired state with the live Azure environment only after a reviewed drift decision and cost assessment.
-- Keep the hourly AQI pipeline under scheduled monitoring and verify sustained freshness across multiple cycles.
-- Complete independent ground-station label acquisition and validation before promoting PM forecasts.
-- Require a successful five-day holdout against a seasonal baseline, complete 27-governorate/three-period coverage, and signed task-scoped release approval before operational ML publication.
+<p align="center">
+  <strong>Built to make air-quality data traceable, testable, and useful.</strong><br>
+  <sub>Egypt Air Quality Intelligence · EAQI</sub>
+</p>

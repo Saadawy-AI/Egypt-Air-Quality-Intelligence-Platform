@@ -5,20 +5,21 @@ COPY 09_Consumption/Streamlit/app.py 09_Consumption/Streamlit/Analysis_Dashboard
 COPY 09_Consumption/Streamlit/ui.py ./ui.py
 COPY 09_Consumption/Streamlit/.streamlit/config.toml ./.streamlit/config.toml
 COPY 09_Consumption/Streamlit/research_forecast.py ./research_forecast.py
+COPY 09_Consumption/Streamlit/research_daily_forecast.py ./research_daily_forecast.py
 COPY 09_Consumption/Streamlit/forecast_dashboard.py ./forecast_dashboard.py
+COPY 09_Consumption/Streamlit/seasonal_analytics.py ./seasonal_analytics.py
+COPY 09_Consumption/Streamlit/assets/five_day_model_diagnostics.json ./five_day_model_diagnostics.json
 RUN mkdir -p ./pages ./07_Machine_Learning
 COPY 07_Machine_Learning/ml ./07_Machine_Learning/ml
 COPY 07_Machine_Learning/Inference ./07_Machine_Learning/Inference
 ENV PYTHONPATH=/app/07_Machine_Learning
-COPY 09_Consumption/Streamlit/pages/01_AQI_Monitoring.py ./pages/01_AQI_Monitoring.py
-COPY 09_Consumption/Streamlit/pages/02_CAMS_EAC4_Reanalysis.py ./pages/02_CAMS_EAC4_Reanalysis.py
-COPY 09_Consumption/Streamlit/pages/03_Cross_Source_Analytics.py ./pages/03_Cross_Source_Analytics.py
-COPY 09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Research.py ./pages/04_CAMS_Global_Forecast_Research.py
-COPY 09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py ./pages/05_AI_Air_Quality_Forecast.py
-COPY 09_Consumption/Streamlit/research_daily_forecast.py ./research_daily_forecast.py
-COPY 09_Consumption/Streamlit/pages/06_AI_Five_Day_Research_Forecast.py ./pages/06_AI_Five_Day_Research_Forecast.py
-COPY 09_Consumption/Streamlit/seasonal_analytics.py ./seasonal_analytics.py
-COPY 09_Consumption/Streamlit/pages/07_Seasonal_Analytics.py ./pages/07_Seasonal_Analytics.py
+COPY 09_Consumption/Streamlit/pages/01_Live_AQI_Monitoring.py ./pages/01_Live_AQI_Monitoring.py
+COPY 09_Consumption/Streamlit/pages/02_Five_Day_AI_Air_Quality_Forecast.py ./pages/02_Five_Day_AI_Air_Quality_Forecast.py
+COPY 09_Consumption/Streamlit/pages/03_Published_AI_Air_Quality_Forecast.py ./pages/03_Published_AI_Air_Quality_Forecast.py
+COPY 09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Explorer.py ./pages/04_CAMS_Global_Forecast_Explorer.py
+COPY 09_Consumption/Streamlit/pages/05_Historical_CAMS_EAC4_Analysis.py ./pages/05_Historical_CAMS_EAC4_Analysis.py
+COPY 09_Consumption/Streamlit/pages/06_Multi_Source_Air_Quality_Analytics.py ./pages/06_Multi_Source_Air_Quality_Analytics.py
+COPY 09_Consumption/Streamlit/pages/07_Seasonal_Air_Quality_Trends.py ./pages/07_Seasonal_Air_Quality_Trends.py
 EXPOSE 8501
 RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin app
 ENV HOME=/home/app

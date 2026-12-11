@@ -610,6 +610,18 @@ services:
       - ./05_Orchestration/Airflow/dags:/opt/airflow/dags:ro
       - ./06_Lakehouse_Storage/Analytics_Data:/opt/eaqi-analytics
       - ./data/kafka-certs:/etc/kafka/secrets:ro
+      # Dedicated daily research-forecast runtime and the minimum project paths it needs.
+      - ./scripts:/opt/eaqi-project/scripts:ro
+      - ./07_Machine_Learning:/opt/eaqi-project/07_Machine_Learning:ro
+      - ./02_Data_Ingestion/Collectors:/opt/eaqi-project/02_Data_Ingestion/Collectors:ro
+      - ./02_Data_Ingestion/Source_Adapters:/opt/eaqi-project/02_Data_Ingestion/Source_Adapters:ro
+      - ./03_Data_Transport:/opt/eaqi-project/03_Data_Transport:ro
+      - ./04_Big_Data_Processing/Shared_Components:/opt/eaqi-project/04_Big_Data_Processing/Shared_Components:ro
+      - ./06_Lakehouse_Storage/Analytics_Data:/opt/eaqi-project/06_Lakehouse_Storage/Analytics_Data:ro
+      - ./06_Lakehouse_Storage/Forecasts_Data/current:/opt/eaqi-project/06_Lakehouse_Storage/Forecasts_Data/current
+      - ./09_Consumption/Streamlit/research_daily_forecast.py:/opt/eaqi-project/09_Consumption/Streamlit/research_daily_forecast.py:ro
+      - ./data/processed/current_research_forecasts:/opt/eaqi-project/data/processed/current_research_forecasts
+      - ./logs/eaqi_daily_forecast:/opt/eaqi-project/logs/eaqi_daily_forecast
     depends_on:
       airflow-init:
         condition: service_completed_successfully

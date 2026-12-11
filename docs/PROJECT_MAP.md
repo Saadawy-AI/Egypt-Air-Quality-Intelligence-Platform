@@ -1,6 +1,6 @@
 # EAQI Project Map and Runtime Boundaries
 
-Last reviewed: **2026-12-11**
+Last reviewed: **2026-12-12**
 Primary timezone: Africa/Cairo
 
 This is the navigation map for the repository. It separates the deployed analytics path, local development stack, research-only ML work, and the blocked five-day operational forecast.
@@ -110,13 +110,13 @@ The authenticated identity is a workspace admin but not an account admin; the ac
 
 ## 4. Databricks and Airflow dependency map
 
-A read-only Databricks Workspace API audit on 10–11 December confirmed 21 live EAQI Jobs. The seven Jobs integrated with Airflow were resolved by exact ID/name; their latest listed runs were successful at the 11 December review. The Bronze and Silver incremental Jobs retain schedule definitions but both schedules are PAUSED. After the Airflow optional-ML import repair, the pre-existing 23:25 Cairo scheduled run completed all five tasks successfully at 23:44:30: source publishing, Bronze, Silver, AQI Gold and snapshot export. The refreshed AQI snapshot now passes 27-governorate validation with 48 common consecutive future hours (1,944 series rows); source age at the 23:45 health check was 22.1 minutes against a 180-minute threshold. The first 23:30 health run correctly flagged the old 46/48-hour snapshot; the 23:45 run then passed all nine checks after the scheduled refresh. No Databricks Job was manually triggered. See [the live audit](reports/EAQI_DATABRICKS_LIVE_AUDIT_2026-12-10.md), [the repair/horizon follow-up](reports/EAQI_AIRFLOW_INGESTION_REPAIR_AND_AQI_HORIZON_RECHECK_2026-12-10.md), and [the Airflow control-plane architecture](architecture/AIRFLOW_CONTROL_PLANE_2026-12-10.md).
+A read-only Databricks Workspace API audit on 10–11 December confirmed 21 live EAQI Jobs. The seven Jobs integrated with Airflow were resolved by exact ID/name; their latest listed runs were successful at the 11 December review. The Bronze and Silver incremental Jobs retain schedule definitions but both schedules are PAUSED. After the Airflow optional-ML import repair, the pre-existing 23:25 Cairo scheduled run completed all five tasks successfully at 23:44:30: source publishing, Bronze, Silver, AQI Gold and snapshot export. The refreshed AQI snapshot now passes 27-governorate validation with 48 common consecutive future hours (1,944 series rows); source age at the 23:45 health check was 22.1 minutes against a 180-minute threshold. The first 23:30 health run correctly flagged the old 46/48-hour snapshot; the 23:45 run then passed all nine checks after the scheduled refresh. No Databricks Job was manually triggered. See [the live audit](reports/EAQI_DATABRICKS_LIVE_AUDIT_2026-12-10.md), [the repair/horizon follow-up](reports/EAQI_AIRFLOW_INGESTION_REPAIR_AND_AQI_HORIZON_RECHECK_2026-12-10.md), and [the Airflow control-plane architecture](architecture/AIRFLOW_CONTROL_PLANE_2026-12-11.md).
 
 ### Current Airflow control-plane design
 
-The hourly DAG coordinates source publishing -> Bronze -> Silver -> AQI Gold -> snapshot export. The 15-minute eaqi_platform_health DAG checks Airflow, the main Streamlit endpoint, local Kafka, production Event Hubs metadata, all seven configured Databricks Job definitions, AQI/Monthly/CAMS EAC4 snapshots, and the ML release policy. Broker and Databricks probes are read-only. The AQI export uses the same 27-governorate, fresh-source, 48-consecutive-hour validator as the health DAG. Monthly PM2.5 and CAMS EAC4 workflows remain manual; ML training remains manual, paused and disabled by policy; local ingestion remains paused to avoid duplicating the Event Hubs path.
+The Airflow control plane now has seven active DAGs: `eaqi_databricks_data_pipeline` runs hourly at minute 25 and coordinates source publishing -> Bronze -> Silver -> AQI Gold -> snapshot export; `eaqi_local_ingestion` runs hourly against the local development Kafka broker only; `eaqi_platform_health` checks the platform every 15 minutes; and `eaqi_five_day_research_forecast` runs daily at 06:30 Africa/Cairo using a dedicated inference environment to validate and publish the research-only five-day dashboard snapshot. The legacy Windows scheduled task for that forecast is disabled. Monthly PM2.5 and CAMS EAC4 workflows remain manual-only. Candidate ML training is manual-only and fail-closed behind release preconditions; it is not automatically scheduled or promoted to production. Broker and Databricks health probes are read-only. The AQI export uses the same 27-governorate, fresh-source, 48-consecutive-hour validator as the health DAG. Docker Compose continues to own container lifecycle; Airflow orchestrates data workflows and monitors service health.
 
-The exact task inventory, safety boundaries and validation contracts are documented in [the Airflow control-plane architecture](architecture/AIRFLOW_CONTROL_PLANE_2026-12-10.md).
+The exact task inventory, safety boundaries and validation contracts are documented in [the Airflow control-plane architecture](architecture/AIRFLOW_CONTROL_PLANE_2026-12-11.md).
 
 Local orchestration code:
 - 05_Orchestration/Airflow/dags/databricks_jobs.py: Jobs API client; uses DefaultAzureCredential.
@@ -125,6 +125,8 @@ Local orchestration code:
 - 05_Orchestration/Airflow/dags/eaqi_monthly_pm25_analytics.py: monthly analytics workflow.
 - 05_Orchestration/Airflow/dags/eaqi_cams_eac4_gold_refresh.py: EAC4 Gold refresh workflow.
 - 05_Orchestration/Airflow/dags/eaqi_platform_health.py and platform_health_checks.py: read-only cross-layer checks and product-contract validation.
+- 05_Orchestration/Airflow/dags/eaqi_local_ingestion.py: hourly local development-broker ingestion.
+- 05_Orchestration/Airflow/dags/eaqi_five_day_research_forecast.py: daily research-only forecast inference and dashboard publication.
 - 05_Orchestration/Airflow/dags/eaqi_databricks_ml.py and ml_training_preconditions.py: ML-related orchestration/precondition definitions; do not infer that a production ML run is enabled.
 
 **Do not rename or move Workspace notebooks or Spark modules as a filesystem-only cleanup.** Any path change must update all Databricks task references and Airflow dependencies together. Preserve run history, Unity Catalog objects, external locations, storage credentials, volumes, secrets, staged CAMS files, and checkpoints.
@@ -149,7 +151,7 @@ Local implementation now includes:
 - 09_Consumption/Streamlit/forecast_dashboard.py
 - 09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py
 
-The dashboard accepts only a validated, separately approved Forecast Gold snapshot. No current operational Forecast Gold snapshot or daily inference schedule was present in the local implementation review.
+The published dashboard accepts only a validated, separately approved Forecast Gold snapshot. No operational Forecast Gold snapshot was available in the 12 December review. The separate daily Airflow research DAG publishes only the explicitly labelled research forecast snapshot; it does not approve or publish Forecast Gold.
 
 ### Why the model remains blocked for operations
 

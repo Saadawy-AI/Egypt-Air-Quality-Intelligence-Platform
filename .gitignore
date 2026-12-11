@@ -88,3 +88,6 @@ catboost_info/
 
 # Workstation-specific editor configuration
 .vscode/
+
+# Local-only consolidation archive; contains historical copies and credentials.
+.local_archive/
