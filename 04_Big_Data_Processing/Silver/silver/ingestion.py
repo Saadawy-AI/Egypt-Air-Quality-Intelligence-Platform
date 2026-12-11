@@ -39,7 +39,18 @@ from pyspark.sql.types import (
 
 
 logging.basicConfig(level=logging.INFO)
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# In Databricks Workspace this file is stored at
+# /Workspace/Shared/eaqi/spark/silver/ingestion.py. Importing spark.* requires
+# the parent of the spark namespace package (/Workspace/Shared/eaqi) on sys.path;
+# /Workspace/Shared/eaqi/spark alone only exposes top-level silver/storage.
+_module_dir = os.path.dirname(os.path.abspath(__file__))
+_package_root = os.path.dirname(_module_dir)
+if os.path.basename(_package_root).lower() == "spark":
+    _shared_root = os.path.dirname(_package_root)
+    if _shared_root not in sys.path:
+        sys.path.insert(0, _shared_root)
+if _package_root not in sys.path:
+    sys.path.insert(0, _package_root)
 from spark.kafka_security import default_bootstrap_servers, with_kafka_security_options  # noqa: E402
 from spark.lake_paths import checkpoint_path, lake_path  # noqa: E402
 from spark.storage import ensure_directory, join_path  # noqa: E402
