@@ -81,20 +81,42 @@ Docker images were built but the full application stack was not started. The Str
 
 These exclusions are deliberate. They prevent a source-layout migration from silently changing storage identity, retention, checkpoint recovery, cloud resources or model-release policy.
 
-## Remaining operational gates
+## Post-merge legacy feature migration update (2026-12-11)
 
-1. Re-run the full suite and Docker checks in CI after publication, then review the actual GitHub Actions result.
-2. Create/configure the GitHub-hosted v2 repository and publish the reviewed local main history. No v2 GitHub remote or hosted repository has been created by this local migration.
-3. Provision local runtime dependencies and .env values from the user's own approved configuration; data and model artifacts excluded from Git need separate provisioning.
-4. Validate credentials, Kafka/Event Hubs access, PostgreSQL migrations and Airflow startup in an approved local or test environment before starting the complete Compose stack.
-5. Reconcile the regional Databricks compute/quota warning and validate Azure networking, identity, Key Vault governance and IaC drift before any cloud deployment.
-6. Complete an approved source-to-dashboard rehearsal and sustained scheduled freshness checks.
-7. Keep PM2.5/PM10 forecasting research-only until independent ground labels, point-in-time evidence, temporal holdout performance and explicit release approval satisfy the documented gates.
+The latest reviewed legacy main revision (`beadefa1ff0a5bd1a3dc293fabc4478d0970e99e`) was imported into V2 through [PR #1](https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/pull/1), merged as `714d0cb0099252a97805fc367eece1caf9236d7b`. Follow-up Git LFS attribute corrections are included in V2 main at `c2292e4e53ee8590dd7dd82f16c3fe199ca89e67`.
 
-## Local Git state
+The merge included:
+- Seasonal CAMS EAC4 dashboard, transformation module, tests, 2024–2025 map extract, provenance manifest and CAPMAS governorate geometry.
+- Five-day PM2.5/PM10 research inference adapter, portable Windows/Linux artifact-path resolution, training approval, manifest, model bundle, both CatBoost artifacts and held-out smoke fixture.
+- 98 legacy ML model artifacts and 26 curated analytics/research data objects mapped into canonical V2 layer paths. The PR migration record reports 116 unique LFS objects (about 138 MB).
+- CAMS Global forecast v3/extension, EAC4 reanalysis, NOAA GFS–EAC4 and related research artifacts.
+- OLTP schema separation test, source-registry changes and the OpenAQ DWH research prototype. The research prototype is not wired into production ingestion.
 
-All v2 architecture changes are committed on local branch main. The repository is intentionally independent from the legacy repository. The local v2 folder is:
+### Hosted V2 validation
 
-D:\Projects\egypt_air_quality\Egypt-Air-Quality-Intelligence-Platform-v2
+The full [V2 CI run](https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/actions/runs/48720386658) completed successfully on `c2292e4e53ee8590dd7dd82f16c3fe199ca89e67`. Results:
+- Python 3.11: 720 passed, 16 skipped, 218 non-fatal warnings, 3 subtests passed.
+- Python 3.12: 720 passed, 16 skipped, 3 subtests passed.
+- PySpark 3.5.7: 22 passed, 5 skipped.
+- Five-day real model artifact smoke: 1 passed; the CI job materialized the seven model/fixture LFS files and reproduced the held-out 780-row fixture.
+- PostgreSQL 16 OLTP bootstrap/migrations, Streamlit HTTP health, Docker Compose/Bicep validation, Ruff and all nine active/devtools Docker image builds: passed.
+- Full-history Gitleaks scan: passed on the same V2 main revision.
 
-No GitHub remote is configured in this local repository, and no cloud deployment was performed.
+The skipped checks are explicitly gated/retired integration cases (including PostgreSQL/Spark registry tests requiring dedicated disposable DSNs and retired legacy Gold aggregation cases). Warnings did not fail CI.
+
+### Local checkout state verified
+
+- V2 local folder: `D:\Projects\egypt_air_quality\Egypt-Air-Quality-Intelligence-Platform-v2`, HEAD `c2292e4e53ee8590dd7dd82f16c3fe199ca89e67`, clean working tree, `origin` points to the V2 repository.
+- Legacy local folder remains separate at HEAD `f19b8d3dfbd796ca07a024340f15362a01e27637`, with the legacy `origin` and a `v2-lfs` remote. It is a rollback/reference copy, not the canonical development folder.
+- The legacy local `.env` file exists. Its contents were not read or copied. Create/review V2 configuration separately.
+
+## Remaining operational cutover gates
+
+1. Review the V2 `.env.example`, provision new ignored V2 environment files and manually port only still-valid local settings from the legacy configuration.
+2. Back up and selectively reconcile PostgreSQL OLTP, Airflow metadata, Kafka certificates, local runtime datasets, checkpoints and any named Docker volumes. None of this persistent runtime state was copied by the Git migration.
+3. Stop the legacy Compose stack without deleting volumes, then perform the V2 local startup and health/source-to-dashboard rehearsal using the [legacy-to-V2 cutover runbook](docs/operations/LEGACY_TO_V2_CUTOVER_2026-12-11.md).
+4. Reconcile Databricks Workspace notebook/Job source paths with V2 code. GitHub repository changes do not update live Workspace content.
+5. Resolve the regional Databricks compute/quota warning and review Azure identity, networking, Key Vault governance and IaC drift before any cloud deployment.
+6. Keep PM2.5/PM10 forecasting research-only until independent ground labels, point-in-time evidence, temporal holdout performance and explicit release approval satisfy the documented operational gates.
+
+The source-to-dashboard production stack, Azure resources and live Databricks Jobs have not been deployed or restarted as part of this repository migration.

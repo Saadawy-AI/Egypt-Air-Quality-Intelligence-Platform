@@ -97,6 +97,53 @@ jobs:
       - name: Run deterministic offline test suite
         run: python -m pytest -q
 
+  seasonal-analytics-artifact-smoke:
+    name: Seasonal CAMS EAC4 and CAPMAS LFS artifact integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Fetch the curated seasonal CAMS and CAPMAS LFS artifacts
+        run: |
+          git lfs version
+          git lfs install --local
+          git lfs pull --include="06_Lakehouse_Storage/Analytics_Data/cams_eac4_map_research_2024_2025.csv,06_Lakehouse_Storage/Analytics_Data/cams_eac4_map_research_2024_2025_manifest.json,06_Lakehouse_Storage/Analytics_Data/capmas_governorates_2017_validated.geojson" --exclude=""
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path("06_Lakehouse_Storage/Analytics_Data")
+          names = (
+              "cams_eac4_map_research_2024_2025.csv",
+              "cams_eac4_map_research_2024_2025_manifest.json",
+              "capmas_governorates_2017_validated.geojson",
+          )
+          for name in names:
+              path = root / name
+              raw = path.read_bytes()
+              if raw.startswith(b"version https://git-lfs.github.com/spec/v1"):
+                  raise SystemExit(f"Unmaterialized seasonal LFS object: {path}")
+              print(f"Materialized: {path} ({len(raw):,} bytes)")
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            07_Machine_Learning/requirements.txt
+
+      - name: Install seasonal analytics test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt "pandas==2.2.3"
+
+      - name: Validate real seasonal data, full governorate coverage and CAPMAS geometry
+        run: python -m pytest -q tests/unit/streamlit/test_seasonal_analytics_real_artifacts.py
+
   research-model-artifact-smoke:
     name: Five-day research model artifact load and held-out smoke test
     runs-on: ubuntu-latest

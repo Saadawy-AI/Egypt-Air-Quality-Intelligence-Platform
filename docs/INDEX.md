@@ -32,6 +32,7 @@ Use this index as the entry point for the active architecture, implementation gu
 
 ## Operations
 
+- [Legacy-to-V2 repository and local runtime cutover (2026-12-11)](operations/LEGACY_TO_V2_CUTOVER_2026-12-11.md)
 - [Direct Spark-to-Azure Bronze ingestion implementation (2026-12-08)](operations/DIRECT_AZURE_BRONZE_INGESTION_IMPLEMENTATION_2026-12-08.md)
 - [Local hardening and Azure readiness gate (2026-12-07)](operations/LOCAL_HARDENING_AND_CLOUD_READINESS_2026-12-07.md)
 - [Databricks orchestration runbook](operations/DATABRICKS_ORCHESTRATION.md)
