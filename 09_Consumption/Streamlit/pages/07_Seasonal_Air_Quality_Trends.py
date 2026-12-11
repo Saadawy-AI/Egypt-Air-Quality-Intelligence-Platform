@@ -86,14 +86,14 @@ def _season_color(value: float, lower: float, upper: float) -> list[int]:
 
 
 st.set_page_config(
-    page_title="Seasonal Air Quality Analytics | EAQI",
+    page_title="Seasonal Air Quality Trends | EAQI",
     page_icon="🍃",
     layout="wide",
 )
 
 apply_branding()
 page_header(
-    "Seasonal Air Quality Analytics",
+    "Seasonal Air Quality Trends",
     "Explore how CAMS EAC4 PM2.5 levels vary across winter, spring, summer and autumn in Egypt.",
     section="CLIMATE & SEASONAL INTELLIGENCE",
 )

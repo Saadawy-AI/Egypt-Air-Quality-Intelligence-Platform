@@ -39,7 +39,7 @@ TZ = ZoneInfo(os.getenv("PROJECT_TIMEZONE", "Africa/Cairo"))
 FRESHNESS_MINUTES = int(os.getenv("OLTP_SERVICE_FRESHNESS_MINUTES", "5"))
 
 st.set_page_config(
-    page_title="Platform Operations | Egypt Air Quality",
+    page_title="Platform Operations Center | EAQI",
     page_icon="🛠️",
     layout="wide",
 )
@@ -348,7 +348,7 @@ with tabs[1]:
 
 with tabs[2]:
     st.subheader("Anomaly record review")
-    st.warning(
+    st.info(
         "The hourly anomaly detector is currently parked. Records shown here are persisted historical OLTP events; "
         "this page does not imply that new pollutant anomaly scoring is running."
     )
@@ -583,7 +583,7 @@ with tabs[3]:
         )
 
     with st.expander("Queue a Telegram test event"):
-        st.warning(
+        st.info(
             "Queueing this event can send an external Telegram message if worker credentials and an active recipient are configured."
         )
         confirmed = st.checkbox("I understand this may send an external test message.")
@@ -610,7 +610,7 @@ with tabs[4]:
     with st.spinner("Reading Airflow DAG state..."):
         airflow = airflow_snapshot(api_url, airflow_user, airflow_password)
     if airflow["error"]:
-        st.warning(airflow["error"])
+        st.info(airflow["error"])
     elif airflow["dags"]:
         dags = cairo_frame(airflow["dags"], ("Start (UTC)", "End (UTC)"))
         dags = dags.rename(

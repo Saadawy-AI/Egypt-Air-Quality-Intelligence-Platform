@@ -131,11 +131,11 @@ def first_column(frame: pd.DataFrame, candidates: list[str]) -> str | None:
 
 
 st.set_page_config(
-    page_title="CAMS EAC4 Reanalysis | EAQI", page_icon="🌍", layout="wide"
+    page_title="Historical CAMS EAC4 Analysis | EAQI", page_icon="🌍", layout="wide"
 )
 apply_branding()
 
-st.title("CAMS EAC4 — Historical PM2.5 Reanalysis")
+st.title("Historical PM2.5 Analysis — CAMS EAC4")
 st.caption(
     "Governorate-level PM2.5 analysis using the CAMS EAC4 atmospheric reanalysis product."
 )
@@ -156,7 +156,7 @@ except Exception as exc:
     st.stop()
 
 source = payload.get("source") or {}
-st.warning(DISCLAIMER)
+st.info(DISCLAIMER)
 st.caption(
     f"Period: {payload.get('period_start', '—')} → {payload.get('period_end', '—')} | "
     f"Reporting timezone: {payload.get('reporting_timezone', 'Africa/Cairo')} | "
@@ -240,9 +240,9 @@ if MAP_RESEARCH_PATH.is_file() and MAP_RESEARCH_MANIFEST_PATH.is_file():
             "Governorate Deep Dive, Monthly Gold and EDA below still use the validated January 2024 snapshot."
         )
     except Exception as exc:
-        logger.warning("Unable to load the CAMS EAC4 multi-year map extension: %s", exc)
+        logger.info("Unable to load the CAMS EAC4 multi-year map extension: %s", exc)
         map_hourly = hourly.copy()
-        st.warning(
+        st.info(
             "The 2024–2025 research map extension could not be loaded. "
             "The map has fallen back to the validated January 2024 Gold snapshot."
         )
@@ -254,7 +254,7 @@ map_dates = (
     else []
 )
 if not map_dates:
-    st.warning("No local dates are available to build the map.")
+    st.info("No local dates are available to build the map.")
 else:
     with map_left:
         available_years = sorted({date[:4] for date in map_dates})
@@ -374,7 +374,7 @@ else:
         geo = json.loads(geo_path.read_text(encoding="utf-8"))
         values = map_summary["pm25_ug_m3"].dropna()
         if values.empty:
-            st.warning("No valid PM2.5 values are available for the selected period.")
+            st.info("No valid PM2.5 values are available for the selected period.")
         else:
             # Fixed scale keeps colors comparable across selected dates and periods.
             vmin, vmax = 0.0, 250.0
@@ -985,7 +985,7 @@ _ready_cols[2].metric(
     "Complete Monthly Governorates",
     f"{int((monthly['monthly_quality_status'] == 'COMPLETE').sum())} / {len(monthly)}",
 )
-st.warning(
+st.info(
     "Exploratory analytics for this snapshot are complete. However, ML readiness remains PARTIAL: "
     "the period covers one month only, this source has no meteorological predictors, and CAMS EAC4 is a reanalysis rather than independent ground truth. "
     "Forecast data must be qualified and joined without temporal leakage before production training."

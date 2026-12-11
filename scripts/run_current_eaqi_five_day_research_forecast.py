@@ -51,9 +51,19 @@ CAIRO = ZoneInfo("Africa/Cairo")
 UTC = timezone.utc
 NOMADS_FILTER_URL = "https://nomads.ncep.noaa.gov/cgi-bin/filter_gfs_0p25.pl"
 NOMADS_INVENTORY_URL = "https://nomads.ncep.noaa.gov/gribfilter.php?ds=gfs_0p25"
-GOVERNORATE_GEOJSON = (
+# Prefer the legacy research-data location when present; this repository
+# keeps the validated CAPMAS geometry in the Analytics_Data layer.
+_LEGACY_GOVERNORATE_GEOJSON = (
     ROOT
     / "data/reference/geography/processed/capmas_governorates_2017_validated.geojson"
+)
+_CANONICAL_GOVERNORATE_GEOJSON = (
+    ROOT / "06_Lakehouse_Storage/Analytics_Data/capmas_governorates_2017_validated.geojson"
+)
+GOVERNORATE_GEOJSON = (
+    _LEGACY_GOVERNORATE_GEOJSON
+    if _LEGACY_GOVERNORATE_GEOJSON.is_file()
+    else _CANONICAL_GOVERNORATE_GEOJSON
 )
 MODEL_BUNDLE_PATH = DEFAULT_MODEL_DIR / "model_bundle.json"
 OUTPUT_ROOT = ROOT / "data/processed/current_research_forecasts"

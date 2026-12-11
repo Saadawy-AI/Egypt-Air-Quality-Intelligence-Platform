@@ -11,7 +11,7 @@ from ui import apply_branding
 
 
 st.set_page_config(
-    page_title="EAQI Cross-Source Analytics", page_icon="🌍", layout="wide"
+    page_title="Multi-Source Air Quality Analytics | EAQI", page_icon="🌍", layout="wide"
 )
 apply_branding()
 
@@ -114,7 +114,7 @@ except (FileNotFoundError, json.JSONDecodeError, OSError, ValueError) as exc:
     st.code(str(exc))
     st.stop()
 
-st.title("Cross-Source Analytics")
+st.title("Multi-Source Air Quality Analytics")
 st.caption(
     "OpenAQ observations · Open-Meteo weather reanalysis · CAMS EAC4 · CAMS Global monthly"
 )
@@ -151,7 +151,7 @@ tabs = st.tabs(
 with tabs[0]:
     st.subheader("PM2.5 vs meteorological variables")
     if weather_join.empty:
-        st.warning("The OpenAQ-to-weather join artifact exists but contains no rows.")
+        st.info("The OpenAQ-to-weather join artifact exists but contains no rows.")
     else:
         weather_join["timestamp"] = pd.to_datetime(
             weather_join["timestamp"], utc=True, errors="coerce"
@@ -163,7 +163,7 @@ with tabs[0]:
             f"{weather_join['timestamp'].max()}."
         )
     if weather_corr.empty:
-        st.warning("No weather-correlation results are available to display.")
+        st.info("No weather-correlation results are available to display.")
     else:
         weather_corr[["pearson_r", "spearman_rho"]] = weather_corr[
             ["pearson_r", "spearman_rho"]
@@ -208,7 +208,7 @@ with tabs[0]:
             st.scatter_chart(
                 scatter_rows, x="temperature_2m", y="pm25_ug_m3", height=300
             )
-    st.warning(
+    st.info(
         "The station is "
         + _metric(w.get("station_to_weather_grid_distance_km"), 2, " km")
         + " from the weather grid point. These are regional exploratory relationships, not a "
@@ -218,7 +218,7 @@ with tabs[0]:
 with tabs[1]:
     st.subheader("Cairo OpenAQ sensor vs governorate-area CAMS EAC4")
     if cams_join.empty:
-        st.warning("The CAMS EAC4-to-OpenAQ join artifact contains no rows.")
+        st.info("The CAMS EAC4-to-OpenAQ join artifact contains no rows.")
     else:
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("Pearson r", _metric(c.get("pearson_r"), 3))
@@ -251,10 +251,10 @@ with tabs[1]:
             )
             st.dataframe(cams_join.head(100), width="stretch", hide_index=True)
         else:
-            st.warning(
+            st.info(
                 "No valid numeric time pairs are available for the CAMS EAC4 charts."
             )
-    st.warning(
+    st.info(
         "This comparison pairs one OpenAQ sensor with an area-weighted CAMS EAC4 governorate mean; "
         "their spatial supports differ, and a high bias means correlation alone cannot establish CAMS accuracy."
     )
@@ -272,14 +272,14 @@ with tabs[2]:
         }
     )
     if cams_global.empty:
-        st.warning("The CAMS Global monthly artifact contains no rows.")
+        st.info("The CAMS Global monthly artifact contains no rows.")
     else:
         cams_global["month_start_date"] = pd.to_datetime(
             cams_global["month_start_date"], errors="coerce"
         )
         options = sorted(cams_global["name_en"].dropna().astype(str).unique())
         if not options:
-            st.warning(
+            st.info(
                 "No valid governorate names are available in the CAMS Global monthly artifact."
             )
         else:
@@ -298,7 +298,7 @@ with tabs[2]:
             )
             selected = selected.dropna(subset=["month_start_date", "average_value"])
             if selected.empty:
-                st.warning(
+                st.info(
                     "No valid monthly values are available for the selected governorate."
                 )
             else:

@@ -1,0 +1,48 @@
+{
+  "evaluation_target": "CAMS EAC4 model-derived reanalysis values",
+  "evaluation_split": "Held-out test set",
+  "holdout_metrics": {
+    "PM25": {
+      "rows": 6240,
+      "mae": 12.843515512138518,
+      "rmse": 19.705515685913234,
+      "r2": 0.6730174149486152,
+      "bias": -0.8275372769477722,
+      "baseline_mae": 13.710101871732537,
+      "baseline_rmse": 21.567861869976678,
+      "baseline_r2": 0.608291315333036
+    },
+    "PM10": {
+      "rows": 6240,
+      "mae": 18.703156329488568,
+      "rmse": 28.463190062250593,
+      "r2": 0.6586685496891413,
+      "bias": -1.6206933630139393,
+      "baseline_mae": 20.528808677474387,
+      "baseline_rmse": 31.49087059284421,
+      "baseline_r2": 0.5821903226109929
+    }
+  },
+  "feature_importance": {
+    "PM25": [
+      {"feature": "day_of_year_cos", "importance": 14.710886},
+      {"feature": "period_midday", "importance": 13.448315},
+      {"feature": "governorate_01", "importance": 9.112839},
+      {"feature": "day_of_year_sin", "importance": 8.412037},
+      {"feature": "governorate_14", "importance": 8.349866},
+      {"feature": "gfs_wind_speed_10m_ms", "importance": 6.246962},
+      {"feature": "gfs_t2m_c", "importance": 5.692689},
+      {"feature": "governorate_13", "importance": 3.811921}
+    ],
+    "PM10": [
+      {"feature": "day_of_year_cos", "importance": 12.672782},
+      {"feature": "period_midday", "importance": 10.590512},
+      {"feature": "gfs_wind_speed_10m_ms", "importance": 9.281692},
+      {"feature": "day_of_year_sin", "importance": 8.269415},
+      {"feature": "governorate_01", "importance": 7.994927},
+      {"feature": "governorate_14", "importance": 7.315150},
+      {"feature": "gfs_t2m_c", "importance": 6.315675},
+      {"feature": "period_evening_night", "importance": 3.704024}
+    ]
+  }
+}

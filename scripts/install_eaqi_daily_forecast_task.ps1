@@ -1,5 +1,5 @@
 $ErrorActionPreference = "Stop"
-$Root = "D:\Projects\egypt_air_quality\Egypt-Air-Quality-Intelligence-Platform"
+$Root = "D:\Projects\egypt_air_quality\Egypt-Air-Quality-Intelligence-Platform-v2"
 $Python = "D:\Anaconda\python.exe"
 $Script = Join-Path $Root "scripts\publish_daily_eaqi_five_day_forecast.py"
 if (-not (Test-Path $Python)) { throw "Python executable not found: $Python" }

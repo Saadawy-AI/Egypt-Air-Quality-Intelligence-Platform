@@ -214,7 +214,7 @@ def apply_branding() -> None:
         """
         <div class="eaqi-topbar">
           <span><strong>EAQI</strong> &nbsp; Egypt Air Quality Intelligence</span>
-          <span>Research & Analytics · Cairo, Egypt</span>
+          <span>Air Quality & Analytics · Cairo, Egypt</span>
         </div>
         """,
         unsafe_allow_html=True,
@@ -224,7 +224,7 @@ def apply_branding() -> None:
         <div class="eaqi-brand">
           <div class="eaqi-brand-mark">EAQI</div>
           <div class="eaqi-brand-name">Egypt Air Quality<br>Intelligence</div>
-          <div class="eaqi-brand-subtitle">Data · Analytics · Forecast Research</div>
+          <div class="eaqi-brand-subtitle">Data · Analytics · Forecasting</div>
         </div>
         """,
         unsafe_allow_html=True,

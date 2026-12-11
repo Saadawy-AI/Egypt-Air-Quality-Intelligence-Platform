@@ -1,0 +1,1477 @@
+{
+  "status": "RESEARCH_ONLY_RAW_FORECAST_VINTAGE_NOT_GROUND_TRUTH",
+  "dataset": "cams-global-atmospheric-composition-forecasts",
+  "product_type": "forecast",
+  "period_start_utc": "2026-11-18",
+  "period_end_utc": "2026-11-25",
+  "initialization_cycles_utc": [
+    "00:00",
+    "12:00"
+  ],
+  "lead_hours_requested": [
+    0,
+    24,
+    48
+  ],
+  "area_n_w_s_e": [
+    32.2,
+    24.0,
+    21.5,
+    37.0
+  ],
+  "variables_requested": [
+    "particulate_matter_2.5um",
+    "particulate_matter_10um",
+    "2m_temperature",
+    "2m_dewpoint_temperature",
+    "10m_u_component_of_wind",
+    "10m_v_component_of_wind",
+    "surface_pressure"
+  ],
+  "horizontal_resolution_degrees": 0.4,
+  "retrieved_at_utc": "2026-12-10T09:56:51.546031+00:00",
+  "request_count": 8,
+  "artifacts": [
+    {
+      "date": "2026-11-18",
+      "initialization_cycles_utc": [
+        "00:00",
+        "12:00"
+      ],
+      "zip_file": "cams_global_forecast_2026-11-18_00_12utc.zip",
+      "zip_bytes": 188285,
+      "zip_sha256": "8195c9a1cd9246e1b4aa597c40b895e6dadd3c450a7ada6e31042fcd91b5a27c",
+      "netcdf_file": "cams_global_forecast_2026-11-18_00_12utc_00.nc",
+      "netcdf_bytes": 188135,
+      "netcdf_sha256": "e7e8e5bbb94642ec0b13f57bf446c9db6050156f09888ab69780c6ca1c549689",
+      "request": {
+        "variable": [
+          "particulate_matter_2.5um",
+          "particulate_matter_10um",
+          "2m_temperature",
+          "2m_dewpoint_temperature",
+          "10m_u_component_of_wind",
+          "10m_v_component_of_wind",
+          "surface_pressure"
+        ],
+        "date": "2026-11-18",
+        "time": [
+          "00:00",
+          "12:00"
+        ],
+        "leadtime_hour": [
+          "0",
+          "24",
+          "48"
+        ],
+        "type": "forecast",
+        "area": [
+          32.2,
+          24.0,
+          21.5,
+          37.0
+        ],
+        "data_format": "netcdf_zip"
+      }
+    },
+    {
+      "date": "2026-11-19",
+      "initialization_cycles_utc": [
+        "00:00",
+        "12:00"
+      ],
+      "zip_file": "cams_global_forecast_2026-11-19_00_12utc.zip",
+      "zip_bytes": 188584,
+      "zip_sha256": "25424decefc65ccef1031ce8244538973ae9f9ce790cf984e2eb0edda3aad4c1",
+      "netcdf_file": "cams_global_forecast_2026-11-19_00_12utc_00.nc",
+      "netcdf_bytes": 188434,
+      "netcdf_sha256": "a8b343cdb201b3c21a185373db556631bd038263a25f5aeb2ec94942853d40d9",
+      "request": {
+        "variable": [
+          "particulate_matter_2.5um",
+          "particulate_matter_10um",
+          "2m_temperature",
+          "2m_dewpoint_temperature",
+          "10m_u_component_of_wind",
+          "10m_v_component_of_wind",
+          "surface_pressure"
+        ],
+        "date": "2026-11-19",
+        "time": [
+          "00:00",
+          "12:00"
+        ],
+        "leadtime_hour": [
+          "0",
+          "24",
+          "48"
+        ],
+        "type": "forecast",
+        "area": [
+          32.2,
+          24.0,
+          21.5,
+          37.0
+        ],
+        "data_format": "netcdf_zip"
+      }
+    },
+    {
+      "date": "2026-11-20",
+      "initialization_cycles_utc": [
+        "00:00",
+        "12:00"
+      ],
+      "zip_file": "cams_global_forecast_2026-11-20_00_12utc.zip",
+      "zip_bytes": 188400,
+      "zip_sha256": "2a7434c0e623091413fe193745f54c1a010ba9579d06f6a4dd137d6baddb7223",
+      "netcdf_file": "cams_global_forecast_2026-11-20_00_12utc_00.nc",
+      "netcdf_bytes": 188250,
+      "netcdf_sha256": "cfade5bf70bfd947c1d00c6ec2dc9762fbb7adcb914df7fc9045ae3e25f9d291",
+      "request": {
+        "variable": [
+          "particulate_matter_2.5um",
+          "particulate_matter_10um",
+          "2m_temperature",
+          "2m_dewpoint_temperature",
+          "10m_u_component_of_wind",
+          "10m_v_component_of_wind",
+          "surface_pressure"
+        ],
+        "date": "2026-11-20",
+        "time": [
+          "00:00",
+          "12:00"
+        ],
+        "leadtime_hour": [
+          "0",
+          "24",
+          "48"
+        ],
+        "type": "forecast",
+        "area": [
+          32.2,
+          24.0,
+          21.5,
+          37.0
+        ],
+        "data_format": "netcdf_zip"
+      }
+    },
+    {
+      "date": "2026-11-21",
+      "initialization_cycles_utc": [
+        "00:00",
+        "12:00"
+      ],
+      "zip_file": "cams_global_forecast_2026-11-21_00_12utc.zip",
+      "zip_bytes": 188248,
+      "zip_sha256": "999b73046cf622383ac4ae11997c39525ec136e5da0ce193c7a38c1e5e0a93d9",
+      "netcdf_file": "cams_global_forecast_2026-11-21_00_12utc_00.nc",
+      "netcdf_bytes": 188098,
+      "netcdf_sha256": "29ab18d36a45701021ccb67ab5b6c847ce473fcfdc1ce4c9bf4f8c5818a2f418",
+      "request": {
+        "variable": [
+          "particulate_matter_2.5um",
+          "particulate_matter_10um",
+          "2m_temperature",
+          "2m_dewpoint_temperature",
+          "10m_u_component_of_wind",
+          "10m_v_component_of_wind",
+          "surface_pressure"
+        ],
+        "date": "2026-11-21",
+        "time": [
+          "00:00",
+          "12:00"
+        ],
+        "leadtime_hour": [
+          "0",
+          "24",
+          "48"
+        ],
+        "type": "forecast",
+        "area": [
+          32.2,
+          24.0,
+          21.5,
+          37.0
+        ],
+        "data_format": "netcdf_zip"
+      }
+    },
+    {
+      "date": "2026-11-22",
+      "initialization_cycles_utc": [
+        "00:00",
+        "12:00"
+      ],
+      "zip_file": "cams_global_forecast_2026-11-22_00_12utc.zip",
+      "zip_bytes": 187300,
+      "zip_sha256": "b43f7c1c5db928a257f0eb98e22fa04e17bd0142e6b594ca796c6dbae3894718",
+      "netcdf_file": "cams_global_forecast_2026-11-22_00_12utc_00.nc",
+      "netcdf_bytes": 187150,
+      "netcdf_sha256": "82579e283b1ba2bd6359eb25b59669def26450e20548d73f1bbf7d35ef915e13",
+      "request": {
+        "variable": [
+          "particulate_matter_2.5um",
+          "particulate_matter_10um",
+          "2m_temperature",
+          "2m_dewpoint_temperature",
+          "10m_u_component_of_wind",
+          "10m_v_component_of_wind",
+          "surface_pressure"
+        ],
+        "date": "2026-11-22",
+        "time": [
+          "00:00",
+          "12:00"
+        ],
+        "leadtime_hour": [
+          "0",
+          "24",
+          "48"
+        ],
+        "type": "forecast",
+        "area": [
+          32.2,
+          24.0,
+          21.5,
+          37.0
+        ],
+        "data_format": "netcdf_zip"
+      }
+    },
+    {
+      "date": "2026-11-23",
+      "initialization_cycles_utc": [
+        "00:00",
+        "12:00"
+      ],
+      "zip_file": "cams_global_forecast_2026-11-23_00_12utc.zip",
+      "zip_bytes": 186998,
+      "zip_sha256": "558283d72172dfec87237e90bf81f150c2266c6942554db95ecfd54e25004921",
+      "netcdf_file": "cams_global_forecast_2026-11-23_00_12utc_00.nc",
+      "netcdf_bytes": 186848,
+      "netcdf_sha256": "0c33f81de70557beb9eb819f7fb60dad1251098305710626919f5b890a787020",
+      "request": {
+        "variable": [
+          "particulate_matter_2.5um",
+          "particulate_matter_10um",
+          "2m_temperature",
+          "2m_dewpoint_temperature",
+          "10m_u_component_of_wind",
+          "10m_v_component_of_wind",
+          "surface_pressure"
+        ],
+        "date": "2026-11-23",
+        "time": [
+          "00:00",
+          "12:00"
+        ],
+        "leadtime_hour": [
+          "0",
+          "24",
+          "48"
+        ],
+        "type": "forecast",
+        "area": [
+          32.2,
+          24.0,
+          21.5,
+          37.0
+        ],
+        "data_format": "netcdf_zip"
+      }
+    },
+    {
+      "date": "2026-11-24",
+      "initialization_cycles_utc": [
+        "00:00",
+        "12:00"
+      ],
+      "zip_file": "cams_global_forecast_2026-11-24_00_12utc.zip",
+      "zip_bytes": 187765,
+      "zip_sha256": "8bd143127a043b12bc64da9b2b32982cc2362038a695f8a60547a68bd47e9b21",
+      "netcdf_file": "cams_global_forecast_2026-11-24_00_12utc_00.nc",
+      "netcdf_bytes": 187615,
+      "netcdf_sha256": "c2ac22f31d83b316a3de867c3239568067d1e2a8e6d532fbbf3f90524067cca8",
+      "request": {
+        "variable": [
+          "particulate_matter_2.5um",
+          "particulate_matter_10um",
+          "2m_temperature",
+          "2m_dewpoint_temperature",
+          "10m_u_component_of_wind",
+          "10m_v_component_of_wind",
+          "surface_pressure"
+        ],
+        "date": "2026-11-24",
+        "time": [
+          "00:00",
+          "12:00"
+        ],
+        "leadtime_hour": [
+          "0",
+          "24",
+          "48"
+        ],
+        "type": "forecast",
+        "area": [
+          32.2,
+          24.0,
+          21.5,
+          37.0
+        ],
+        "data_format": "netcdf_zip"
+      }
+    },
+    {
+      "date": "2026-11-25",
+      "initialization_cycles_utc": [
+        "00:00",
+        "12:00"
+      ],
+      "zip_file": "cams_global_forecast_2026-11-25_00_12utc.zip",
+      "zip_bytes": 188172,
+      "zip_sha256": "1e88904d2e1d8cbe4a0a81d7f0d4c1b3af760844f571a7418e76e4a19eda0a13",
+      "netcdf_file": "cams_global_forecast_2026-11-25_00_12utc_00.nc",
+      "netcdf_bytes": 188022,
+      "netcdf_sha256": "3e8a4e54c31b6568c1885ceec8eccce79a9e1a10f91abc7e095f8a40d76e6d15",
+      "request": {
+        "variable": [
+          "particulate_matter_2.5um",
+          "particulate_matter_10um",
+          "2m_temperature",
+          "2m_dewpoint_temperature",
+          "10m_u_component_of_wind",
+          "10m_v_component_of_wind",
+          "surface_pressure"
+        ],
+        "date": "2026-11-25",
+        "time": [
+          "00:00",
+          "12:00"
+        ],
+        "leadtime_hour": [
+          "0",
+          "24",
+          "48"
+        ],
+        "type": "forecast",
+        "area": [
+          32.2,
+          24.0,
+          21.5,
+          37.0
+        ],
+        "data_format": "netcdf_zip"
+      }
+    }
+  ],
+  "dataset_summaries": [
+    {
+      "file": "cams_global_forecast_2026-11-18_00_12utc_00.nc",
+      "dims": {
+        "forecast_period": 3,
+        "forecast_reference_time": 2,
+        "latitude": 27,
+        "longitude": 33
+      },
+      "coordinates": [
+        "forecast_period",
+        "forecast_reference_time",
+        "latitude",
+        "longitude",
+        "valid_time"
+      ],
+      "variables": {
+        "pm2p5": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "pm10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "t2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "d2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "u10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "v10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "sp": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "Pa",
+          "finite_values": 5346,
+          "missing_values": 0
+        }
+      }
+    },
+    {
+      "file": "cams_global_forecast_2026-11-19_00_12utc_00.nc",
+      "dims": {
+        "forecast_period": 3,
+        "forecast_reference_time": 2,
+        "latitude": 27,
+        "longitude": 33
+      },
+      "coordinates": [
+        "forecast_period",
+        "forecast_reference_time",
+        "latitude",
+        "longitude",
+        "valid_time"
+      ],
+      "variables": {
+        "pm2p5": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "pm10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "t2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "d2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "u10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "v10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "sp": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "Pa",
+          "finite_values": 5346,
+          "missing_values": 0
+        }
+      }
+    },
+    {
+      "file": "cams_global_forecast_2026-11-20_00_12utc_00.nc",
+      "dims": {
+        "forecast_period": 3,
+        "forecast_reference_time": 2,
+        "latitude": 27,
+        "longitude": 33
+      },
+      "coordinates": [
+        "forecast_period",
+        "forecast_reference_time",
+        "latitude",
+        "longitude",
+        "valid_time"
+      ],
+      "variables": {
+        "pm2p5": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "pm10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "t2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "d2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "u10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "v10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "sp": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "Pa",
+          "finite_values": 5346,
+          "missing_values": 0
+        }
+      }
+    },
+    {
+      "file": "cams_global_forecast_2026-11-21_00_12utc_00.nc",
+      "dims": {
+        "forecast_period": 3,
+        "forecast_reference_time": 2,
+        "latitude": 27,
+        "longitude": 33
+      },
+      "coordinates": [
+        "forecast_period",
+        "forecast_reference_time",
+        "latitude",
+        "longitude",
+        "valid_time"
+      ],
+      "variables": {
+        "pm2p5": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "pm10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "t2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "d2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "u10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "v10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "sp": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "Pa",
+          "finite_values": 5346,
+          "missing_values": 0
+        }
+      }
+    },
+    {
+      "file": "cams_global_forecast_2026-11-22_00_12utc_00.nc",
+      "dims": {
+        "forecast_period": 3,
+        "forecast_reference_time": 2,
+        "latitude": 27,
+        "longitude": 33
+      },
+      "coordinates": [
+        "forecast_period",
+        "forecast_reference_time",
+        "latitude",
+        "longitude",
+        "valid_time"
+      ],
+      "variables": {
+        "pm2p5": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "pm10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "t2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "d2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "u10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "v10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "sp": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "Pa",
+          "finite_values": 5346,
+          "missing_values": 0
+        }
+      }
+    },
+    {
+      "file": "cams_global_forecast_2026-11-23_00_12utc_00.nc",
+      "dims": {
+        "forecast_period": 3,
+        "forecast_reference_time": 2,
+        "latitude": 27,
+        "longitude": 33
+      },
+      "coordinates": [
+        "forecast_period",
+        "forecast_reference_time",
+        "latitude",
+        "longitude",
+        "valid_time"
+      ],
+      "variables": {
+        "pm2p5": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "pm10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "t2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "d2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "u10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "v10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "sp": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "Pa",
+          "finite_values": 5346,
+          "missing_values": 0
+        }
+      }
+    },
+    {
+      "file": "cams_global_forecast_2026-11-24_00_12utc_00.nc",
+      "dims": {
+        "forecast_period": 3,
+        "forecast_reference_time": 2,
+        "latitude": 27,
+        "longitude": 33
+      },
+      "coordinates": [
+        "forecast_period",
+        "forecast_reference_time",
+        "latitude",
+        "longitude",
+        "valid_time"
+      ],
+      "variables": {
+        "pm2p5": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "pm10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "t2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "d2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "u10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "v10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "sp": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "Pa",
+          "finite_values": 5346,
+          "missing_values": 0
+        }
+      }
+    },
+    {
+      "file": "cams_global_forecast_2026-11-25_00_12utc_00.nc",
+      "dims": {
+        "forecast_period": 3,
+        "forecast_reference_time": 2,
+        "latitude": 27,
+        "longitude": 33
+      },
+      "coordinates": [
+        "forecast_period",
+        "forecast_reference_time",
+        "latitude",
+        "longitude",
+        "valid_time"
+      ],
+      "variables": {
+        "pm2p5": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "pm10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "kg m**-3",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "t2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "d2m": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "K",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "u10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "v10": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "m s**-1",
+          "finite_values": 5346,
+          "missing_values": 0
+        },
+        "sp": {
+          "dims": [
+            "forecast_period",
+            "forecast_reference_time",
+            "latitude",
+            "longitude"
+          ],
+          "shape": [
+            3,
+            2,
+            27,
+            33
+          ],
+          "units": "Pa",
+          "finite_values": 5346,
+          "missing_values": 0
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "CAMS forecast fields are model output, not independent ground-monitor observations.",
+    "This cohort is distinct from CAMS EAC4 reanalysis and OpenAQ.",
+    "Only 0/24/48-hour leads were requested.",
+    "ADS retrieval time is recorded; provider publication/availability timestamps remain unverified.",
+    "Eight-day extension remains a short research cohort, not operational validation."
+  ]
+}

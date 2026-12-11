@@ -161,13 +161,13 @@ def load_snapshot(path_text: str, modified_ns: int):
 
 
 st.set_page_config(
-    page_title="AQI Monitoring | Egypt Air Quality",
+    page_title="Live AQI Monitoring | EAQI",
     page_icon="🌫️",
     layout="wide",
 )
 apply_branding()
 
-st.title("Air Quality Index (AQI) Across Egypt")
+st.title("Live Air Quality Monitoring Across Egypt")
 st.caption(
     "Monitor the US AQI feed from Open-Meteo, powered by the CAMS Global model, "
     "including pollutant sub-indices and the available hourly outlook."
@@ -210,7 +210,7 @@ if freshness_retrieval_cairo:
     )
     freshness_limit = float(snapshot.get("source_freshness_threshold_minutes") or 180)
     if source_age_minutes > freshness_limit:
-        st.warning(
+        st.info(
             f"Warning: the oldest governorate data is {source_age_minutes:.0f} minutes old; "
             f"it exceeds the freshness threshold of {freshness_limit:.0f} minutes. "
             "Displayed values come from the latest published model cycle and may not be current."
@@ -327,7 +327,7 @@ if not selected_series.empty:
     st.markdown("**Hourly Model History & Forecast — Cairo Time**")
     st.line_chart(chart, height=320)
 else:
-    st.warning("No time series is available for this governorate.")
+    st.info("No time series is available for this governorate.")
 
 retrieved_at = selected.get("retrieved_at_cairo")
 st.caption(

@@ -65,19 +65,19 @@ def _cached_research_assets(
 
 
 st.set_page_config(
-    page_title="CAMS Forecast Research | EAQI",
+    page_title="CAMS Global Forecast Explorer | EAQI",
     page_icon="🧪",
     layout="wide",
 )
 apply_branding()
 
-st.title("CAMS Global Forecast — ML Research Sandbox")
+st.title("CAMS Global Forecast Explorer")
 st.caption(
     "Explore research models that emulate CAMS outputs at governorate level, "
     "using archived forecast-vintage samples from the research cohort."
 )
 
-st.warning(
+st.info(
     "RESEARCH ONLY — these are not operational forecasts or air-quality alerts. "
     "The models learn to emulate CAMS outputs and are not trained or validated against independent ground-monitoring stations."
 )
@@ -314,7 +314,7 @@ try:
         "and the targets are CAMS outputs rather than independent station measurements."
     )
 except Exception as exc:
-    st.warning(
+    st.info(
         "Unable to load the CAMS extension results or pass their integrity checks."
     )
     st.code(str(exc))

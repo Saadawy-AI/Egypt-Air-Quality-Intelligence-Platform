@@ -35,11 +35,21 @@ from research_daily_forecast import (  # noqa: E402
 CAIRO = ZoneInfo("Africa/Cairo")
 OUTPUT_ROOT = ROOT / "data/processed/current_research_forecasts"
 PUBLISHED_DIR = OUTPUT_ROOT / "current"
+# This is the read-only bind mount consumed by the main Streamlit dashboard.
+DASHBOARD_PUBLISHED_DIR = ROOT / "06_Lakehouse_Storage/Forecasts_Data/current"
 LOG_DIR = ROOT / "logs/eaqi_daily_forecast"
 CSV_NAME = "current_eaqi_daily_pm25_pm10_aqi_5day_all_governorates.csv"
 XLSX_NAME = "current_eaqi_daily_pm25_pm10_aqi_5day_all_governorates.xlsx"
 PERIOD_CSV_NAME = "current_eaqi_period_pm25_pm10_5day_predictions.csv"
 PERIOD_SHA_NAME = PERIOD_CSV_NAME + ".sha256"
+DASHBOARD_ARTIFACTS = (
+    CSV_NAME,
+    XLSX_NAME,
+    PERIOD_CSV_NAME,
+    PERIOD_SHA_NAME,
+    "run_manifest.json",
+    "run_manifest.sha256",
+)
 
 
 def log(message):
@@ -164,6 +174,29 @@ def atomic_copy(source, destination):
     os.replace(temp, destination)
 
 
+def publish_dashboard_mount():
+    """Copy the fully validated batch into the directory mounted by Streamlit."""
+    DASHBOARD_PUBLISHED_DIR.mkdir(parents=True, exist_ok=True)
+    for name in DASHBOARD_ARTIFACTS:
+        source = PUBLISHED_DIR / name
+        if not source.is_file():
+            raise FileNotFoundError(f"Validated publication artifact is missing: {source}")
+        atomic_copy(source, DASHBOARD_PUBLISHED_DIR / name)
+
+    dashboard_daily, dashboard_manifest = load_daily_research_forecast(
+        DASHBOARD_PUBLISHED_DIR / CSV_NAME,
+        DASHBOARD_PUBLISHED_DIR / "run_manifest.json",
+    )
+    dashboard_periods, _ = load_period_research_forecast(
+        DASHBOARD_PUBLISHED_DIR / PERIOD_CSV_NAME,
+        DASHBOARD_PUBLISHED_DIR / CSV_NAME,
+        DASHBOARD_PUBLISHED_DIR / "run_manifest.json",
+    )
+    if len(dashboard_daily) != 130 or len(dashboard_periods) != 780:
+        raise ValueError("Streamlit dashboard mount validation failed.")
+    return dashboard_daily, dashboard_periods, dashboard_manifest
+
+
 def main():
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
@@ -189,9 +222,13 @@ def main():
                         PUBLISHED_DIR / PERIOD_CSV_NAME,
                         PUBLISHED_DIR / CSV_NAME,
                     )
+                    dashboard_daily, dashboard_periods, dashboard_manifest = (
+                        publish_dashboard_mount()
+                    )
                     log(
-                        "A validated forecast for {} is already published.".format(
-                            expected_start
+                        "A validated forecast for {} is already published and synced "
+                        "to Streamlit ({} daily rows, {} period predictions).".format(
+                            expected_start, len(dashboard_daily), len(dashboard_periods)
                         )
                     )
                     return 0
@@ -253,6 +290,15 @@ def main():
             raise ValueError("Final published period predictions failed validation.")
         if len(published) != 130:
             raise ValueError("Final published data failed validation.")
+        dashboard_daily, dashboard_periods, dashboard_manifest = (
+            publish_dashboard_mount()
+        )
+        log(
+            "Streamlit dashboard mount synced and revalidated ({} daily rows, {} "
+            "period predictions).".format(
+                len(dashboard_daily), len(dashboard_periods)
+            )
+        )
         log(
             "SUCCESS batch={} dates={}..{} governorates={} rows={} origin={}".format(
                 final_manifest["forecast_batch_id"],

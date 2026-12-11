@@ -43,13 +43,13 @@ PERIOD_LABELS = {
 POLLUTANT_LABELS = {"PM25": "PM2.5", "PM10": "PM10"}
 
 st.set_page_config(
-    page_title="AI Air Quality Forecast | EAQI",
+    page_title="Published AI Air Quality Forecast | EAQI",
     page_icon="🌫️",
     layout="wide",
 )
 apply_branding()
 
-st.title("AI Air Quality Forecast")
+st.title("Published AI Air Quality Forecast")
 st.caption(
     "Five-day rolling PM2.5 and PM10 outlook for Egyptian governorates, split into three daily periods."
 )
@@ -64,7 +64,7 @@ try:
         SNAPSHOT_PATH, local_now=datetime.now(CAIRO)
     )
 except FileNotFoundError:
-    st.warning(
+    st.info(
         "No Forecast Gold snapshot is currently published to the dashboard path. "
         "The interface is configured, but experimental values and predictions from an unqualified model are intentionally withheld."
     )
@@ -108,7 +108,7 @@ st.caption(
 with st.expander("Batch Quality Report", expanded=False):
     st.json(product.report.to_dict())
     if product.report.incomplete_dates:
-        st.warning(
+        st.info(
             "Incomplete dates are disabled: "
             + ", ".join(product.report.incomplete_dates)
         )

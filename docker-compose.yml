@@ -719,18 +719,19 @@ services:
       - ./06_Lakehouse_Storage/Analytics_Data:/opt/eaqi-analytics:ro
       - ./09_Consumption/Streamlit/ui.py:/app/ui.py:ro
       - ./09_Consumption/Streamlit/.streamlit/config.toml:/app/.streamlit/config.toml:ro
-      - ./09_Consumption/Streamlit/pages/01_AQI_Monitoring.py:/app/pages/01_AQI_Monitoring.py:ro
-      - ./09_Consumption/Streamlit/pages/02_CAMS_EAC4_Reanalysis.py:/app/pages/02_CAMS_EAC4_Reanalysis.py:ro
-      - ./09_Consumption/Streamlit/pages/03_Cross_Source_Analytics.py:/app/pages/03_Cross_Source_Analytics.py:ro
+      - ./09_Consumption/Streamlit/pages/01_Live_AQI_Monitoring.py:/app/pages/01_Live_AQI_Monitoring.py:ro
+      - ./09_Consumption/Streamlit/pages/05_Historical_CAMS_EAC4_Analysis.py:/app/pages/05_Historical_CAMS_EAC4_Analysis.py:ro
+      - ./09_Consumption/Streamlit/pages/06_Multi_Source_Air_Quality_Analytics.py:/app/pages/06_Multi_Source_Air_Quality_Analytics.py:ro
       - ./09_Consumption/Streamlit/research_forecast.py:/app/research_forecast.py:ro
       - ./09_Consumption/Streamlit/forecast_dashboard.py:/app/forecast_dashboard.py:ro
       - ./07_Machine_Learning/Inference/forecast_product.py:/app/07_Machine_Learning/Inference/forecast_product.py:ro
-      - ./09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Research.py:/app/pages/04_CAMS_Global_Forecast_Research.py:ro
-      - ./09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py:/app/pages/05_AI_Air_Quality_Forecast.py:ro
-      - ./09_Consumption/Streamlit/pages/06_AI_Five_Day_Research_Forecast.py:/app/pages/06_AI_Five_Day_Research_Forecast.py:ro
+      - ./09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Explorer.py:/app/pages/04_CAMS_Global_Forecast_Explorer.py:ro
+      - ./09_Consumption/Streamlit/pages/03_Published_AI_Air_Quality_Forecast.py:/app/pages/03_Published_AI_Air_Quality_Forecast.py:ro
+      - ./09_Consumption/Streamlit/pages/02_Five_Day_AI_Air_Quality_Forecast.py:/app/pages/02_Five_Day_AI_Air_Quality_Forecast.py:ro
+      - ./09_Consumption/Streamlit/assets/five_day_model_diagnostics.json:/app/five_day_model_diagnostics.json:ro
       - ./09_Consumption/Streamlit/research_daily_forecast.py:/app/research_daily_forecast.py:ro
       - ./09_Consumption/Streamlit/seasonal_analytics.py:/app/seasonal_analytics.py:ro
-      - ./09_Consumption/Streamlit/pages/07_Seasonal_Analytics.py:/app/pages/07_Seasonal_Analytics.py:ro
+      - ./09_Consumption/Streamlit/pages/07_Seasonal_Air_Quality_Trends.py:/app/pages/07_Seasonal_Air_Quality_Trends.py:ro
       - ./06_Lakehouse_Storage/Forecasts_Data/current:/opt/eaqi-research-current:ro
       - ./07_Machine_Learning/Models/research/cams_global_forecast/cams_global_forecast_20261110_20261117_v3:/opt/eaqi-research-models:ro
       - ./06_Lakehouse_Storage/Analytics_Data/staging/research/cams_global_forecast_vintage_pilot_20261110_20261117_v3:/opt/eaqi-research-source:ro
