@@ -6,7 +6,7 @@ services:
     image: egypt-air-quality-python-runtime:3.12
     build:
       context: .
-      dockerfile: infra/docker/python-runtime.Dockerfile
+      dockerfile: 12_Infrastructure_DevOps/Docker/python-runtime.Dockerfile
     working_dir: /workspace
     command: ["python", "-c", "import time; time.sleep(10**8)"]
     environment:

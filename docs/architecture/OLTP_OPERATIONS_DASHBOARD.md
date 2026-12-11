@@ -98,7 +98,7 @@ Migration `20261211_005_reconcile_oltp_registry_and_dashboard_indexes`:
 - Disables retired IoT/legacy records and opt-in profile services in the default runtime registry.
 - Does not drop tables or delete historical event/status rows.
 
-Operations image: `infra/docker/streamlit-operations.Dockerfile`. It includes the OLTP read-model repository and mounts the dashboard page as read-only source.
+Operations image: `12_Infrastructure_DevOps/Docker/streamlit-operations.Dockerfile`. It includes the OLTP read-model repository and mounts the dashboard page as read-only source.
 
 ## 7. Security and isolation
 

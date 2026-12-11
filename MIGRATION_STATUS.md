@@ -43,6 +43,13 @@
 - Updated CI Bicep compilation path, root README commands/links, docs index/project map, approved target-architecture path, and related layer navigation.
 - No Azure deployment, resource mutation, or cloud-side action was performed.
 
+## Completed physical migration: Docker runtime definitions
+
+- Moved all Dockerfiles and Docker-specific patches from `infra/docker/` to `12_Infrastructure_DevOps/Docker/`.
+- Updated all root Compose Dockerfile references, test contracts, the OLTP operations architecture guide, the root FIX_REPORT, and Streamlit/Dashboards layer navigation.
+- Kept Compose build contexts at repository root; Dockerfile COPY source paths remain root-relative and unchanged.
+- No images were built and no containers were started or restarted.
+
 ## Validation evidence after the three migrations
 
 | Check | Result | Scope |
@@ -79,7 +86,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 
 ## Remaining acceptance gates
 
-1. Commit and review the Azure Bicep migration.
+1. Commit and review the Docker runtime definitions migration.
 2. Complete dependency mapping and migrate ingestion, Spark, Airflow, ML, monitoring, infrastructure and PostgreSQL one subsystem at a time.
 3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts and tests for each moved subsystem.
 4. Keep PostgreSQL OLTP separate from the analytical DWH assets.

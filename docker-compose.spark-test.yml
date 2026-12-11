@@ -6,7 +6,7 @@ services:
     image: egypt-air-quality-spark-tests:3.5.7
     build:
       context: .
-      dockerfile: infra/docker/spark-test.Dockerfile
+      dockerfile: 12_Infrastructure_DevOps/Docker/spark-test.Dockerfile
     working_dir: /workspace
     command: ["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "spark", "tests/unit/spark_jobs"]
     environment:

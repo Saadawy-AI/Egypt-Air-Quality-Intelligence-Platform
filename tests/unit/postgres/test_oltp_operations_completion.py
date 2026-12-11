@@ -48,7 +48,7 @@ def test_operations_dashboard_has_no_container_mutation_controls():
 
 
 def test_streamlit_operations_image_contains_the_oltp_repository():
-    dockerfile = (ROOT / "infra/docker/streamlit-operations.Dockerfile").read_text(
+    dockerfile = (ROOT / "12_Infrastructure_DevOps/Docker/streamlit-operations.Dockerfile").read_text(
         encoding="utf-8"
     )
     assert "monitoring/oltp_repository.py" in dockerfile

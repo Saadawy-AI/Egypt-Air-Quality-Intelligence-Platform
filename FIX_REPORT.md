@@ -163,7 +163,7 @@ The delayed 07:15 run log showed:
 `OSError: [Errno 12] Cannot allocate memory: '/opt/airflow/dags'`.
 This proves the earlier ingestion-mount removal was insufficient: the DAG directory itself was still a Windows-backed bind mount at the time of that run.
 
-The active Compose configuration now has no bind mounts for `/opt/airflow/dags`, `/opt/airflow/plugins`, `/opt/airflow/scripts`, or `/opt/airflow/ingestion`. Those packages are copied into the Airflow image by `infra/docker/airflow.Dockerfile`. Live scheduler inspection confirms there is no host bind mount at those destinations. The scheduler has only Linux named volumes for project data/model candidates and bind mounts for non-import data such as logs, backups, model artifacts, and Kafka certificates.
+The active Compose configuration now has no bind mounts for `/opt/airflow/dags`, `/opt/airflow/plugins`, `/opt/airflow/scripts`, or `/opt/airflow/ingestion`. Those packages are copied into the Airflow image by `12_Infrastructure_DevOps/Docker/airflow.Dockerfile`. Live scheduler inspection confirms there is no host bind mount at those destinations. The scheduler has only Linux named volumes for project data/model candidates and bind mounts for non-import data such as logs, backups, model artifacts, and Kafka certificates.
 
 ### Post-fix end-to-end proof
 Run: `scheduled__2026-11-27T08:15:00+00:00`
@@ -185,7 +185,7 @@ Gold batch `2000000172` was written with 5 source rows, passed the Gold quality 
 A second manually triggered run was queued behind the scheduled run and began at 08:23 UTC. It is being monitored separately; it is not required to establish the successful 08:15 run.
 
 ### RTIF race remediation
-- Verified the running scheduler's installed Airflow route contains the narrow RTIF primary-key collision handler from `infra/docker/patches/patch_airflow_rtif.py`.
+- Verified the running scheduler's installed Airflow route contains the narrow RTIF primary-key collision handler from `12_Infrastructure_DevOps/Docker/patches/patch_airflow_rtif.py`.
 - The handler catches only `rendered_task_instance_fields_pkey` IntegrityError, rolls back, reloads the TaskInstance, and retries the update. Other IntegrityErrors are re-raised.
 - No RTIF unique-constraint/409 or ENOMEM messages were found in the last 10-minute scheduler log sample after the patch deployment.
 - Airflow remains 3.0.6. Upstream Airflow 3.4.0 includes insert/update-on-conflict for rendered task instance fields (#63874); upgrading requires a metadata DB backup and migration plan, so no unreviewed schema upgrade was applied.

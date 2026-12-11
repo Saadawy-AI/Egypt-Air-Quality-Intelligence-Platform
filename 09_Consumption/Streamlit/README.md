@@ -9,4 +9,4 @@ Canonical home for the EAQI analytics dashboard and the separately scoped OLTP o
 - forecast_dashboard.py: forecast display helpers.
 - assets/ and components/: application static assets and reusable UI components.
 
-Docker build definitions remain in infra/docker and copy from this directory. Compose bind mounts and CI formatting checks use this canonical path.
+Docker build definitions remain in 12_Infrastructure_DevOps/Docker and copy from this directory. Compose bind mounts and CI formatting checks use this canonical path.

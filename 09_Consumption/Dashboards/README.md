@@ -9,4 +9,4 @@ Main analytics and operations dashboard entry points.
 
 ## Compatibility boundary
 
-The canonical Streamlit implementation is under ../Streamlit/. Its Docker build definitions remain in infra/docker; Compose mounts and CI checks point to the canonical layer path.
+The canonical Streamlit implementation is under ../Streamlit/. Its Docker build definitions remain in 12_Infrastructure_DevOps/Docker; Compose mounts and CI checks point to the canonical layer path.
