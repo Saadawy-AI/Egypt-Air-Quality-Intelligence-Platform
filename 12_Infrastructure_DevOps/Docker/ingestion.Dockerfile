@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-COPY ingestion/requirements.txt /tmp/requirements.txt
+COPY 02_Data_Ingestion/Collectors/ingestion/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir --requirement /tmp/requirements.txt \
     && pip check \
     && rm -f /tmp/requirements.txt \
@@ -15,7 +15,7 @@ RUN pip install --no-cache-dir --requirement /tmp/requirements.txt \
 
 RUN mkdir -p /app/data/logs && chown -R 10001:10001 /app/data
 
-COPY --chown=10001:10001 ingestion /app/ingestion
+COPY --chown=10001:10001 02_Data_Ingestion/Collectors/ingestion /app/ingestion
 
 USER 10001:10001
 

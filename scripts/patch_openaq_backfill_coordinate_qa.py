@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-target = root / "ingestion/backfill_openaq.py"
+target = root / "02_Data_Ingestion/Collectors/ingestion/backfill_openaq.py"
 text = target.read_text(encoding="utf-8")
 
 old_import = "from ingestion.utils.logger import get_logger\n"

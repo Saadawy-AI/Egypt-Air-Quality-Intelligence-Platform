@@ -12,7 +12,7 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 
 | Current source path | Target path | Notes / dependencies |
 |---|---|---|
-| `ingestion/` | `02_Data_Ingestion/Collectors/ingestion/` | Preserve Python package name `ingestion`; update Docker COPY, PYTHONPATH, tests, Airflow references. |
+| `ingestion/` | `02_Data_Ingestion/Collectors/ingestion/` | COMPLETED: source package physically moved; Compose mounts, Docker COPY paths, CI dependencies, maintenance scripts and active docs updated. A temporary root `ingestion` import shim preserves existing Python imports until downstream consumers are migrated. |
 | `ingestion/producers/` and producer entry points | `02_Data_Ingestion/Producers/` | Keep shared ingestion utilities with the package; avoid duplicate producer implementations. |
 | `ingestion/sources/`, source clients and adapters | `01_Data_Sources/<provider>/` and `02_Data_Ingestion/Source_Adapters/` | Separate provider metadata/contracts from executable adapters; do not duplicate clients. |
 | Kafka transport configuration and security | `03_Data_Transport/Kafka/` and `03_Data_Transport/Security/` | Broker runtime remains configured through Compose; update mounts and certificates paths. |
@@ -45,7 +45,7 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 4. Preserve Azure resource identifiers, Event Hubs consumer groups, table names, Delta locations, DWH contracts, and Airflow DAG IDs unless a separately reviewed migration changes them.
 5. Never commit `.env`, credentials, certificates, tokens, local databases, model binaries, or generated runtime datasets by default.
 6. Keep OLTP PostgreSQL separate from the analytical warehouse. The folder name `DWH` must not imply that operational tables are warehouse facts/dimensions.
-7. Avoid a permanent duplicate source tree. Temporary compatibility shims must have an owner, tests, and a removal condition.
+7. Avoid a permanent duplicate source tree. Temporary compatibility shims must have an owner, tests, and a removal condition. The ingestion shim is owned by the v2 migration; remove it only after all application imports, Airflow DAGs, maintenance scripts, test imports, and container runtime paths have been migrated to the new package namespace.
 
 ## Migration sequence
 
@@ -66,6 +66,8 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 - [x] Test subsystem migrated: all executable test suites consolidated from `testing/` and `postgres/tests/` into `tests/` and `tests/postgres/`; active configuration and references updated.
 - [x] Control API migrated from `control_api/` to `09_Consumption/APIs/control_api/`; Compose build context, developer mount, maintenance script and regression tests updated.
 - [x] Streamlit applications migrated from `streamlit/` to `09_Consumption/Streamlit/`; Dockerfile COPY paths, Compose bind mounts, CI, tests and active navigation updated.
+- [x] Azure Bicep, Docker, Databricks job definitions, Airflow orchestration, PostgreSQL OLTP infrastructure, and monitoring/notifications physically migrated into their approved layers.
+- [x] Ingestion package physically moved to `02_Data_Ingestion/Collectors/ingestion/`; runtime package imports preserved by a temporary compatibility shim.
 - [ ] Remaining runtime subsystem migrations and path rewrites.
 - [ ] Full local Docker and application validation on the migrated layout.
 - [ ] Azure/Databricks validation on the migrated layout.

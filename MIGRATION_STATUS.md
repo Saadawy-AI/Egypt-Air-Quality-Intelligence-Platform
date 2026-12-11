@@ -77,11 +77,19 @@
 - Preserved the container runtime import path `monitoring.notifications.*` by assembling notification source under `/app/monitoring/notifications` in the monitoring image.
 - No images were built; no containers were started, restarted or run.
 
+## Completed physical migration: Ingestion package
+
+- Moved the full Python ingestion package from `ingestion/` to `02_Data_Ingestion/Collectors/ingestion/`.
+- Updated CI dependency paths, ingestion and Python-runtime Dockerfile sources, Airflow image source, developer and Spark-test Compose mounts, maintenance-script file paths, root README and project map.
+- Preserved the import namespace `ingestion.*` with a temporary root package shim that points to the new package location; this avoids a broad simultaneous rewrite of application imports and DAG contracts.
+- Confirmed `import ingestion`, `import ingestion.main`, and `import ingestion.openaq.pipeline` resolve to the new package location; package compileall passed.
+- Full regression suite after the move: 694 passed, 16 skipped, 1 non-blocking joblib warning. Added a compatibility-path regression test. No containers or cloud jobs were started.
+
 ## Validation evidence after the current physical migrations
 
 | Check | Result | Scope |
 |---|---|---|
-| Full pytest suite | 693 passed, 16 skipped, 1 non-blocking warning | Windows / Anaconda Python 3.13.5; local CI-only Kafka SASL placeholders supplied |
+| Full pytest suite | 694 passed, 16 skipped, 1 non-blocking warning | Windows / Anaconda Python 3.13.5; local CI-only Kafka SASL placeholders supplied |
 | Control API focused suite | 5 passed | `tests/unit/control_api/test_app.py` |
 | Ruff lint | Passed | `ruff check .` after monitoring/notifications migration |
 | Ruff formatting | Passed | `ruff format --check .` (8 pre-existing formatting differences corrected) |
@@ -106,7 +114,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 - Test-suite migration commit: `c9d2e8d`.
 - Control API migration commit: `7c3a723`.
 - Streamlit migration commit: `ffd388b`.
-- Remaining runtime packages (`ingestion/`, `spark/`, and `ml/`) have not yet been physically relocated.
+- Remaining runtime packages (`spark/` and `ml/`) have not yet been physically relocated.
 - The approved 12-layer directory skeleton exists.
 - Local `.env` placeholders are ignored by Git and were used only for local Compose/test configuration.
 - No v2 GitHub repository has been created or published yet.
@@ -114,8 +122,8 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 
 ## Remaining acceptance gates
 
-1. Commit and review the monitoring/notifications migration.
-2. Complete dependency mapping and migrate ingestion, Spark and ML one subsystem at a time.
+1. Commit and review the ingestion migration and its compatibility shim.
+2. Complete dependency mapping and migrate Spark and ML one subsystem at a time.
 3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts and tests for each moved subsystem.
 4. Keep PostgreSQL OLTP separate from the analytical DWH assets.
 5. Reconcile local Spark code with Databricks Workspace code before any cloud upload or job-path change.

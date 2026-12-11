@@ -17,7 +17,7 @@ services:
       PYTHONPATH: /workspace:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
     volumes:
       - ./spark:/workspace/spark:ro
-      - ./ingestion:/workspace/ingestion:ro
+      - ./02_Data_Ingestion/Collectors/ingestion:/workspace/ingestion:ro
       - ./tests:/workspace/tests:ro
       - ./pytest.ini:/workspace/pytest.ini:ro
     network_mode: none

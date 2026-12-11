@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /workspace
 
-COPY ingestion/requirements.txt /tmp/reqs/ingestion.txt
+COPY 02_Data_Ingestion/Collectors/ingestion/requirements.txt /tmp/reqs/ingestion.txt
 COPY 12_Infrastructure_DevOps/PostgreSQL/requirements.txt /tmp/reqs/postgres.txt
 COPY ml/requirements.txt /tmp/reqs/ml.txt
 COPY 11_Monitoring_Quality/monitoring/requirements.txt /tmp/reqs/monitoring.txt

@@ -52,7 +52,7 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 | 10_Notifications/notifications/ | Telegram notification worker and Docker telemetry collector | Container module namespace is assembled as monitoring.notifications.* |
 | 11_Monitoring_Quality/monitoring/ | Operational health, anomaly rules and OLTP read models | Separate from ML model monitoring under ml/monitoring/ |
 | 12_Infrastructure_DevOps/Docker/ | Dockerfiles and build-time patches | Root Compose files retain their required entry-point location |
-| ingestion/ | Python source clients, normalization, lineage, Event Hubs publishing | Source-specific contracts and response-vintage metadata matter |
+| 02_Data_Ingestion/Collectors/ingestion/ | Python source clients, normalization, lineage, Event Hubs publishing | Source-specific contracts and response-vintage metadata matter |
 | spark/ | Local/development Spark Bronze, Silver, DWH code and lake paths | Preserve checkpoints and checkpoint compatibility |
 | ml/contracts/ | Versioned forecast, source-vintage and supervised-data contracts | Contracts are versioned interfaces |
 | ml/evaluation/ | Source audits, PIT joins, research cohort builders and validation | Research artifacts are not automatically operationally eligible |

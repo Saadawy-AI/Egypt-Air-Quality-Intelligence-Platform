@@ -4,7 +4,7 @@ USER airflow
 
 # Airflow is an orchestration image. It does not contain Spark, ML training,
 # or the historical Parquet-processing dependencies used by ingestion tools.
-COPY --chown=airflow:0 ingestion /opt/airflow/ingestion
+COPY --chown=airflow:0 02_Data_Ingestion/Collectors/ingestion /opt/airflow/ingestion
 COPY --chown=airflow:0 05_Orchestration/Airflow/dags /opt/airflow/dags
 COPY --chown=airflow:0 05_Orchestration/Airflow/requirements-orchestration.txt /tmp/requirements-orchestration.txt
 

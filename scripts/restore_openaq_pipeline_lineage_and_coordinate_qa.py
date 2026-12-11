@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "ingestion/openaq/pipeline.py"
+TARGET = ROOT / "02_Data_Ingestion/Collectors/ingestion/openaq/pipeline.py"
 text = TARGET.read_text(encoding="utf-8")
 
 # Imports and helper: validate that every returned record is covered by exactly

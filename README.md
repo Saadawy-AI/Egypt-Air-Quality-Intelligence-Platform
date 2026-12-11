@@ -189,7 +189,7 @@ This is a non-breaking architecture reorganization, not a blind relocation of li
 
 | Runtime path | Role |
 |---|---|
-| ingestion/ | Python source clients, normalization, lineage and publishing |
+| 02_Data_Ingestion/Collectors/ingestion/ | Python source clients, normalization, lineage and publishing |
 | airflow/ | Active DAGs and orchestration control plane |
 | spark/ | Local/development Spark Bronze, Silver, DWH and shared utilities |
 | infra/ | Azure, Databricks Jobs and Docker build definitions |
@@ -322,7 +322,7 @@ The local snapshot refresh scripts call pre-created Jobs and therefore have clou
 Install the development, test, and research dependencies in a development environment (not in a production/runtime container):
 
 ```cmd
-python -m pip install -r ingestion/requirements.txt -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt -r ml/requirements.txt -r 11_Monitoring_Quality/monitoring/requirements.txt -r requirements-dev.txt -r requirements-noaa-gfs.txt -r requirements-research.txt pyyaml "streamlit==1.67.0"
+python -m pip install -r 02_Data_Ingestion/Collectors/ingestion/requirements.txt -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt -r ml/requirements.txt -r 11_Monitoring_Quality/monitoring/requirements.txt -r requirements-dev.txt -r requirements-noaa-gfs.txt -r requirements-research.txt pyyaml "streamlit==1.67.0"
 ```
 
 Run the full unit suite from the repository root:

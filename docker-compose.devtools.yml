@@ -18,7 +18,7 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=128m
     volumes:
-      - ./ingestion:/workspace/ingestion:ro
+      - ./02_Data_Ingestion/Collectors/ingestion:/workspace/ingestion:ro
       - ./ml:/workspace/ml:ro
       - ./12_Infrastructure_DevOps/PostgreSQL:/workspace/postgres:ro
       - ./spark:/workspace/spark:ro
