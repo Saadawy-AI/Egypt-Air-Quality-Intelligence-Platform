@@ -2,15 +2,14 @@
 
 Canonical home for the EAQI analytics dashboard and the separately scoped OLTP operations dashboard.
 
-- app.py: governorate PM2.5 ranking dashboard.
-- pages/: AQI monitoring, CAMS EAC4, cross-source analytics, platform operations and forecast/research pages.
-- ui.py: shared visual system and branding.
-- research_forecast.py and research_daily_forecast.py: gated research forecast consumers.
-- forecast_dashboard.py: forecast display helpers.
-- assets/ and components/: application static assets and reusable UI components.
+- `app.py`: governorate PM2.5 ranking dashboard (main view of local port 18501).
+- `pages/`: AQI monitoring, five-day research forecast, published forecast, CAMS Global research explorer, historical EAC4, cross-source analytics, seasonal trends, and the separate Platform Operations page.
+- `ui.py`: shared visual system and branding.
+- `research_forecast.py`, `research_daily_forecast.py`, `forecast_dashboard.py`, and `seasonal_analytics.py`: shared data validation and research helpers.
+- `assets/` and `components/`: application assets and reusable UI components.
 
-Docker build definitions remain in 12_Infrastructure_DevOps/Docker and copy from this directory. Compose bind mounts and CI formatting checks use this canonical path.
+Docker build definitions remain in `12_Infrastructure_DevOps/Docker` and copy the canonical source files from this directory. The local analytics app at port 18501 intentionally excludes `03_Platform_Operations.py`; that page is hosted by the separate operations container on port 18502.
 
-## Public Community Cloud app
+## Streamlit Community Cloud
 
-The deployment-ready public app lives in the repository-level cloud_app/ directory. It is deliberately separate from the workstation Streamlit runtime and consumes only versioned, validated snapshots. See cloud_app/README.md for its entrypoint, dependency set, deployment settings, and public-scope boundaries.
+Deploy the full port 18501 application using `streamlit_cloud/app.py` as the Community Cloud main file. The wrappers in `streamlit_cloud/pages/` execute these canonical page implementations without copying or rewriting them. See `streamlit_cloud/README.md` for deployment settings and the exact hosted scope.

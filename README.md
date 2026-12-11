@@ -117,19 +117,19 @@ The main analytics interface is split into focused pages:
 | [Seasonal Air Quality Trends](09_Consumption/Streamlit/pages/07_Seasonal_Air_Quality_Trends.py) | Seasonal and temporal patterns. |
 | [Platform Operations Center](09_Consumption/Streamlit/pages/03_Platform_Operations.py) | Platform health, services, alerts, notifications, and audit visibility. |
 
-### Public Streamlit Community Cloud deployment
+### Streamlit Community Cloud deployment
 
-A separate, cloud-ready public app is maintained at cloud_app/streamlit_app.py. It is designed for Streamlit Community Cloud and serves read-only, versioned analytics snapshots without requiring access to the private Docker, Airflow, PostgreSQL, or Databricks runtime.
+The Community Cloud deployment now uses thin launch wrappers that execute the **same canonical Streamlit code** as the local Docker dashboard at `http://127.0.0.1:18501/`. The original page implementations and visual system remain in `09_Consumption/Streamlit`; deployment wrappers and cloud dependency pins are in `streamlit_cloud/`.
 
 | Setting | Value |
 |---|---|
 | GitHub repository | Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform |
 | Branch | main |
-| Main file | cloud_app/streamlit_app.py |
-| Dependencies | cloud_app/requirements.txt |
+| Main file | streamlit_cloud/app.py |
+| Dependencies | streamlit_cloud/requirements.txt |
 | Preferred public subdomain | eaqi-egypt.streamlit.app |
 
-The public app includes national AQI monitoring, annual governorate PM2.5 ranking, historical CAMS EAC4 analysis, and data-quality transparency. Internal Platform Operations and the private experimental five-day model runtime are intentionally excluded. It is snapshot-backed, not a live connection to the workstation or cloud services. The custom URL becomes active only after the app is created in Streamlit Community Cloud and the subdomain is accepted.
+The hosted app includes the same governorate ranking landing view and seven pages: Live AQI Monitoring, Five-Day AI Air Quality Forecast, Published AI Forecast, CAMS Global Forecast Explorer, Historical CAMS EAC4 Analysis, Multi-Source Analytics, and Seasonal Air Quality Trends. The separate Platform Operations dashboard is excluded because it runs locally on port 18502 and requires private PostgreSQL/Airflow services. Cloud pages use the validated, versioned data and research model artifacts stored in the repository; Community Cloud does not start the local Docker/Airflow/Databricks services. The custom URL becomes active only after the app is created in Streamlit Community Cloud and the subdomain is accepted.
 
 ## ⚙️ Airflow orchestration
 
