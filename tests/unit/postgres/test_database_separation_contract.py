@@ -7,8 +7,8 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-RANKING_SNAPSHOT = ROOT / "data/analytics/ranking_snapshot.json"
-AQI_SNAPSHOT = ROOT / "data/analytics/aqi_snapshot.json"
+RANKING_SNAPSHOT = ROOT / "06_Lakehouse_Storage/Analytics_Data/ranking_snapshot.json"
+AQI_SNAPSHOT = ROOT / "06_Lakehouse_Storage/Analytics_Data/aqi_snapshot.json"
 
 
 def test_compose_has_no_postgresql_olap_or_gold_loader_services():
@@ -40,7 +40,7 @@ def test_streamlit_analytics_reads_a_validated_delta_snapshot_not_postgresql():
     assert analytics["environment"]["EAQI_AQI_SNAPSHOT_PATH"] == (
         "/opt/eaqi-analytics/aqi_snapshot.json"
     )
-    assert "./data/analytics:/opt/eaqi-analytics:ro" in analytics["volumes"]
+    assert "./06_Lakehouse_Storage/Analytics_Data:/opt/eaqi-analytics:ro" in analytics["volumes"]
     assert not any(key.startswith("OLAP_PG") for key in analytics["environment"])
 
 
@@ -80,11 +80,11 @@ def test_pyspark_delta_publisher_is_idempotent_and_uses_unity_catalog():
     assert "expected_local_hours" in source_preparation
 
 
-# data/analytics snapshots are produced locally by the export DAGs and are
-# git-ignored; validate them when present, skip explicitly in a clean checkout.
+# Curated analytics snapshots are tracked through Git LFS; validate materialized
+# JSON files when available and skip explicitly when only LFS pointers are present.
 @pytest.mark.skipif(
     not (RANKING_SNAPSHOT.is_file() and AQI_SNAPSHOT.is_file()),
-    reason="data/analytics snapshots are local runtime artifacts (git-ignored)",
+    reason="curated analytics Git LFS snapshots are not materialized in this checkout",
 )
 def test_published_delta_snapshot_contains_all_governorates():
     snapshot = json.loads(RANKING_SNAPSHOT.read_text(encoding="utf-8"))
