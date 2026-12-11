@@ -18,8 +18,8 @@ htmlcov/
 
 # Runtime logs and generated data
 logs/
-airflow/logs/
-airflow/logs-local/
+05_Orchestration/Airflow/logs/
+05_Orchestration/Airflow/logs-local/
 data/logs/
 data/bronze/
 data/silver/

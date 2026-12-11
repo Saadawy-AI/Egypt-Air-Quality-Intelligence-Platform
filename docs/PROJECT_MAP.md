@@ -47,7 +47,7 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 
 | Path | Responsibility | Keep in mind |
 |---|---|---|
-| airflow/dags/ | EAQI orchestration and cross-layer health control plane | Coordinates ingestion, cloud Databricks workflows, validated snapshots and gated ML; does not execute Spark/Delta itself |
+| 05_Orchestration/Airflow/dags/ | EAQI orchestration and cross-layer health control plane | Coordinates ingestion, cloud Databricks workflows, validated snapshots and gated ML; does not execute Spark/Delta itself |
 | ingestion/ | Python source clients, normalization, lineage, Event Hubs publishing | Source-specific contracts and response-vintage metadata matter |
 | spark/ | Local/development Spark Bronze, Silver, DWH code and lake paths | Preserve checkpoints and checkpoint compatibility |
 | ml/contracts/ | Versioned forecast, source-vintage and supervised-data contracts | Contracts are versioned interfaces |
@@ -107,13 +107,13 @@ The hourly DAG coordinates source publishing -> Bronze -> Silver -> AQI Gold -> 
 The exact task inventory, safety boundaries and validation contracts are documented in [the Airflow control-plane architecture](architecture/AIRFLOW_CONTROL_PLANE_2026-12-10.md).
 
 Local orchestration code:
-- airflow/dags/databricks_jobs.py: Jobs API client; uses DefaultAzureCredential.
-- airflow/dags/databricks_retry.py: retry/idempotency support.
-- airflow/dags/eaqi_databricks_data_pipeline.py: source publishing -> Bronze -> Silver -> AQI Gold -> snapshot export.
-- airflow/dags/eaqi_monthly_pm25_analytics.py: monthly analytics workflow.
-- airflow/dags/eaqi_cams_eac4_gold_refresh.py: EAC4 Gold refresh workflow.
-- airflow/dags/eaqi_platform_health.py and platform_health_checks.py: read-only cross-layer checks and product-contract validation.
-- airflow/dags/eaqi_databricks_ml.py and ml_training_preconditions.py: ML-related orchestration/precondition definitions; do not infer that a production ML run is enabled.
+- 05_Orchestration/Airflow/dags/databricks_jobs.py: Jobs API client; uses DefaultAzureCredential.
+- 05_Orchestration/Airflow/dags/databricks_retry.py: retry/idempotency support.
+- 05_Orchestration/Airflow/dags/eaqi_databricks_data_pipeline.py: source publishing -> Bronze -> Silver -> AQI Gold -> snapshot export.
+- 05_Orchestration/Airflow/dags/eaqi_monthly_pm25_analytics.py: monthly analytics workflow.
+- 05_Orchestration/Airflow/dags/eaqi_cams_eac4_gold_refresh.py: EAC4 Gold refresh workflow.
+- 05_Orchestration/Airflow/dags/eaqi_platform_health.py and platform_health_checks.py: read-only cross-layer checks and product-contract validation.
+- 05_Orchestration/Airflow/dags/eaqi_databricks_ml.py and ml_training_preconditions.py: ML-related orchestration/precondition definitions; do not infer that a production ML run is enabled.
 
 **Do not rename or move Workspace notebooks or Spark modules as a filesystem-only cleanup.** Any path change must update all Databricks task references and Airflow dependencies together. Preserve run history, Unity Catalog objects, external locations, storage credentials, volumes, secrets, staged CAMS files, and checkpoints.
 

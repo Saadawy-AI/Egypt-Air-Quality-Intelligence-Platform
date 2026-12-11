@@ -4,10 +4,10 @@ DAGs for source publishing, Databricks Job sequencing, snapshot validation and r
 
 ## Current implementation
 
-- [airflow/dags/](../../airflow/dags/)
-- [airflow/config/](../../airflow/config/)
+- [dags/](dags/)
+- [config/](config/)
 - [docker-compose.yml](../../docker-compose.yml)
 
 ## Compatibility boundary
 
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+The DAGs, orchestration requirements and configuration notes are physically maintained beside this README. Compose host mounts and the Airflow Dockerfile COPY sources point here; container destinations remain /opt/airflow/dags and /opt/airflow/logs.

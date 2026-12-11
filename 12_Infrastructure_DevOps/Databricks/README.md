@@ -78,12 +78,12 @@ Preserve Unity Catalog objects, external locations, storage credentials, volumes
 
 ## Airflow relationship
 
-- `airflow/dags/databricks_jobs.py`: Databricks Jobs API client and submission/observation helpers.
-- `airflow/dags/databricks_retry.py`: retry and idempotency handling.
-- `airflow/dags/eaqi_databricks_data_pipeline.py`: source publishing → Bronze → Silver → AQI Gold → snapshot export.
-- `airflow/dags/eaqi_monthly_pm25_analytics.py`: monthly PM2.5 analytics workflow.
-- `airflow/dags/eaqi_cams_eac4_gold_refresh.py`: CAMS EAC4 Gold workflow.
-- `airflow/dags/eaqi_platform_health.py` and `platform_health_checks.py`: read-only cross-layer health and publication-contract validation.
+- `05_Orchestration/Airflow/dags/databricks_jobs.py`: Databricks Jobs API client and submission/observation helpers.
+- `05_Orchestration/Airflow/dags/databricks_retry.py`: retry and idempotency handling.
+- `05_Orchestration/Airflow/dags/eaqi_databricks_data_pipeline.py`: source publishing → Bronze → Silver → AQI Gold → snapshot export.
+- `05_Orchestration/Airflow/dags/eaqi_monthly_pm25_analytics.py`: monthly PM2.5 analytics workflow.
+- `05_Orchestration/Airflow/dags/eaqi_cams_eac4_gold_refresh.py`: CAMS EAC4 Gold workflow.
+- `05_Orchestration/Airflow/dags/eaqi_platform_health.py` and `platform_health_checks.py`: read-only cross-layer health and publication-contract validation.
 
 The platform health DAG inspects Job definitions using read-only API calls. It does not start Jobs or compute. The production data pipeline may submit Jobs when its scheduled Airflow workflow executes.
 

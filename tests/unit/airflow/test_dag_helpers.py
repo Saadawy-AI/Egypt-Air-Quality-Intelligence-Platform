@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-DAGS_DIR = Path(__file__).resolve().parents[3] / "airflow" / "dags"
+DAGS_DIR = Path(__file__).resolve().parents[3] / "05_Orchestration" / "Airflow" / "dags"
 
 
 def _dag_contracts():
@@ -104,11 +104,11 @@ def test_databricks_job_client_rejects_non_numeric_job_id(monkeypatch):
 
 
 def test_no_celery_or_backup_executor_in_active_compose():
-    compose = (DAGS_DIR.parents[1] / "docker-compose.yml").read_text(
+    compose = (DAGS_DIR.parents[2] / "docker-compose.yml").read_text(
         encoding="utf-8-sig"
     )
     local_compose = (
-        DAGS_DIR.parents[1] / "archive" / "compose_legacy" / "docker-compose.local.yml"
+        DAGS_DIR.parents[2] / "archive" / "compose_legacy" / "docker-compose.local.yml"
     ).read_text()
     for content in (compose, local_compose):
         assert "CeleryExecutor" not in content

@@ -60,8 +60,8 @@ def test_aqi_gold_preserves_source_lineage_and_rejects_same_retrieval_conflicts(
 
 
 def test_snapshot_dags_retrieve_validate_and_atomically_publish_outputs():
-    aqi = read("airflow/dags/eaqi_databricks_data_pipeline.py")
-    monthly = read("airflow/dags/eaqi_monthly_pm25_analytics.py")
+    aqi = read("05_Orchestration/Airflow/dags/eaqi_databricks_data_pipeline.py")
+    monthly = read("05_Orchestration/Airflow/dags/eaqi_monthly_pm25_analytics.py")
 
     for source in (aqi, monthly):
         assert "/api/2.1/jobs/runs/get-output" in source

@@ -5,7 +5,7 @@ Research trainers and explicit release-approval gates. Airflow ML orchestration 
 ## Current implementation
 
 - [ml/training/](../../ml/training/)
-- [airflow/dags/eaqi_databricks_ml.py](../../airflow/dags/eaqi_databricks_ml.py)
+- [05_Orchestration/Airflow/dags/eaqi_databricks_ml.py](../../05_Orchestration/Airflow/dags/eaqi_databricks_ml.py)
 
 ## Compatibility boundary
 

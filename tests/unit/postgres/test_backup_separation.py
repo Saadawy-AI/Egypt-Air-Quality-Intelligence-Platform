@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_airflow_has_no_backup_workflow_or_backup_worker():
-    dag_dir = ROOT / "airflow" / "dags"
+    dag_dir = ROOT / "05_Orchestration" / "Airflow" / "dags"
     assert not (dag_dir / "egypt_air_quality_backup.py").exists()
     assert not any("backup" in path.name.lower() for path in dag_dir.glob("*.py"))
     compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8-sig")

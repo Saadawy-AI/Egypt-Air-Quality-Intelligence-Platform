@@ -34,7 +34,7 @@ x-airflow-common: &airflow-common
     _PIP_ADDITIONAL_REQUIREMENTS: ""
     PYTHONPATH: /opt/airflow:/opt/airflow/dags
   volumes:
-    - ./airflow/logs:/opt/airflow/logs
+    - ./05_Orchestration/Airflow/logs:/opt/airflow/logs
   user: "${AIRFLOW_UID:-50000}:0"
   mem_limit: 1g
 services:
@@ -569,8 +569,8 @@ services:
       DATABRICKS_AQI_EXPORT_JOB_ID: ${DATABRICKS_AQI_EXPORT_JOB_ID:-720727514352538}
       DATABRICKS_ML_JOB_ID: ${DATABRICKS_ML_JOB_ID:-}
     volumes:
-      - ./airflow/logs:/opt/airflow/logs
-      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./05_Orchestration/Airflow/logs:/opt/airflow/logs
+      - ./05_Orchestration/Airflow/dags:/opt/airflow/dags:ro
       - ./data/analytics:/opt/eaqi-analytics
       - ./data/kafka-certs:/etc/kafka/secrets:ro
     depends_on:
@@ -592,8 +592,8 @@ services:
     command: dag-processor
     mem_limit: 768m
     volumes:
-      - ./airflow/logs:/opt/airflow/logs
-      - ./airflow/dags:/opt/airflow/dags:ro
+      - ./05_Orchestration/Airflow/logs:/opt/airflow/logs
+      - ./05_Orchestration/Airflow/dags:/opt/airflow/dags:ro
       - ./data/kafka-certs:/etc/kafka/secrets:ro
     depends_on:
       airflow-init:

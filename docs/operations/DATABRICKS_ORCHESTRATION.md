@@ -59,7 +59,7 @@ Local Airflow authentication is NOT configured or verified yet. The current sche
 Offline checks:
 
 - python -m pytest testing/unit/airflow -q
-- python -m compileall -q airflow/dags
+- python -m compileall -q 05_Orchestration/Airflow/dags
 - docker compose -f docker-compose.yml config --quiet
 - docker compose config --quiet
 

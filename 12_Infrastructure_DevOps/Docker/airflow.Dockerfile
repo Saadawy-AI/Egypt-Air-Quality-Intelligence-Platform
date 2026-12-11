@@ -5,8 +5,8 @@ USER airflow
 # Airflow is an orchestration image. It does not contain Spark, ML training,
 # or the historical Parquet-processing dependencies used by ingestion tools.
 COPY --chown=airflow:0 ingestion /opt/airflow/ingestion
-COPY --chown=airflow:0 airflow/dags /opt/airflow/dags
-COPY --chown=airflow:0 airflow/requirements-orchestration.txt /tmp/requirements-orchestration.txt
+COPY --chown=airflow:0 05_Orchestration/Airflow/dags /opt/airflow/dags
+COPY --chown=airflow:0 05_Orchestration/Airflow/requirements-orchestration.txt /tmp/requirements-orchestration.txt
 
 # Respect the exact Airflow release constraints while adding only the
 # lightweight runtime libraries required by Kafka ingestion and Azure Jobs API.

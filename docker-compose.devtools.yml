@@ -27,7 +27,7 @@ services:
       - ./09_Consumption/Streamlit:/workspace/streamlit:ro
       - ./tests:/workspace/tests:ro
       - ./scripts:/workspace/scripts:ro
-      - ./airflow/dags:/workspace/airflow/dags:ro
+      - ./05_Orchestration/Airflow/dags:/workspace/airflow/dags:ro
       - ./data/reference:/workspace/data/reference:ro
       - ./docs:/workspace/docs:ro
       - ./infra:/workspace/infra:ro

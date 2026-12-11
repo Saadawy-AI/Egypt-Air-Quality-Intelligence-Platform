@@ -5,7 +5,7 @@ Application and pipeline logging configuration. Generated runtime logs stay outs
 ## Current implementation
 
 - [ingestion/utils/logger.py](../../ingestion/utils/logger.py)
-- [airflow/logs/](../../airflow/logs/)
+- [airflow/logs/](../../05_Orchestration/Airflow/logs/)
 - [logs/](../../logs/)
 
 ## Compatibility boundary

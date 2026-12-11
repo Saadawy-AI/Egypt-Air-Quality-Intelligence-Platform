@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "airflow" / "dags"))
+sys.path.insert(0, str(ROOT / "05_Orchestration" / "Airflow" / "dags"))
 import databricks_jobs  # noqa: E402
 
 

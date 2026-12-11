@@ -58,7 +58,7 @@ def test_local_scheduler_can_reach_kafka_but_not_business_databases():
 
 
 def test_airflow_dags_only_orchestrate_ingestion_and_databricks():
-    dags = ROOT / "airflow" / "dags"
+    dags = ROOT / "05_Orchestration" / "Airflow" / "dags"
     names = {path.name for path in dags.glob("eaqi_*.py")}
     assert names == {
         "eaqi_local_ingestion.py",
@@ -80,7 +80,7 @@ def test_airflow_dags_only_orchestrate_ingestion_and_databricks():
 
 
 def test_databricks_client_uses_workspace_jobs_api_and_identity_credentials():
-    source = (ROOT / "airflow" / "dags" / "databricks_jobs.py").read_text(
+    source = (ROOT / "05_Orchestration" / "Airflow" / "dags" / "databricks_jobs.py").read_text(
         encoding="utf-8"
     )
     assert "DefaultAzureCredential" in source
@@ -90,7 +90,7 @@ def test_databricks_client_uses_workspace_jobs_api_and_identity_credentials():
 
 
 def test_no_backup_dag_or_celery_stack_remains_active():
-    assert not (ROOT / "airflow" / "dags" / "egypt_air_quality_backup.py").exists()
+    assert not (ROOT / "05_Orchestration" / "Airflow" / "dags" / "egypt_air_quality_backup.py").exists()
     assert not (ROOT / "docker-compose.airflow-celery-staged.yml").exists()
     compose_text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8-sig")
     assert "CeleryExecutor" not in compose_text

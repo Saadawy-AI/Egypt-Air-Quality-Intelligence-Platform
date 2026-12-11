@@ -5,7 +5,7 @@ Cloud Kafka-compatible event transport provisioned through Azure and used by Air
 ## Current implementation
 
 - [Azure Bicep foundation](../../12_Infrastructure_DevOps/Azure/)
-- [airflow/dags/eaqi_databricks_data_pipeline.py](../../airflow/dags/eaqi_databricks_data_pipeline.py)
+- [05_Orchestration/Airflow/dags/eaqi_databricks_data_pipeline.py](../../05_Orchestration/Airflow/dags/eaqi_databricks_data_pipeline.py)
 - [ingestion/config/](../../ingestion/config/)
 
 ## Compatibility boundary

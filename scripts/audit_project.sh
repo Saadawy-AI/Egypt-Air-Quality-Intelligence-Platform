@@ -77,12 +77,12 @@ docker network ls
 
 section "10. PROJECT PYTHON FILES"
 
-find ingestion spark airflow streamlit \
+find ingestion spark 05_Orchestration/Airflow 09_Consumption/Streamlit \
     -type f -name '*.py' 2>/dev/null | sort
 
 section "11. PYTHON FILE LINE COUNTS"
 
-find ingestion spark airflow streamlit \
+find ingestion spark 05_Orchestration/Airflow 09_Consumption/Streamlit \
     -type f -name '*.py' 2>/dev/null \
     -exec wc -l {} + 2>/dev/null
 
@@ -94,7 +94,7 @@ find . -type f \( -name '*.sql' -o -name '*.ddl' \) \
 
 section "13. AIRFLOW DAGS"
 
-find airflow/dags -type f 2>/dev/null
+find 05_Orchestration/Airflow/dags -type f 2>/dev/null
 
 section "14. SPARK JOBS"
 
@@ -147,7 +147,7 @@ find . -maxdepth 4 -type f \
 section "21. TODO AND FIXME"
 
 grep -RInE 'TODO|FIXME|XXX|NotImplementedError' \
-    ingestion spark airflow postgres streamlit \
+    ingestion spark 05_Orchestration/Airflow postgres 09_Consumption/Streamlit \
     --exclude-dir=__pycache__ 2>/dev/null | head -300
 
 section "22. DATA DIRECTORY STRUCTURE AND SIZES"

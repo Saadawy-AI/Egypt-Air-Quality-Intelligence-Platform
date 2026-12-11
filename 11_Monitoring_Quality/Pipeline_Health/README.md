@@ -4,8 +4,8 @@ Airflow health DAG and read-only checks for services, Databricks Jobs and publis
 
 ## Current implementation
 
-- [airflow/dags/eaqi_platform_health.py](../../airflow/dags/eaqi_platform_health.py)
-- [airflow/dags/platform_health_checks.py](../../airflow/dags/platform_health_checks.py)
+- [05_Orchestration/Airflow/dags/eaqi_platform_health.py](../../05_Orchestration/Airflow/dags/eaqi_platform_health.py)
+- [05_Orchestration/Airflow/dags/platform_health_checks.py](../../05_Orchestration/Airflow/dags/platform_health_checks.py)
 
 ## Compatibility boundary
 
