@@ -12,6 +12,7 @@ cloud_app/streamlit_app.py
 - Branch: main
 - Main file path: cloud_app/streamlit_app.py
 - Dependency file: cloud_app/requirements.txt
+- Streamlit configuration: .streamlit/config.toml at the repository root
 - Custom subdomain target: eaqi-egypt
 
 The app reads only versioned snapshots under 06_Lakehouse_Storage/Analytics_Data/. It does not require secrets, database access, local Docker services, Airflow, or Databricks credentials.
