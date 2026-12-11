@@ -16,6 +16,8 @@ COPY 09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Research.py ./pages/
 COPY 09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py ./pages/05_AI_Air_Quality_Forecast.py
 COPY 09_Consumption/Streamlit/research_daily_forecast.py ./research_daily_forecast.py
 COPY 09_Consumption/Streamlit/pages/06_AI_Five_Day_Research_Forecast.py ./pages/06_AI_Five_Day_Research_Forecast.py
+COPY 09_Consumption/Streamlit/seasonal_analytics.py ./seasonal_analytics.py
+COPY 09_Consumption/Streamlit/pages/07_Seasonal_Analytics.py ./pages/07_Seasonal_Analytics.py
 EXPOSE 8501
 RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin app
 ENV HOME=/home/app
