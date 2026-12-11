@@ -19,6 +19,7 @@ def test_databricks_silver_available_now_notebook_contract():
     assert 'CHECKPOINT_URI = (' in source
     assert 'checkpoints@egypthairqualitylake.dfs.core.windows.net/eaqi/silver' in source
     assert "silver_ingestion.main()" in source
+    assert "SparkSession.builder.getOrCreate()" in source
     assert "SILVER_LAKE_DIAGNOSTICS_BEFORE" in source
     assert 'dbutils.notebook.exit(result_json)' in source
 

@@ -6,6 +6,7 @@ import json
 import os
 import sys
 
+from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
 SPARK_ROOT = "/Workspace/Shared/eaqi/spark"
@@ -148,6 +149,9 @@ print(
 
 pipeline_summary = silver_ingestion.main()
 
+# silver_ingestion.main() closes its Spark Connect session in a finally block.
+# Open a fresh notebook session before reading the post-pipeline lake state.
+spark = SparkSession.builder.getOrCreate()
 after = lake_diagnostics()
 result = {
     "status": "success",
