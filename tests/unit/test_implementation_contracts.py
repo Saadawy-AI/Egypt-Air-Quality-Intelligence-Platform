@@ -75,8 +75,8 @@ def test_snapshot_dags_retrieve_validate_and_atomically_publish_outputs():
 
 
 def test_operations_telemetry_is_real_and_bounded():
-    collector = read("monitoring/notifications/platform_collector.py")
-    worker = read("monitoring/notifications/worker.py")
+    collector = read("10_Notifications/notifications/platform_collector.py")
+    worker = read("10_Notifications/notifications/worker.py")
 
     assert "/containers/{container_id}/stats?stream=false" in collector
     assert "RestartCount" in collector

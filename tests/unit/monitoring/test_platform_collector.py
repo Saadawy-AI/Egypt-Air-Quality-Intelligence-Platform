@@ -1,4 +1,4 @@
-from monitoring.notifications.platform_collector import registered_service_sample
+from notifications.platform_collector import registered_service_sample
 
 
 def test_registered_service_uses_observed_docker_container_sample():

@@ -23,14 +23,15 @@ services:
       - ./12_Infrastructure_DevOps/PostgreSQL:/workspace/postgres:ro
       - ./spark:/workspace/spark:ro
       - ./09_Consumption/APIs/control_api:/workspace/control_api:ro
-      - ./monitoring:/workspace/monitoring:ro
+      - ./11_Monitoring_Quality/monitoring:/workspace/monitoring:ro
+      - ./10_Notifications/notifications:/workspace/monitoring/notifications:ro
       - ./09_Consumption/Streamlit:/workspace/streamlit:ro
       - ./tests:/workspace/tests:ro
       - ./scripts:/workspace/scripts:ro
       - ./05_Orchestration/Airflow/dags:/workspace/airflow/dags:ro
       - ./data/reference:/workspace/data/reference:ro
       - ./docs:/workspace/docs:ro
-      - ./infra:/workspace/infra:ro
+      - ./12_Infrastructure_DevOps:/workspace/infra:ro
       - ./pytest.ini:/workspace/pytest.ini:ro
       - ./ruff.toml:/workspace/ruff.toml:ro
       - ./docker-compose.yml:/workspace/docker-compose.yml:ro

@@ -1,8 +1,13 @@
 # 11 Monitoring Quality
 
-Cross-layer health, data validation, product contracts, tests and logs. Runtime logs are ignored local artifacts.
+Cross-layer health, anomaly rules, operational read models, validation, logs and telemetry foundations.
 
-These folders provide the approved architecture view. Active runtime code is linked below and remains in its current path until a separate dependency-safe migration is completed.
+## Runtime package
+
+- `monitoring/oltp_repository.py`: operational dashboard read models.
+- `monitoring/alerts/`: anomaly rules and alert classification.
+- `monitoring/requirements.txt`: runtime dependencies.
+- Notification delivery/collector workers are separated into `10_Notifications/notifications/`.
 
 ## Areas
 

@@ -55,7 +55,7 @@ The separate Streamlit Operations application is served at `http://localhost:185
 
 The dashboard intentionally has no Docker control API access. Queueing a Telegram test event requires explicit confirmation in the UI because configured worker credentials may send an external message.
 
-Operational telemetry is collected by `monitoring/notifications/platform_collector.py` through the restricted Docker socket proxy. The collector samples only enabled `service_registry` records and now records a missing-container state instead of leaving stale last-known state indefinitely.
+Operational telemetry is collected by `10_Notifications/notifications/platform_collector.py` through the restricted Docker socket proxy. The collector samples only enabled `service_registry` records and now records a missing-container state instead of leaving stale last-known state indefinitely.
 
 See [OLTP Operations Dashboard architecture](../../../docs/architecture/OLTP_OPERATIONS_DASHBOARD.md).
 

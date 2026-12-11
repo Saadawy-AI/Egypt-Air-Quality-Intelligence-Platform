@@ -55,7 +55,7 @@ jobs:
             ingestion/requirements.txt
             12_Infrastructure_DevOps/PostgreSQL/requirements.txt
             ml/requirements.txt
-            monitoring/requirements.txt
+            11_Monitoring_Quality/monitoring/requirements.txt
             requirements-dev.txt
             requirements-noaa-gfs.txt
             requirements-research.txt
@@ -67,7 +67,7 @@ jobs:
             -r ingestion/requirements.txt \
             -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt \
             -r ml/requirements.txt \
-            -r monitoring/requirements.txt \
+            -r 11_Monitoring_Quality/monitoring/requirements.txt \
             -r requirements-dev.txt \
             -r requirements-noaa-gfs.txt \
             -r requirements-research.txt \

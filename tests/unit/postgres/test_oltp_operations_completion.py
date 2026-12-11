@@ -4,7 +4,9 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_live_oltp_registry_seed_covers_operations_dashboard_services():
-    schema = (ROOT / "12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql").read_text(encoding="utf-8")
+    schema = (ROOT / "12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql").read_text(
+        encoding="utf-8"
+    )
     for service in (
         "airflow-meta-postgres",
         "docker-socket-proxy",
@@ -38,9 +40,9 @@ def test_oltp_dashboard_migration_is_additive_and_reconciles_registry():
 
 
 def test_operations_dashboard_has_no_container_mutation_controls():
-    page = (ROOT / "09_Consumption/Streamlit/pages/03_Platform_Operations.py").read_text(
-        encoding="utf-8"
-    )
+    page = (
+        ROOT / "09_Consumption/Streamlit/pages/03_Platform_Operations.py"
+    ).read_text(encoding="utf-8")
     assert "queue_test_notification" in page
     assert "start_container" not in page
     assert "stop_container" not in page
@@ -48,7 +50,7 @@ def test_operations_dashboard_has_no_container_mutation_controls():
 
 
 def test_streamlit_operations_image_contains_the_oltp_repository():
-    dockerfile = (ROOT / "12_Infrastructure_DevOps/Docker/streamlit-operations.Dockerfile").read_text(
-        encoding="utf-8"
-    )
-    assert "monitoring/oltp_repository.py" in dockerfile
+    dockerfile = (
+        ROOT / "12_Infrastructure_DevOps/Docker/streamlit-operations.Dockerfile"
+    ).read_text(encoding="utf-8")
+    assert "11_Monitoring_Quality/monitoring/oltp_repository.py" in dockerfile

@@ -4,7 +4,12 @@ import json
 import os
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "12_Infrastructure_DevOps" / "Databricks" / "jobs"
+ROOT = (
+    Path(__file__).resolve().parents[1]
+    / "12_Infrastructure_DevOps"
+    / "Databricks"
+    / "jobs"
+)
 STREAMING_JOBS = (
     "bronze_stream.json",
     "silver_validation.json",

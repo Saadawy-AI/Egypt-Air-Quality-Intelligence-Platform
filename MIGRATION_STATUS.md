@@ -70,13 +70,21 @@
 - Archived the unused PostgreSQL Gold-loader Dockerfile because its referenced loader modules are absent and no Compose service builds it.
 - Preserved the OLTP-only boundary; no PostgreSQL OLAP schema was created or moved into the DWH layer. No database, container or volume was touched.
 
-## Validation evidence after the three migrations
+## Completed physical migration: Monitoring and notifications
+
+- Split `monitoring/` into `11_Monitoring_Quality/monitoring/` and `10_Notifications/notifications/`.
+- Updated Compose host bind mounts and developer mounts, monitoring/runtime Dockerfile sources, CI dependency installation, pytest import paths, audit script, API tests, PostgreSQL OLTP documentation and project map.
+- Preserved the container runtime import path `monitoring.notifications.*` by assembling notification source under `/app/monitoring/notifications` in the monitoring image.
+- No images were built; no containers were started, restarted or run.
+
+## Validation evidence after the current physical migrations
 
 | Check | Result | Scope |
 |---|---|---|
-| Full pytest suite | 693 passed, 16 skipped | Windows / Anaconda Python 3.13.5 |
+| Full pytest suite | 693 passed, 16 skipped, 1 non-blocking warning | Windows / Anaconda Python 3.13.5; local CI-only Kafka SASL placeholders supplied |
 | Control API focused suite | 5 passed | `tests/unit/control_api/test_app.py` |
-| Ruff lint | Passed | `ruff check .` |
+| Ruff lint | Passed | `ruff check .` after monitoring/notifications migration |
+| Ruff formatting | Passed | `ruff format --check .` (8 pre-existing formatting differences corrected) |
 | Ruff formatting | Passed | `ruff format --check 09_Consumption/Streamlit/ tests/unit/control_api` |
 | Streamlit syntax | Passed | `python -m compileall -q 09_Consumption/Streamlit` |
 | Azure Bicep | Passed | `12_Infrastructure_DevOps/Azure/main.bicep` |
@@ -98,7 +106,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 - Test-suite migration commit: `c9d2e8d`.
 - Control API migration commit: `7c3a723`.
 - Streamlit migration commit: `ffd388b`.
-- Remaining runtime packages (`ingestion/`, `spark/`, `ml/`, and `monitoring/`) have not yet been physically relocated.
+- Remaining runtime packages (`ingestion/`, `spark/`, and `ml/`) have not yet been physically relocated.
 - The approved 12-layer directory skeleton exists.
 - Local `.env` placeholders are ignored by Git and were used only for local Compose/test configuration.
 - No v2 GitHub repository has been created or published yet.
@@ -106,8 +114,8 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 
 ## Remaining acceptance gates
 
-1. Commit and review the PostgreSQL OLTP infrastructure migration.
-2. Complete dependency mapping and migrate ingestion, Spark, Airflow, ML, monitoring, infrastructure and PostgreSQL one subsystem at a time.
+1. Commit and review the monitoring/notifications migration.
+2. Complete dependency mapping and migrate ingestion, Spark and ML one subsystem at a time.
 3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts and tests for each moved subsystem.
 4. Keep PostgreSQL OLTP separate from the analytical DWH assets.
 5. Reconcile local Spark code with Databricks Workspace code before any cloud upload or job-path change.

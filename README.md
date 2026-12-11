@@ -195,7 +195,8 @@ This is a non-breaking architecture reorganization, not a blind relocation of li
 | infra/ | Azure, Databricks Jobs and Docker build definitions |
 | ml/ | ML contracts, research datasets, training, evaluation and inference |
 | 09_Consumption/Streamlit/ | Consumer dashboards and visualisation |
-| monitoring/ | Platform health, notifications and telemetry workers |
+| 11_Monitoring_Quality/monitoring/ | Platform health, quality and telemetry repository |
+| 10_Notifications/notifications/ | Notification delivery and platform telemetry workers |
 | 09_Consumption/APIs/control_api/ | Internal platform operations API |
 | 12_Infrastructure_DevOps/PostgreSQL/ | Operational OLTP schema and migrations |
 | data/ | Local runtime snapshots, staging, research inputs and reference datasets (mostly Git-ignored) |
@@ -321,7 +322,7 @@ The local snapshot refresh scripts call pre-created Jobs and therefore have clou
 Install the development, test, and research dependencies in a development environment (not in a production/runtime container):
 
 ```cmd
-python -m pip install -r ingestion/requirements.txt -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt -r ml/requirements.txt -r monitoring/requirements.txt -r requirements-dev.txt -r requirements-noaa-gfs.txt -r requirements-research.txt pyyaml "streamlit==1.67.0"
+python -m pip install -r ingestion/requirements.txt -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt -r ml/requirements.txt -r 11_Monitoring_Quality/monitoring/requirements.txt -r requirements-dev.txt -r requirements-noaa-gfs.txt -r requirements-research.txt pyyaml "streamlit==1.67.0"
 ```
 
 Run the full unit suite from the repository root:

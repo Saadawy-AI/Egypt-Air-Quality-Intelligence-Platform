@@ -28,8 +28,8 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 | AQI calculations and aggregation scripts | `08_Analytics/` | Move reusable logic, not every one-off audit script; preserve script entry points until callers migrate. |
 | `streamlit/` | `09_Consumption/Streamlit/` | COMPLETED: Compose bind mounts, Dockerfile COPY sources, CI formatting path, active docs, ML consumer contract and regression-test path updated. |
 | `control_api/` | `09_Consumption/APIs/control_api/` | COMPLETED: Docker Compose build context, developer bind mount, source-control configuration script, API tests and root navigation updated. |
-| `monitoring/notifications/` | `10_Notifications/` | Keep notification worker and platform collector responsibilities distinct. |
-| Remaining `monitoring/` | `11_Monitoring_Quality/` | Separate quality, pipeline health, logging, and validation modules. |
+| `monitoring/notifications/` | `10_Notifications/notifications/` | COMPLETED: notification workers separated; Docker image preserves the `monitoring.notifications` runtime namespace. |
+| Remaining `monitoring/` | `11_Monitoring_Quality/monitoring/` | COMPLETED: Compose/Docker/CI/test imports and current architecture paths updated. |
 | `infra/azure/` | `12_Infrastructure_DevOps/Azure/` | COMPLETED: Bicep module-relative references preserved; CI, root docs, approved architecture and layer navigation updated. |
 | `infra/databricks/` | `12_Infrastructure_DevOps/Databricks/` | COMPLETED: local JSON/job maintenance script paths and active docs updated; Workspace notebook paths and job IDs deliberately unchanged. |
 | `infra/docker/` | `12_Infrastructure_DevOps/Docker/` | COMPLETED: all Compose dockerfile paths, test contracts and active documentation updated; root Compose entry points intentionally remain at root. |

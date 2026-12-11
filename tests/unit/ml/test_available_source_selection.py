@@ -29,7 +29,11 @@ def test_primary_five_day_research_model_is_approved_and_integrity_verified():
         COHORT_PATH,
         MODEL_BUNDLE,
     )
-    missing = [str(path.relative_to(PANEL_MANIFEST.parents[3])) for path in required_local_artifacts if not path.is_file()]
+    missing = [
+        str(path.relative_to(PANEL_MANIFEST.parents[3]))
+        for path in required_local_artifacts
+        if not path.is_file()
+    ]
     if missing:
         pytest.skip(
             "Research artifact integration check requires locally provisioned, "

@@ -49,6 +49,8 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 |---|---|---|
 | 05_Orchestration/Airflow/dags/ | EAQI orchestration and cross-layer health control plane | Coordinates ingestion, cloud Databricks workflows, validated snapshots and gated ML; does not execute Spark/Delta itself |
 | 12_Infrastructure_DevOps/PostgreSQL/ | Operational OLTP schema, bootstrap and migrations only | Databricks Delta Lake remains the analytical DWH |
+| 10_Notifications/notifications/ | Telegram notification worker and Docker telemetry collector | Container module namespace is assembled as monitoring.notifications.* |
+| 11_Monitoring_Quality/monitoring/ | Operational health, anomaly rules and OLTP read models | Separate from ML model monitoring under ml/monitoring/ |
 | 12_Infrastructure_DevOps/Docker/ | Dockerfiles and build-time patches | Root Compose files retain their required entry-point location |
 | ingestion/ | Python source clients, normalization, lineage, Event Hubs publishing | Source-specific contracts and response-vintage metadata matter |
 | spark/ | Local/development Spark Bronze, Silver, DWH code and lake paths | Preserve checkpoints and checkpoint compatibility |

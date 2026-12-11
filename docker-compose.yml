@@ -138,7 +138,7 @@ services:
         condition: service_completed_successfully
     restart: unless-stopped
     volumes:
-      - ./monitoring/notifications/worker.py:/app/monitoring/notifications/worker.py:ro
+      - ./10_Notifications/notifications/worker.py:/app/monitoring/notifications/worker.py:ro
     networks:
       default: {}
       postgres-private: {}
@@ -168,7 +168,7 @@ services:
         condition: service_started
     restart: unless-stopped
     volumes:
-      - ./monitoring/notifications/platform_collector.py:/app/monitoring/notifications/platform_collector.py:ro
+      - ./10_Notifications/notifications/platform_collector.py:/app/monitoring/notifications/platform_collector.py:ro
     networks:
       postgres-private: {}
       socket-control: {}

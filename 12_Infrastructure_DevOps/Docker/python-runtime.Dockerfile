@@ -10,7 +10,7 @@ WORKDIR /workspace
 COPY ingestion/requirements.txt /tmp/reqs/ingestion.txt
 COPY 12_Infrastructure_DevOps/PostgreSQL/requirements.txt /tmp/reqs/postgres.txt
 COPY ml/requirements.txt /tmp/reqs/ml.txt
-COPY monitoring/requirements.txt /tmp/reqs/monitoring.txt
+COPY 11_Monitoring_Quality/monitoring/requirements.txt /tmp/reqs/monitoring.txt
 COPY requirements-dev.txt /tmp/reqs/dev.txt
 
 RUN pip install --no-cache-dir \

@@ -80,9 +80,9 @@ def test_airflow_dags_only_orchestrate_ingestion_and_databricks():
 
 
 def test_databricks_client_uses_workspace_jobs_api_and_identity_credentials():
-    source = (ROOT / "05_Orchestration" / "Airflow" / "dags" / "databricks_jobs.py").read_text(
-        encoding="utf-8"
-    )
+    source = (
+        ROOT / "05_Orchestration" / "Airflow" / "dags" / "databricks_jobs.py"
+    ).read_text(encoding="utf-8")
     assert "DefaultAzureCredential" in source
     assert "/api/2.1/jobs/run-now" in source
     assert "/api/2.1/jobs/runs/get" in source
@@ -90,7 +90,9 @@ def test_databricks_client_uses_workspace_jobs_api_and_identity_credentials():
 
 
 def test_no_backup_dag_or_celery_stack_remains_active():
-    assert not (ROOT / "05_Orchestration" / "Airflow" / "dags" / "egypt_air_quality_backup.py").exists()
+    assert not (
+        ROOT / "05_Orchestration" / "Airflow" / "dags" / "egypt_air_quality_backup.py"
+    ).exists()
     assert not (ROOT / "docker-compose.airflow-celery-staged.yml").exists()
     compose_text = (ROOT / "docker-compose.yml").read_text(encoding="utf-8-sig")
     assert "CeleryExecutor" not in compose_text
