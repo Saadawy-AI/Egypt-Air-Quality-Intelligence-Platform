@@ -946,7 +946,7 @@ def create_stream(spark, topic, dataset_name):
     return query
 
 
-def main():
+def main(*, stop_spark=True):
     # Serverless uses Spark Connect; SparkContext/JVM access is unsupported.
     spark = create_spark_session()
     queries = []
@@ -1014,7 +1014,8 @@ def main():
         for _, query in queries:
             if query.isActive:
                 query.stop()
-        spark.stop()
+        if stop_spark:
+            spark.stop()
 
 
 if __name__ == "__main__":

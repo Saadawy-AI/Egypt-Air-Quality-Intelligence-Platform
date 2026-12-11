@@ -18,8 +18,7 @@ def test_databricks_silver_available_now_notebook_contract():
     assert 'SILVER_TRIGGER_MODE": "available_now"' in source
     assert 'CHECKPOINT_URI = (' in source
     assert 'checkpoints@egypthairqualitylake.dfs.core.windows.net/eaqi/silver' in source
-    assert "silver_ingestion.main()" in source
-    assert "SparkSession.builder.getOrCreate()" in source
+    assert "silver_ingestion.main(stop_spark=False)" in source
     assert "SILVER_LAKE_DIAGNOSTICS_BEFORE" in source
     assert 'dbutils.notebook.exit(result_json)' in source
 
@@ -41,3 +40,5 @@ def test_silver_available_now_runtime_reports_stream_progress_and_batches():
     assert "BATCH_SUMMARIES" in source
     assert "persisted_valid_rows" in source
     assert "persisted_rejected_rows" in source
+    assert "def main(*, stop_spark=True):" in source
+    assert "if stop_spark:" in source
