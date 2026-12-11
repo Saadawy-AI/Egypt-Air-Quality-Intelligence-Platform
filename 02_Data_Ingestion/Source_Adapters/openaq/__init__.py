@@ -1,1 +1,1 @@
-"""Provider API adapter package."""
+"""OpenAQ station-observation API adapter package."""

@@ -1,1 +1,1 @@
-"""Provider API adapter package."""
+"""Open-Meteo Air Quality API adapter package."""

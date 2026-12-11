@@ -1,1 +1,1 @@
-"""EAQI transport-layer runtime package."""
+"""Shared SASL/TLS and Event Hubs transport security helpers."""

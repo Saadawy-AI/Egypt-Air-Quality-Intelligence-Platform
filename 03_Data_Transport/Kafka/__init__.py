@@ -1,1 +1,1 @@
-"""EAQI transport-layer runtime package."""
+"""Kafka producer, consumer, topic, and schema integration package."""

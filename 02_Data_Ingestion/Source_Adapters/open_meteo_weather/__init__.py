@@ -1,1 +1,1 @@
-"""Provider API adapter package."""
+"""Open-Meteo Weather API adapter package."""
