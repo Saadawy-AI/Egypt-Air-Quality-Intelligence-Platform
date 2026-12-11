@@ -189,3 +189,46 @@ def test_run_ingestion_fails_on_partial_meteo_source_failure(monkeypatch):
 
     with pytest.raises(RuntimeError, match="open_meteo_air_quality fetch failure"):
         main.run_ingestion()
+
+
+
+def test_run_ingestion_skips_openaq_when_api_key_is_not_configured(monkeypatch):
+    monkeypatch.delenv("OPENAQ_API_KEY", raising=False)
+    monkeypatch.setattr(main, "OpenMeteoAirQualityClient", EmptyMeteoClient)
+    monkeypatch.setattr(main, "OpenMeteoWeatherClient", EmptyMeteoClient)
+
+    def unconfigured_openaq():
+        raise ValueError("Missing OPENAQ_API_KEY. Check your .env file.")
+
+    monkeypatch.setattr(main, "OpenAQClient", unconfigured_openaq)
+    monkeypatch.setattr(
+        main,
+        "fetch_normalized_meteo_records",
+        lambda *_: ([{"source": "open_meteo_air_quality"}], []),
+    )
+
+    class Producer:
+        def close(self):
+            pass
+
+    class SuccessfulPublisher:
+        def __init__(self, producer_client):
+            pass
+
+        def publish(self, records):
+            return {
+                "total": len(records),
+                "sent": len(records),
+                "failed": 0,
+                "success_rate": 100.0,
+                "failures": [],
+            }
+
+    monkeypatch.setattr(main, "KafkaProducerClient", Producer)
+    monkeypatch.setattr(main, "OpenMeteoPublisher", SuccessfulPublisher)
+
+    result = main.run_ingestion(extraction_run_ref="test-run-no-openaq-key")
+
+    assert result["openaq"]["valid"] == 0
+    assert result["open_meteo"]["valid"] == 1
+    assert result["open_meteo"]["publishing"]["failed"] == 0
