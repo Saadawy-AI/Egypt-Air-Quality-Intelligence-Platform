@@ -1,7 +1,7 @@
 # Legacy-to-V2 Repository and Local Runtime Cutover
 
-**Status:** tracked code, curated artifacts and research dashboards migrated; local runtime cutover remains a controlled, backup-first operation.  
-**Date:** 11 December 2026  
+**Status:** tracked code, curated artifacts and research dashboards migrated; local runtime cutover remains a controlled, backup-first operation.
+**Date:** 11 December 2026
 **Canonical repository:** https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2
 
 ## 1. Migration result
