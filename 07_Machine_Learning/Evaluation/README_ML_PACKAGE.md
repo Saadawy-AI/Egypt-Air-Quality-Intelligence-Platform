@@ -61,8 +61,8 @@ The six folds cover all four calendar seasons and all 27 governorates. This rema
 
 The first-stage contract for a future CHMESR/EEAA PM2.5/PM10 station-level release is defined in:
 
-- `ml/contracts/official_reference_station_dataset_v1.yaml`
-- `ml/evaluation/reference_station_dataset_contract.py`
+- `07_Machine_Learning/Datasets/contracts/official_reference_station_dataset_v1.yaml`
+- `07_Machine_Learning/Evaluation/reference_station_dataset_contract.py`
 - `tests/unit/ml/test_reference_station_dataset_contract.py`
 
 The validator is pure/local and does not load data, call APIs, train, or authorize deployment. It checks release metadata, station inventory identity and WGS84 coordinates, station deployment intervals, timezone-aware measurement timestamps, PM pollutant codes, explicit averaging intervals, supported concentration units, source record identities and duplicate event groups. Published national station-count figures are retained only as claims; only the actual delivered inventory is counted.

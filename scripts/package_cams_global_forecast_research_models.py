@@ -15,7 +15,10 @@ DATA_DIR = (
     ROOT
     / "data/staging/research/cams_global_forecast_vintage_pilot_20261110_20261117_v3"
 )
-APPROVAL = ROOT / "ml/training/training_release_approval_cams_global_forecast.json"
+APPROVAL = (
+    ROOT
+    / "07_Machine_Learning/Training/training_release_approval_cams_global_forecast.json"
+)
 REPORT = ROOT / "docs/reports/ML_CAMS_GLOBAL_FORECAST_PILOT_MODEL_20261210.md"
 PREDICTOR = ROOT / "scripts/predict_cams_global_forecast_research.py"
 TRAINER = ROOT / "scripts/train_cams_global_forecast_research_models_v3.py"

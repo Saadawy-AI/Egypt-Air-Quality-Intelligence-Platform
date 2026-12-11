@@ -4,8 +4,8 @@ Forecast product validation, inference adapters and gated snapshot publication.
 
 ## Current implementation
 
-- [ml/inference/](../../ml/inference/)
-- [ml/monitoring/](../../ml/monitoring/)
+- [07_Machine_Learning/Inference/](../../07_Machine_Learning/Inference/)
+- [07_Machine_Learning/Evaluation/monitoring/](../../07_Machine_Learning/Evaluation/monitoring/)
 
 ## Compatibility boundary
 

@@ -28,7 +28,9 @@ FREEZE_SIDECAR = COHORT_ROOT / "snapshot_freeze.sha256"
 AUDIT_JSON = (
     ROOT / "docs/reports/NOAA_GFS_EAC4_EMULATION_COHORT_READINESS_2026-12-10.json"
 )
-APPROVAL_PATH = ROOT / "ml/training/training_release_approval_noaa_gfs_eac4.json"
+APPROVAL_PATH = (
+    ROOT / "07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.json"
+)
 EXPECTED_SNAPSHOT_ID = (
     "76e967534c9224ec1f3f71100f165bf480e601ef0b87e501c55a6ce56030681e"
 )

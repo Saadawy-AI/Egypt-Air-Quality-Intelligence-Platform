@@ -1,6 +1,6 @@
 from pathlib import Path
 
-path = Path("ml/evaluation/openaq_reference_view.py")
+path = Path("07_Machine_Learning/Evaluation/openaq_reference_view.py")
 source = path.read_text(encoding="utf-8")
 old = """        "has_historical_only_variants", "all_bronze_variants_in_historical",
         "has_partial_historical_value_set_conflict", "distinct_kafka_offsets", "kafka_offsets_json","""

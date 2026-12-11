@@ -13,7 +13,7 @@ These commands are read-only and never train.
 
 ## Release file
 
-The required file is `ml/training/training_release_approval.json`. Start from `training_release_approval.template.json` only after the review owners have approved the exact source cohort, manifest SHA-256, immutable snapshot ID, feature-set version, ordered feature columns, task scope, and quality evidence. The template is intentionally `pending` and cannot unlock training.
+The required file is `07_Machine_Learning/Training/training_release_approval.json`. Start from `training_release_approval.template.json` only after the review owners have approved the exact source cohort, manifest SHA-256, immutable snapshot ID, feature-set version, ordered feature columns, task scope, and quality evidence. The template is intentionally `pending` and cannot unlock training.
 
 An approval is invalidated automatically if the approved manifest bytes change. Operational-forecast tasks additionally require explicit per-row point-in-time availability verification and a qualified historical forecast-vintage archive. CAMS EAC4 reanalysis cannot satisfy this operational-forecast condition.
 
@@ -45,9 +45,9 @@ This is a separate owner-scoped research task. It is not covered by the existing
 - Spatial aggregation: spherical equal-area polygon-cell weights from validated CAPMAS boundaries, covering 27 governorates.
 - Forecast run, lead and valid time are retained per record. Historical provider publication/availability time is not established; point-in-time and operational eligibility therefore remain false.
 - Training task: `noaa_gfs_eac4_emulation_research`.
-- Pending template: `ml/training/training_release_approval_noaa_gfs_eac4.template.json`.
-- Owner-review draft: `ml/training/training_release_approval_noaa_gfs_eac4.review.json` (created only after full cohort integrity validation; never a live approval).
-- Separate live approval path expected by the runner: `ml/training/training_release_approval_noaa_gfs_eac4.json`. This file must only be created after explicit owner approval of the exact manifest SHA and snapshot.
+- Pending template: `07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.template.json`.
+- Owner-review draft: `07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.review.json` (created only after full cohort integrity validation; never a live approval).
+- Separate live approval path expected by the runner: `07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.json`. This file must only be created after explicit owner approval of the exact manifest SHA and snapshot.
 - Guarded runner: `python -m ml.training.train_noaa_gfs_eac4_emulation_research`.
 
 The runner verifies the exact cohort manifest hash, snapshot ID, source cohorts, feature-set version, ordered features and all manifest-declared artifact hashes before reading training data. It trains research emulators for CAMS EAC4 model output only. Never describe these artifacts as ground-observed pollution forecasts, PIT-qualified forecasts, public-health alerts or production models.
@@ -58,7 +58,7 @@ The runner verifies the exact cohort manifest hash, snapshot ID, source cohorts,
 A separate research-only run now trains CatBoost estimators for PM2.5 and PM10 on the five-day, 26-governorate cohort:
 
 - Training runner: `python -m ml.training.train_eaqi_five_day_research`
-- Scoped approval: `ml/training/training_release_approval_eaqi_five_day_research.json`
+- Scoped approval: `07_Machine_Learning/Training/training_release_approval_eaqi_five_day_research.json`
 - Separate approval manifest: `data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/manifest.research_training_approved.json`
 - Model directory: `ml/models/research/eaqi_five_day_emulation/<snapshot_id>/`
 - Inference adapter: `python -m ml.inference.predict_eaqi_five_day_research`

@@ -4,7 +4,7 @@ Historical/source qualification datasets and reproducible cohort builders; gener
 
 ## Current implementation
 
-- [ml/evaluation/](../../ml/evaluation/)
+- [07_Machine_Learning/Evaluation/](../../07_Machine_Learning/Evaluation/)
 - [data/staging/research/](../../data/staging/research/)
 
 ## Compatibility boundary

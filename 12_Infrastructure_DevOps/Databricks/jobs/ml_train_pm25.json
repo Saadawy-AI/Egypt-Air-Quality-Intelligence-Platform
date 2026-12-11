@@ -1,6 +1,6 @@
 {
   "name": "eaqi-ml-train-pm25-DEPRECATED",
-  "description": "DEPRECATED - DO NOT DEPLOY (audit EAQI-004, 2026-12-09). This legacy definition trains a single OpenAQ PM2.5 HistGradientBoosting model from a local /opt/project-data Gold path that does not exist on Databricks, references the retired PostgreSQL OLAP warehouse and DBFS FileStore, uses classic DBR 15.4, and has no training approval gate. It is retained only as history. Replace it with a Unity Catalog-scoped, training_gate-guarded EAC4 research job once ml/training/training_gate.py and the research entrypoint are committed.",
+  "description": "DEPRECATED - DO NOT DEPLOY (audit EAQI-004, 2026-12-09). This legacy definition trains a single OpenAQ PM2.5 HistGradientBoosting model from a local /opt/project-data Gold path that does not exist on Databricks, references the retired PostgreSQL OLAP warehouse and DBFS FileStore, uses classic DBR 15.4, and has no training approval gate. It is retained only as history. Replace it with a Unity Catalog-scoped, training_gate-guarded EAC4 research job once 07_Machine_Learning/Training/training_gate.py and the research entrypoint are committed.",
   "tags": {
     "project": "egypt-air-quality",
     "layer": "ml-training",
@@ -49,7 +49,7 @@
       "task_key": "train_pm25",
       "job_cluster_key": "eaqi-ml",
       "spark_python_task": {
-        "python_file": "dbfs:/FileStore/eaqi/ml/training/train_pm25.py",
+        "python_file": "dbfs:/FileStore/eaqi/07_Machine_Learning/Training/train_pm25.py",
         "parameters": []
       }
     }

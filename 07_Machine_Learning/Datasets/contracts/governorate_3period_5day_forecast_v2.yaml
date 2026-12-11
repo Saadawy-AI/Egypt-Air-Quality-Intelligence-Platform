@@ -86,7 +86,7 @@ contract:
     stale_source: block_affected_slots
     append_only_predictions: true
     preserve_superseded_batches: true
-    snapshot_export_schema: ml/contracts/forecast_snapshot_export_v1.schema.json
+    snapshot_export_schema: 07_Machine_Learning/Datasets/contracts/forecast_snapshot_export_v1.schema.json
     required_production_release_status: APPROVED
     required_production_release_approval_id: non_empty
     required_production_release_approval_sha256: 64_hex_characters
@@ -157,7 +157,7 @@ contract:
     show_prediction_intervals_only_when_calibrated: true
     show_model_explanation_only_when_artifact_is_available: true
   monitoring:
-    implementation: ml/monitoring/forecast_monitoring.py
+    implementation: 07_Machine_Learning/Evaluation/monitoring/forecast_monitoring.py
     data_drift: required
     data_drift_method: population_stability_index
     psi_warning_threshold: 0.10

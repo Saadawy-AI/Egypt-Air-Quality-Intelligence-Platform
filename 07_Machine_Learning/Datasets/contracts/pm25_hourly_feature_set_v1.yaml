@@ -84,7 +84,7 @@ contract:
       - checksum_sha256
       - generated_at_utc
   training_snapshot:
-    path_pattern: "gold/eaqi/ml/training/pm25/<immutable_snapshot_id>/"
+    path_pattern: "gold/eaqi/07_Machine_Learning/Training/pm25/<immutable_snapshot_id>/"
     immutable: true
     manifest_last: true
     split_columns: [dataset_split]

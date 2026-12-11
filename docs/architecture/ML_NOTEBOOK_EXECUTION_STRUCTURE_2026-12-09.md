@@ -105,8 +105,8 @@ Proposed storage namespaces:
 - eaqi/ml/artifacts/models/
 - eaqi/ml/artifacts/preprocessing/
 - eaqi/ml/predictions/
-- eaqi/ml/monitoring/data_drift/
-- eaqi/ml/monitoring/model_performance/
+- eaqi/07_Machine_Learning/Evaluation/monitoring/data_drift/
+- eaqi/07_Machine_Learning/Evaluation/monitoring/model_performance/
 - eaqi/ml/manifests/
 
 The final physical paths and Unity Catalog table names will be frozen only after the prediction target, entity grain, horizon, and source contract are approved.

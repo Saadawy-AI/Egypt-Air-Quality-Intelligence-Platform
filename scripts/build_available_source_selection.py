@@ -27,7 +27,8 @@ DERIVED_ROOT = (
 )
 DERIVED_MANIFEST = DERIVED_ROOT / "manifest.research_training_approved.json"
 APPROVAL_PATH = (
-    ROOT / "ml/training/training_release_approval_eaqi_five_day_research.json"
+    ROOT
+    / "07_Machine_Learning/Training/training_release_approval_eaqi_five_day_research.json"
 )
 COHORT_PATH = DERIVED_ROOT / "training_cohort_5day_26gov.parquet"
 MODEL_ROOT = (

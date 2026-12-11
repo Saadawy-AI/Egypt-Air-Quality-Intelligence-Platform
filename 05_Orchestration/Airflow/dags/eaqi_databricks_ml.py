@@ -3,7 +3,7 @@
 Audit finding EAQI-005 (2026-12-09): this DAG previously ran weekly with no
 approval check. It is now manual-only (schedule=None) and every run must pass
 fail-closed preconditions before any Databricks job is submitted. The
-preconditions are presence checks; ml/training/training_gate.py remains the
+preconditions are presence checks; 07_Machine_Learning/Training/training_gate.py remains the
 authoritative approval decision inside the training job.
 """
 

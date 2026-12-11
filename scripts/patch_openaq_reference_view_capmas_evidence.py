@@ -1,6 +1,6 @@
 from pathlib import Path
 
-path = Path("ml/evaluation/openaq_reference_view.py")
+path = Path("07_Machine_Learning/Evaluation/openaq_reference_view.py")
 source = path.read_text(encoding="utf-8")
 
 source = source.replace(

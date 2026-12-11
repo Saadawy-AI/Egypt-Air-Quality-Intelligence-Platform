@@ -22,7 +22,9 @@ from ml.training.training_gate import require_training_release
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK = "noaa_gfs_eac4_emulation_research"
-APPROVAL_PATH = ROOT / "ml/training/training_release_approval_noaa_gfs_eac4.json"
+APPROVAL_PATH = (
+    ROOT / "07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.json"
+)
 
 
 def sha256_file(path: Path) -> str:

@@ -176,7 +176,7 @@
       ],
       "existing_code": [
         "scripts/qualify_cams_global_five_day_source.py",
-        "ml/evaluation/forecast_vintage_archive.py"
+        "07_Machine_Learning/Evaluation/forecast_vintage_archive.py"
       ],
       "local_artifacts": [
         "data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1"
@@ -209,8 +209,8 @@
         "Each forecast vintage must prove issue/run identity, availability at prediction origin, lead consistency, units and spatial support."
       ],
       "existing_code": [
-        "ml/evaluation/noaa_gfs_forecast_vintage.py",
-        "ml/evaluation/noaa_gfs_spatial.py"
+        "07_Machine_Learning/Evaluation/noaa_gfs_forecast_vintage.py",
+        "07_Machine_Learning/Evaluation/noaa_gfs_spatial.py"
       ],
       "local_artifacts": [
         "data/staging/research/noaa_gfs_eac4_emulation_v1"
@@ -247,8 +247,8 @@
         "Any research cohort still requires its own task-scoped training approval and leakage-safe split."
       ],
       "existing_code": [
-        "ml/evaluation/build_eac4_reanalysis_supervised_dataset.py",
-        "ml/training/train_eac4_reanalysis_research.py"
+        "07_Machine_Learning/Evaluation/build_eac4_reanalysis_supervised_dataset.py",
+        "07_Machine_Learning/Training/train_eac4_reanalysis_research.py"
       ],
       "local_artifacts": [
         "data/staging/research/cams_eac4_full_year_2024",
@@ -295,7 +295,7 @@
         "Model-level-60 gas mixing ratios must not be treated as surface concentrations without a validated physical transformation."
       ],
       "existing_code": [
-        "ml/evaluation/build_eac4_research_feature_candidate.py"
+        "07_Machine_Learning/Evaluation/build_eac4_research_feature_candidate.py"
       ],
       "local_artifacts": [
         "data/staging/research/cams_eac4_additional_single_level_2024",

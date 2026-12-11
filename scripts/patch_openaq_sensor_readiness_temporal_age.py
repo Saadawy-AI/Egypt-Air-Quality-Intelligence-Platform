@@ -1,6 +1,6 @@
 from pathlib import Path
 
-path = Path("ml/evaluation/openaq_sensor_readiness.py")
+path = Path("07_Machine_Learning/Evaluation/openaq_sensor_readiness.py")
 source = path.read_text(encoding="utf-8")
 old = """        grouped = frame.assign(
             _time=pd.to_datetime(frame["valid_time_utc"], utc=True, errors="coerce"),

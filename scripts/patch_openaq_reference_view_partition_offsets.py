@@ -1,6 +1,6 @@
 from pathlib import Path
 
-p = Path("ml/evaluation/openaq_reference_view.py")
+p = Path("07_Machine_Learning/Evaluation/openaq_reference_view.py")
 source = p.read_text(encoding="utf-8")
 source = source.replace(
     "        offsets = sorted({\n"

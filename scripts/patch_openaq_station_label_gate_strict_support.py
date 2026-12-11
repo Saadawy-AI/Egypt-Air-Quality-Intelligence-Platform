@@ -1,6 +1,6 @@
 from pathlib import Path
 
-path = Path("ml/evaluation/openaq_station_label_gate.py")
+path = Path("07_Machine_Learning/Evaluation/openaq_station_label_gate.py")
 source = path.read_text(encoding="utf-8")
 source = source.replace(
     "import hashlib\nimport math", "import hashlib\nimport json\nimport math", 1

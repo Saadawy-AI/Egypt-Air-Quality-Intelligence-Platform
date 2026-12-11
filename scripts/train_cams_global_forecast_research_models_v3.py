@@ -29,7 +29,10 @@ GEOJSON = ROOT / "data/reference/geography/capmas_governorates_2017.geojson"
 COHORT_ID = "cams_global_forecast_20261110_20261117_v3"
 OUT = ROOT / "ml/models/research/cams_global_forecast" / COHORT_ID
 REPORT = ROOT / "docs/reports/ML_CAMS_GLOBAL_FORECAST_PILOT_MODEL_20261210.md"
-APPROVAL_FILE = ROOT / "ml/training/training_release_approval_cams_global_forecast.json"
+APPROVAL_FILE = (
+    ROOT
+    / "07_Machine_Learning/Training/training_release_approval_cams_global_forecast.json"
+)
 POLLUTANTS = {"PM25": "pm2p5", "PM10": "pm10"}
 WEATHER = ["t2m", "d2m", "u10", "v10", "sp"]
 HORIZONS = [24, 48]

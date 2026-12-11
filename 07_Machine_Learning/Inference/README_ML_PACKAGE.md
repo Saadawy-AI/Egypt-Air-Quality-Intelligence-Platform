@@ -20,7 +20,7 @@ Current artifact audit (2026-12-08): the checked-in `pm25_hgb_v2` estimator/meta
 ## Five-day governorate forecast product (2026-12-10)
 
 The rolling five-day product contract is defined in
-`ml/contracts/governorate_3period_5day_forecast_v2.yaml` and validated by
+`07_Machine_Learning/Datasets/contracts/governorate_3period_5day_forecast_v2.yaml` and validated by
 `forecast_product.py`. One complete Cairo-local date is 27 governorates ×
 3 periods × PM2.5/PM10 = 162 records; a complete five-day run is 810 records.
 

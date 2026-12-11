@@ -54,7 +54,7 @@ jobs:
           cache-dependency-path: |
             02_Data_Ingestion/Collectors/ingestion/requirements.txt
             12_Infrastructure_DevOps/PostgreSQL/requirements.txt
-            ml/requirements.txt
+            07_Machine_Learning/requirements.txt
             11_Monitoring_Quality/monitoring/requirements.txt
             requirements-dev.txt
             requirements-noaa-gfs.txt
@@ -66,7 +66,7 @@ jobs:
           python -m pip install \
             -r 02_Data_Ingestion/Collectors/ingestion/requirements.txt \
             -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt \
-            -r ml/requirements.txt \
+            -r 07_Machine_Learning/requirements.txt \
             -r 11_Monitoring_Quality/monitoring/requirements.txt \
             -r requirements-dev.txt \
             -r requirements-noaa-gfs.txt \

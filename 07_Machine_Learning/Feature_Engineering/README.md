@@ -4,8 +4,8 @@ Point-in-time joins, temporal/source-vintage alignment and feature construction.
 
 ## Current implementation
 
-- [ml/evaluation/multisource_asof_join.py](../../ml/evaluation/multisource_asof_join.py)
-- [ml/evaluation/build_eac4_research_feature_candidate.py](../../ml/evaluation/build_eac4_research_feature_candidate.py)
+- [07_Machine_Learning/Evaluation/multisource_asof_join.py](../../07_Machine_Learning/Evaluation/multisource_asof_join.py)
+- [07_Machine_Learning/Evaluation/build_eac4_research_feature_candidate.py](../../07_Machine_Learning/Evaluation/build_eac4_research_feature_candidate.py)
 
 ## Compatibility boundary
 

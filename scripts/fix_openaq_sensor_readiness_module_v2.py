@@ -1,6 +1,6 @@
 from pathlib import Path
 
-path = Path("ml/evaluation/openaq_sensor_readiness.py")
+path = Path("07_Machine_Learning/Evaluation/openaq_sensor_readiness.py")
 source = path.read_text(encoding="utf-8")
 
 old = """        variants = grouped.groupby("_time", dropna=False).apply(

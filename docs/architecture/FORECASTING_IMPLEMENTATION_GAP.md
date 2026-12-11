@@ -18,9 +18,9 @@ The live warehouse has 37 table relations, and the obsolete `ml.model_deployment
 ## What currently exists
 
 1. `airflow/dags/egypt_air_quality_ml.py` schedules a weekly PM2.5 candidate training/evaluation run and registers model metadata, evaluation metrics and artifact metadata in OLAP.
-2. `ml/training/train_pm25.py` trains a one-hour-ahead rolling model and evaluates it against a naive persistence baseline. A qualified candidate is not automatically deployed.
-3. `ml/training/experiment_pm25_weather.py` is explicitly research-only and uses historical ERA5-Land reanalysis. Its metadata says no forecast vintage is available and `production_deployed=false`.
-4. `ml/inference/README.md` states that production inference adapters are not implemented and candidate models are not approved for production deployment.
+2. `07_Machine_Learning/Training/train_pm25.py` trains a one-hour-ahead rolling model and evaluates it against a naive persistence baseline. A qualified candidate is not automatically deployed.
+3. `07_Machine_Learning/Training/experiment_pm25_weather.py` is explicitly research-only and uses historical ERA5-Land reanalysis. Its metadata says no forecast vintage is available and `production_deployed=false`.
+4. `07_Machine_Learning/Inference/README.md` states that production inference adapters are not implemented and candidate models are not approved for production deployment.
 5. Both Open-Meteo ingestion clients currently request `forecast_days=2`.
 6. `normalize_meteo_records` preserves the valid timestamp but does not preserve the provider forecast issue/vintage timestamp or provider model version.
 7. Spark Gold aggregates Open-Meteo rows into generic model-output hourly aggregates, and the Gold loader routes them to `core.fact_air_quality_model_hourly` or `weather.fact_weather_model_hourly`. The current flow does not populate `forecasting.fact_provider_forecast_hourly`.
@@ -56,6 +56,6 @@ The live warehouse has 37 table relations, and the obsolete `ml.model_deployment
 
 ## Research evaluator progress — 2026-12-08
 
-Added `ml/training/evaluate_pm25_horizons.py` as an offline, research-only direct multi-horizon qualification harness. It evaluates 1/6/12/24/48/72/120/168-hour targets against a persistence baseline, aligns labels by exact UTC timestamps (so gaps are not bridged), enforces a chronological split with training labels strictly before the holdout cutoff, and reports governorate-level metrics. It never publishes forecasts or deploys/registers models. Four new unit tests and the existing PM2.5 training tests pass (10 total).
+Added `07_Machine_Learning/Training/evaluate_pm25_horizons.py` as an offline, research-only direct multi-horizon qualification harness. It evaluates 1/6/12/24/48/72/120/168-hour targets against a persistence baseline, aligns labels by exact UTC timestamps (so gaps are not bridged), enforces a chronological split with training labels strictly before the holdout cutoff, and reports governorate-level metrics. It never publishes forecasts or deploys/registers models. Four new unit tests and the existing PM2.5 training tests pass (10 total).
 
 The experiment has not been run against project observations because the current Gold training product path is absent/empty in the active Spark container and no local Silver DWH Parquet dataset is available. This tool is not evidence that any horizon is qualified. Do not promote a candidate or enable forecast publishing based on unit tests alone.

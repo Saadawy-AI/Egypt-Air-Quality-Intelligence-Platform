@@ -50,15 +50,15 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 | 05_Orchestration/Airflow/dags/ | EAQI orchestration and cross-layer health control plane | Coordinates ingestion, cloud Databricks workflows, validated snapshots and gated ML; does not execute Spark/Delta itself |
 | 12_Infrastructure_DevOps/PostgreSQL/ | Operational OLTP schema, bootstrap and migrations only | Databricks Delta Lake remains the analytical DWH |
 | 10_Notifications/notifications/ | Telegram notification worker and Docker telemetry collector | Container module namespace is assembled as monitoring.notifications.* |
-| 11_Monitoring_Quality/monitoring/ | Operational health, anomaly rules and OLTP read models | Separate from ML model monitoring under ml/monitoring/ |
+| 11_Monitoring_Quality/monitoring/ | Operational health, anomaly rules and OLTP read models | Separate from ML model monitoring under 07_Machine_Learning/Evaluation/monitoring/ |
 | 12_Infrastructure_DevOps/Docker/ | Dockerfiles and build-time patches | Root Compose files retain their required entry-point location |
 | 02_Data_Ingestion/Collectors/ingestion/ | Python source clients, normalization, lineage, Event Hubs publishing | Source-specific contracts and response-vintage metadata matter |
 | spark/ | Local/development Spark Bronze, Silver, DWH code and lake paths | Preserve checkpoints and checkpoint compatibility |
-| ml/contracts/ | Versioned forecast, source-vintage and supervised-data contracts | Contracts are versioned interfaces |
-| ml/evaluation/ | Source audits, PIT joins, research cohort builders and validation | Research artifacts are not automatically operationally eligible |
-| ml/training/ | Research trainers and task-scoped training gates | The legacy ml_train_pm25.json Databricks definition is deprecated |
-| ml/inference/ | Forecast product validation and gated snapshot publication | Published Forecast Gold requires separate approval |
-| ml/monitoring/ | Drift, performance and retraining recommendation calculations | Monitoring code does not automatically retrain |
+| 07_Machine_Learning/Datasets/contracts/ | Versioned forecast, source-vintage and supervised-data contracts | Contracts are versioned interfaces |
+| 07_Machine_Learning/Evaluation/ | Source audits, PIT joins, research cohort builders and validation | Research artifacts are not automatically operationally eligible |
+| 07_Machine_Learning/Training/ | Research trainers and task-scoped training gates | The legacy ml_train_pm25.json Databricks definition is deprecated |
+| 07_Machine_Learning/Inference/ | Forecast product validation and gated snapshot publication | Published Forecast Gold requires separate approval |
+| 07_Machine_Learning/Evaluation/monitoring/ | Drift, performance and retraining recommendation calculations | Monitoring code does not automatically retrain |
 | 09_Consumption/Streamlit/ | Analytics, AQI, operations, research and forecast UI | Forecast UI consumes an approved snapshot; it does not run a research model |
 | 12_Infrastructure_DevOps/Azure/ | Azure Bicep foundation | Deployment flags default to false; network topology is incomplete |
 | 12_Infrastructure_DevOps/Databricks/jobs/ | Local Databricks Jobs API JSON definitions | Not proof every JSON file is currently deployed |
@@ -68,7 +68,7 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 | docs/reports/ | Dated evidence and experiment records | Older versions are retained as research lineage |
 | archive/, backups/ | Historical iterations, backups, exported workspace state | Preserve; not a cleanup target |
 
-More navigation: [scripts/README.md](../scripts/README.md), [ml/README.md](../ml/README.md), [12_Infrastructure_DevOps/Databricks/README.md](../12_Infrastructure_DevOps/Databricks/README.md), [12_Infrastructure_DevOps/PostgreSQL/README.md](../12_Infrastructure_DevOps/PostgreSQL/README.md), and [reports/README.md](reports/README.md).
+More navigation: [scripts/README.md](../scripts/README.md), [07_Machine_Learning/README.md](../07_Machine_Learning/README.md), [12_Infrastructure_DevOps/Databricks/README.md](../12_Infrastructure_DevOps/Databricks/README.md), [12_Infrastructure_DevOps/PostgreSQL/README.md](../12_Infrastructure_DevOps/PostgreSQL/README.md), and [reports/README.md](reports/README.md).
 
 ## 3. Deployed Azure resource observations
 
@@ -134,10 +134,10 @@ The product contract is a rolling five-local-day window starting tomorrow in Afr
 A fully complete date needs 162 values (27 × 3 × 2); a fully complete batch needs 810 values. Incomplete dates are hidden/quarantined rather than filled.
 
 Local implementation now includes:
-- ml/contracts/governorate_3period_5day_forecast_v2.yaml
-- ml/inference/forecast_product.py
-- ml/inference/publish_forecast_snapshot.py
-- ml/monitoring/forecast_monitoring.py
+- 07_Machine_Learning/Datasets/contracts/governorate_3period_5day_forecast_v2.yaml
+- 07_Machine_Learning/Inference/forecast_product.py
+- 07_Machine_Learning/Inference/publish_forecast_snapshot.py
+- 07_Machine_Learning/Evaluation/monitoring/forecast_monitoring.py
 - 09_Consumption/Streamlit/forecast_dashboard.py
 - 09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py
 

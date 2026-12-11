@@ -6,7 +6,7 @@ OpenAQ station observations, API client, pipeline and publisher.
 
 - [ingestion/openaq/](../../ingestion/openaq/)
 - [ingestion/sources/catalog.json](../../ingestion/sources/catalog.json)
-- [ml/evaluation/openaq_sensor_readiness.py](../../ml/evaluation/openaq_sensor_readiness.py)
+- [07_Machine_Learning/Evaluation/openaq_sensor_readiness.py](../../07_Machine_Learning/Evaluation/openaq_sensor_readiness.py)
 
 ## Compatibility boundary
 

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-module = Path("ml/evaluation/openaq_station_label_gate.py")
+module = Path("07_Machine_Learning/Evaluation/openaq_station_label_gate.py")
 source = module.read_text(encoding="utf-8")
 source = source.replace(
     '    checks["response_retrieval_timestamp_present"] = (\n'

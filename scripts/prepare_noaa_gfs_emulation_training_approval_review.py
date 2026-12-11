@@ -12,9 +12,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = ROOT / "data/staging/research/noaa_gfs_eac4_emulation_v1/manifest.json"
-TEMPLATE = ROOT / "ml/training/training_release_approval_noaa_gfs_eac4.template.json"
-REVIEW_OUTPUT = ROOT / "ml/training/training_release_approval_noaa_gfs_eac4.review.json"
-LIVE_APPROVAL = ROOT / "ml/training/training_release_approval_noaa_gfs_eac4.json"
+TEMPLATE = (
+    ROOT
+    / "07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.template.json"
+)
+REVIEW_OUTPUT = (
+    ROOT
+    / "07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.review.json"
+)
+LIVE_APPROVAL = (
+    ROOT / "07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.json"
+)
 
 
 def sha256_file(path: Path) -> str:

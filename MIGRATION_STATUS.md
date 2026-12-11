@@ -94,6 +94,22 @@
 - Focused Spark and implementation-contract tests: 29 passed. Full regression suite: 694 passed, 16 skipped, 1 non-blocking joblib warning.
 - Ruff lint/format and all three Docker Compose configuration checks passed. No containers were started.
 
+## Completed physical migration: Machine Learning
+
+- Moved ML contracts to `07_Machine_Learning/Datasets/contracts/`, evaluation to `07_Machine_Learning/Evaluation/`, training and release gates to `07_Machine_Learning/Training/`, inference to `07_Machine_Learning/Inference/`, and ML-specific monitoring to `07_Machine_Learning/Evaluation/monitoring/`.
+- Moved ML dependency manifest and project guide into `07_Machine_Learning/`.
+- Preserved `ml.*` Python imports through a compatibility namespace. Updated Docker build sources, CI dependency path, Streamlit inference source, compose mount and Airflow training-gate paths.
+- Kept ignored `ml/models/` local artifacts in place; no model files, training approvals, datasets or runtime outputs were moved or deleted.
+- ML unit tests: 207 passed, 1 skipped (requires local git-ignored research artifacts).
+
+## Completed physical migration: Machine Learning
+
+- Moved ML contracts to `07_Machine_Learning/Datasets/contracts/`, evaluation to `07_Machine_Learning/Evaluation/`, training and release gates to `07_Machine_Learning/Training/`, inference to `07_Machine_Learning/Inference/`, and ML monitoring to `07_Machine_Learning/Evaluation/monitoring/`.
+- Moved the ML dependency manifest and workspace guide into `07_Machine_Learning/`.
+- Preserved legacy `ml.*` imports with small forwarding packages. Updated CI, Docker build sources, Streamlit inference source, compose bind mount and Airflow gate paths.
+- Left ignored `ml/models/` artifacts in place; no datasets, model files or runtime outputs were moved or deleted.
+- ML unit tests: 207 passed, 1 skipped (requires git-ignored local research artifacts).
+
 ## Validation evidence after the current physical migrations
 
 | Check | Result | Scope |
@@ -132,7 +148,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 ## Remaining acceptance gates
 
 1. Commit and review the ingestion migration and its compatibility shim.
-2. Complete dependency mapping and migrate ML one subsystem at a time.
+2. Continue with Data/Lakehouse storage and Data Sources/Transport migrations.
 3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts and tests for each moved subsystem.
 4. Keep PostgreSQL OLTP separate from the analytical DWH assets.
 5. Reconcile local Spark code with Databricks Workspace code before any cloud upload or job-path change.

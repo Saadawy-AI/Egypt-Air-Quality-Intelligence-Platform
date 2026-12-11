@@ -1,6 +1,6 @@
 from pathlib import Path
 
-module = Path("ml/evaluation/openaq_sensor_readiness.py")
+module = Path("07_Machine_Learning/Evaluation/openaq_sensor_readiness.py")
 source = module.read_text(encoding="utf-8")
 source = source.replace(
     '        has_observations = bool(hist_profile["unique_event_timestamps"] or live_pm)',

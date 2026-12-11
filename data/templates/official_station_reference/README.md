@@ -19,9 +19,9 @@ These files are header/template artifacts only. They contain **no monitoring rec
 
 ## Validator
 
-Canonical contract: `ml/contracts/official_reference_station_dataset_v1.yaml`
+Canonical contract: `07_Machine_Learning/Datasets/contracts/official_reference_station_dataset_v1.yaml`
 
-Pure validation module: `ml/evaluation/reference_station_dataset_contract.py`
+Pure validation module: `07_Machine_Learning/Evaluation/reference_station_dataset_contract.py`
 
 Tests: `tests/unit/ml/test_reference_station_dataset_contract.py`
 

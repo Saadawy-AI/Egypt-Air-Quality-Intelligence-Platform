@@ -29,7 +29,9 @@ SOURCE_PARQUET = (
     ROOT
     / "data/staging/research/noaa_gfs_eac4_emulation_v1/training_cohort_candidate.parquet"
 )
-APPROVAL_PATH = ROOT / "ml/training/training_release_approval_noaa_gfs_eac4.json"
+APPROVAL_PATH = (
+    ROOT / "07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.json"
+)
 OUTPUT_DIR = (
     ROOT / "data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1"
 )

@@ -686,7 +686,7 @@ services:
       - ./09_Consumption/Streamlit/pages/03_Cross_Source_Analytics.py:/app/pages/03_Cross_Source_Analytics.py:ro
       - ./09_Consumption/Streamlit/research_forecast.py:/app/research_forecast.py:ro
       - ./09_Consumption/Streamlit/forecast_dashboard.py:/app/forecast_dashboard.py:ro
-      - ./ml/inference/forecast_product.py:/app/ml/inference/forecast_product.py:ro
+      - ./07_Machine_Learning/Inference/forecast_product.py:/app/07_Machine_Learning/Inference/forecast_product.py:ro
       - ./09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Research.py:/app/pages/04_CAMS_Global_Forecast_Research.py:ro
       - ./09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py:/app/pages/05_AI_Air_Quality_Forecast.py:ro
       - ./09_Consumption/Streamlit/pages/06_AI_Five_Day_Research_Forecast.py:/app/pages/06_AI_Five_Day_Research_Forecast.py:ro

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-module = Path("ml/evaluation/openaq_reference_view.py")
+module = Path("07_Machine_Learning/Evaluation/openaq_reference_view.py")
 source = module.read_text(encoding="utf-8")
 old = """        "event_groups_with_verified_original_axis_capmas_match": int(
             view["capmas_spatial_evidence_available"].sum()

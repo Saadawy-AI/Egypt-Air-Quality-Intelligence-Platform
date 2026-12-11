@@ -11,7 +11,10 @@ DATA_DIR = (
     / "data/staging/research/cams_global_forecast_vintage_pilot_20261110_20261117_v3"
 )
 MANIFEST = DATA_DIR / "manifest.json"
-APPROVAL = ROOT / "ml/training/training_release_approval_cams_global_forecast.json"
+APPROVAL = (
+    ROOT
+    / "07_Machine_Learning/Training/training_release_approval_cams_global_forecast.json"
+)
 
 
 def main() -> None:

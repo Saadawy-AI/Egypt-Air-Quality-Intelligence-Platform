@@ -6,7 +6,7 @@ Research forecast panels/vintages and candidate outputs. No operational Forecast
 
 - [data/processed/current_research_forecasts/](../../data/processed/current_research_forecasts/)
 - [data/staging/research/](../../data/staging/research/)
-- [ml/inference/](../../ml/inference/)
+- [07_Machine_Learning/Inference/](../../07_Machine_Learning/Inference/)
 
 ## Compatibility boundary
 

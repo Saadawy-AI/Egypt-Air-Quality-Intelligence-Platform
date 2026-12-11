@@ -24,7 +24,12 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 | `spark/*.py` and `spark/jobs/` | `04_Big_Data_Processing/Shared_Components/spark/` and `spark_jobs/` | COMPLETED locally; imports, Docker sources and tests updated. |
 | `airflow/` | `05_Orchestration/Airflow/` | Update DAG discovery, Docker mounts, image build context, and deployment paths. |
 | `data/` runtime assets | `06_Lakehouse_Storage/` | Split Bronze/Silver/Analytics/Forecasts/Contracts; generated data remains external/local, not committed by default. |
-| `ml/` | `07_Machine_Learning/` | Split datasets/contracts, feature engineering, training, evaluation, and inference without mixing research and operational eligibility. |
+| `07_Machine_Learning/Datasets/contracts/` | `07_Machine_Learning/Datasets/contracts/` | COMPLETED locally; versioned contracts preserved. |
+| `07_Machine_Learning/Evaluation/` | `07_Machine_Learning/Evaluation/` | COMPLETED locally; research and validation scripts preserved. |
+| `07_Machine_Learning/Training/` | `07_Machine_Learning/Training/` | COMPLETED locally; release gates and approval records preserved. |
+| `07_Machine_Learning/Inference/` | `07_Machine_Learning/Inference/` | COMPLETED locally; import namespace preserved. |
+| `07_Machine_Learning/Evaluation/monitoring/` | `07_Machine_Learning/Evaluation/monitoring/` | COMPLETED locally; ML monitoring remains distinct from platform monitoring. |
+| `07_Machine_Learning/requirements.txt` and `07_Machine_Learning/README.md` | `07_Machine_Learning/` | COMPLETED locally. |
 | AQI calculations and aggregation scripts | `08_Analytics/` | Move reusable logic, not every one-off audit script; preserve script entry points until callers migrate. |
 | `streamlit/` | `09_Consumption/Streamlit/` | COMPLETED: Compose bind mounts, Dockerfile COPY sources, CI formatting path, active docs, ML consumer contract and regression-test path updated. |
 | `control_api/` | `09_Consumption/APIs/control_api/` | COMPLETED: Docker Compose build context, developer bind mount, source-control configuration script, API tests and root navigation updated. |

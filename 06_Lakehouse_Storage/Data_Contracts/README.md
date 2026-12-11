@@ -4,7 +4,7 @@ Versioned dataset/forecast contracts, schemas and publication gates.
 
 ## Current implementation
 
-- [ml/contracts/](../../ml/contracts/)
+- [07_Machine_Learning/Datasets/contracts/](../../07_Machine_Learning/Datasets/contracts/)
 - [ingestion/processors/](../../ingestion/processors/)
 - [04_Big_Data_Processing/Silver/spark_silver/](../../04_Big_Data_Processing/Silver/spark_silver/)
 

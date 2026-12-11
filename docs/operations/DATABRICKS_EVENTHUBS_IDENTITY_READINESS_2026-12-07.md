@@ -43,7 +43,7 @@ Official references:
 - Databricks job artifact deployment from the repository to workspace files/volumes is still missing; `dbfs:/FileStore` references are not an approved release mechanism.
 - The legacy Silver streaming writer is not the approved dimensional Silver DWH builder.
 - The legacy Gold aggregation job is not the approved Gold ML/Analytics product pipeline.
-- `ml/training/train_pm25.py` currently reads OLAP PostgreSQL. The approved design places ML training on Azure Databricks using governed Silver/Gold lake products, not a dependency on the OLAP serving database. The ML job and training data adapter need a separate redesign.
+- `07_Machine_Learning/Training/train_pm25.py` currently reads OLAP PostgreSQL. The approved design places ML training on Azure Databricks using governed Silver/Gold lake products, not a dependency on the OLAP serving database. The ML job and training data adapter need a separate redesign.
 
 ## Validation and safety
 

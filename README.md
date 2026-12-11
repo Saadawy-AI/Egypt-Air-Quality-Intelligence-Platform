@@ -193,7 +193,7 @@ This is a non-breaking architecture reorganization, not a blind relocation of li
 | airflow/ | Active DAGs and orchestration control plane |
 | spark/ | Local/development Spark Bronze, Silver, DWH and shared utilities |
 | infra/ | Azure, Databricks Jobs and Docker build definitions |
-| ml/ | ML contracts, research datasets, training, evaluation and inference |
+| 07_Machine_Learning/ | ML contracts, research datasets, training, evaluation and inference |
 | 09_Consumption/Streamlit/ | Consumer dashboards and visualisation |
 | 11_Monitoring_Quality/monitoring/ | Platform health, quality and telemetry repository |
 | 10_Notifications/notifications/ | Notification delivery and platform telemetry workers |
@@ -322,7 +322,7 @@ The local snapshot refresh scripts call pre-created Jobs and therefore have clou
 Install the development, test, and research dependencies in a development environment (not in a production/runtime container):
 
 ```cmd
-python -m pip install -r 02_Data_Ingestion/Collectors/ingestion/requirements.txt -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt -r ml/requirements.txt -r 11_Monitoring_Quality/monitoring/requirements.txt -r requirements-dev.txt -r requirements-noaa-gfs.txt -r requirements-research.txt pyyaml "streamlit==1.67.0"
+python -m pip install -r 02_Data_Ingestion/Collectors/ingestion/requirements.txt -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt -r 07_Machine_Learning/requirements.txt -r 11_Monitoring_Quality/monitoring/requirements.txt -r requirements-dev.txt -r requirements-noaa-gfs.txt -r requirements-research.txt pyyaml "streamlit==1.67.0"
 ```
 
 Run the full unit suite from the repository root:
@@ -373,7 +373,7 @@ The 11 December 2026 local validation on the audit branch completed with **696 p
 | [AQI methodology](docs/architecture/AQI_METHODOLOGY_AND_PIPELINE.md) | AQI semantics, data model and publication flow |
 | [Timezone policy](docs/architecture/TIMEZONE_POLICY.md) | Cairo-local reporting and UTC event-time rules |
 | [DWH star schema](docs/architecture/dwh/GOVERNORATE_POLLUTION_STAR_SCHEMA_V1.md) | Monthly analytical model and aggregation rules |
-| [ML workspace guide](ml/README.md) | Contracts, training, inference, monitoring and release gates |
+| [ML workspace guide](07_Machine_Learning/README.md) | Contracts, training, inference, monitoring and release gates |
 | [Databricks workspace guide](12_Infrastructure_DevOps/Databricks/README.md) | Job definitions, workspace paths and live configuration |
 | [Azure infrastructure guide](12_Infrastructure_DevOps/Azure/README.md) | Bicep modules, deployment switches, drift and readiness |
 | [Scripts index](scripts/README.md) | Audit, builder, validation and operational scripts |

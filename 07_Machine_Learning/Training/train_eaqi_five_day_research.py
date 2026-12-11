@@ -28,7 +28,8 @@ from ml.training.training_gate import require_training_release  # noqa: E402
 
 TASK = "noaa_gfs_eac4_emulation_research"
 APPROVAL_PATH = (
-    ROOT / "ml/training/training_release_approval_eaqi_five_day_research.json"
+    ROOT
+    / "07_Machine_Learning/Training/training_release_approval_eaqi_five_day_research.json"
 )
 EXPECTED_SNAPSHOT = "b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2"
 

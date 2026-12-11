@@ -5,7 +5,7 @@ s = p.read_text(encoding="utf-8")
 s = s.replace("import json\n", "import hashlib\nimport json\n", 1)
 s = s.replace(
     'REPORT = ROOT / "docs/reports/ML_CAMS_GLOBAL_FORECAST_PILOT_MODEL_20261210.md"\n',
-    'REPORT = ROOT / "docs/reports/ML_CAMS_GLOBAL_FORECAST_PILOT_MODEL_20261210.md"\nAPPROVAL_FILE = ROOT / "ml/training/training_release_approval_cams_global_forecast.json"\n',
+    'REPORT = ROOT / "docs/reports/ML_CAMS_GLOBAL_FORECAST_PILOT_MODEL_20261210.md"\nAPPROVAL_FILE = ROOT / "07_Machine_Learning/Training/training_release_approval_cams_global_forecast.json"\n',
 )
 marker = "\ndef main():\n"
 gate = r"""

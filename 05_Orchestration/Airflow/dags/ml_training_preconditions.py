@@ -2,7 +2,7 @@
 
 These are presence checks only. This module never interprets, grants or
 weakens a training release approval: the authoritative decision belongs to
-``ml/training/training_gate.py``, which must also run inside the training job
+``07_Machine_Learning/Training/training_gate.py``, which must also run inside the training job
 itself. If any precondition is missing, training is refused.
 """
 
@@ -13,8 +13,10 @@ import os
 from pathlib import Path
 from typing import Any, Mapping
 
-DEFAULT_GATE_PATH = "/opt/airflow/ml/training/training_gate.py"
-DEFAULT_APPROVAL_PATH = "/opt/airflow/ml/training/training_release_approval.json"
+DEFAULT_GATE_PATH = "/opt/airflow/07_Machine_Learning/Training/training_gate.py"
+DEFAULT_APPROVAL_PATH = (
+    "/opt/airflow/07_Machine_Learning/Training/training_release_approval.json"
+)
 
 
 def verify_training_preconditions(
@@ -63,5 +65,5 @@ def verify_training_preconditions(
         "databricks_job_id": int(job_id),
         "gate_path": str(gate_path),
         "approval_path": str(approval_path),
-        "authoritative_decision": "ml/training/training_gate.py inside the training job",
+        "authoritative_decision": "07_Machine_Learning/Training/training_gate.py inside the training job",
     }
