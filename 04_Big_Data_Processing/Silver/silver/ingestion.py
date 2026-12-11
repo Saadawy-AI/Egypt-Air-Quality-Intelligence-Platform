@@ -750,6 +750,10 @@ def write_batch(
             )
             .dropDuplicates(["record_id", "content_fingerprint", "source_batch_ref"])
         )
+        # Verify against the rows that are actually written. Exact Kafka/source
+        # replays are intentionally removed above, so the pre-dedup valid_count
+        # can be larger than the durable Silver batch row count.
+        unique_valid_count = valid_records.count()
         rejected_records = (
             batch.filter(~col("_is_valid"))
             .withColumn(
@@ -780,7 +784,7 @@ def write_batch(
             quarantine_base_path, dataset_name, batch_partition
         )
 
-        if counts["valid_count"]:
+        if unique_valid_count:
             (
                 valid_records.write.mode("overwrite")
                 .partitionBy("ingestion_date")
@@ -808,13 +812,13 @@ def write_batch(
 
         # Verify durable Parquet output before publishing a notification.
         # A cached micro-batch count is not proof that every row reached disk.
-        if counts["valid_count"]:
+        if unique_valid_count:
             persisted_valid_count = spark.read.parquet(silver_batch_path).count()
-            if persisted_valid_count != counts["valid_count"]:
+            if persisted_valid_count != unique_valid_count:
                 raise RuntimeError(
                     "Silver persisted row-count mismatch: "
                     f"dataset={dataset_name}, batch={batch_id}, "
-                    f"expected={counts['valid_count']}, actual={persisted_valid_count}"
+                    f"expected={unique_valid_count}, actual={persisted_valid_count}"
                 )
 
         if counts["rejected_count"]:
@@ -830,18 +834,18 @@ def write_batch(
             "Processed and verified Silver batch | dataset=%s | batch=%s | valid=%s | quarantined=%s",
             dataset_name,
             batch_id,
-            counts["valid_count"],
+            unique_valid_count,
             counts["rejected_count"],
         )
-        if counts["valid_count"] and publish_notifications:
+        if unique_valid_count and publish_notifications:
             publish_batch_notification(
                 spark,
                 dataset_name,
                 batch_id,
-                counts["valid_count"],
+                unique_valid_count,
                 silver_batch_path,
             )
-        elif counts["valid_count"]:
+        elif unique_valid_count:
             logger.info(
                 "Silver notifications disabled for this execution mode | dataset=%s | batch=%s",
                 dataset_name,

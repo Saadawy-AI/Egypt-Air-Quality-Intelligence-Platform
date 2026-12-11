@@ -140,3 +140,37 @@ def test_same_measurement_in_distinct_source_batches_survives_and_replay_is_idem
     assert len(first) == 2
     assert {row["source_batch_ref"] for row in first} == {first_ref, second_ref}
     assert second == first
+
+
+def test_exact_duplicate_rows_are_counted_after_silver_deduplication(
+    spark, silver, tmp_path
+):
+    first_ref = "sbr1-" + "3" * 32
+    second_ref = "sbr1-" + "4" * 32
+    parsed = silver.parse_bronze_records(
+        _bronze_frame(
+            spark,
+            silver,
+            [
+                _source_envelope_metadata(first_ref, "eaqi_local_ingestion:run-3"),
+                _source_envelope_metadata(second_ref, "eaqi_local_ingestion:run-4"),
+            ],
+        )
+    )
+    prepared = silver.prepare_payload_aware_dedupe(parsed)
+    prepared = silver.restore_logical_record_id(prepared.dropDuplicates(["record_id"]))
+
+    # Simulate exact replay duplicates arriving in the same micro-batch.
+    replayed = prepared.unionByName(prepared).unionByName(prepared)
+    assert replayed.filter("_is_valid").count() == 6
+
+    silver_path = str(tmp_path / "silver-deduplicated")
+    quarantine_path = str(tmp_path / "quarantine-deduplicated")
+    silver.write_batch(
+        replayed, 88, "weather", spark, silver_path, quarantine_path, False
+    )
+
+    output = f"{silver_path}/weather/batch_id=00000000000000000088"
+    rows = spark.read.parquet(output).collect()
+    assert len(rows) == 2
+    assert {row["source_batch_ref"] for row in rows} == {first_ref, second_ref}
