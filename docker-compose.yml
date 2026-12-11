@@ -37,7 +37,8 @@ x-airflow-common: &airflow-common
     AIRFLOW__FAB__SESSION_BACKEND: securecookie
     AIRFLOW__LOGGING__BASE_LOG_FOLDER: /opt/airflow/logs
     _PIP_ADDITIONAL_REQUIREMENTS: ""
-    PYTHONPATH: /opt/airflow:/opt/airflow/dags
+    # The image contains the relocated source adapters; keep them importable after Compose overrides image ENV.
+    PYTHONPATH: /opt/airflow:/opt/airflow/dags:/opt/airflow/02_Data_Ingestion/Source_Adapters:/opt/airflow/03_Data_Transport
   volumes:
     - ./05_Orchestration/Airflow/logs:/opt/airflow/logs
   user: "${AIRFLOW_UID:-50000}:0"

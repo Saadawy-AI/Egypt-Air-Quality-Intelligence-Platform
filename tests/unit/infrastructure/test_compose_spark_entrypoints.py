@@ -56,3 +56,19 @@ def test_spark_image_copies_layer_tree_and_exposes_shared_components():
         "/opt/spark-apps/04_Big_Data_Processing/Shared_Components"
         in dockerfile
     )
+
+
+def test_airflow_compose_preserves_relocated_source_adapter_pythonpath():
+    compose = yaml.safe_load(COMPOSE_PATH.read_text(encoding="utf-8"))
+    airflow_env = compose["x-airflow-common"]["environment"]
+    expected = (
+        "/opt/airflow:/opt/airflow/dags:"
+        "/opt/airflow/02_Data_Ingestion/Source_Adapters:"
+        "/opt/airflow/03_Data_Transport"
+    )
+    assert airflow_env["PYTHONPATH"] == expected
+
+    airflow_dockerfile = (
+        ROOT / "12_Infrastructure_DevOps/Docker/airflow.Dockerfile"
+    ).read_text(encoding="utf-8")
+    assert expected in airflow_dockerfile
