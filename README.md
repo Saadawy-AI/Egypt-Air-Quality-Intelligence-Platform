@@ -179,7 +179,7 @@ The numbered folders below are the canonical architecture navigation layer. Each
 ├── 12_Infrastructure_DevOps/
 ├── docs/                    # Architecture, guides, operations and dated evidence
 ├── scripts/                 # Audits, builders, validators and maintenance tools
-├── tests/                   # Test-suite navigation entry point
+├── tests/                   # Executable unit, integration, acceptance and PostgreSQL tests
 └── README.md
 ~~~
 
@@ -197,12 +197,12 @@ This is a non-breaking architecture reorganization, not a blind relocation of li
 | streamlit/ | Consumer dashboards and visualisation |
 | monitoring/ | Platform health, notifications and telemetry workers |
 | control_api/ | Internal platform operations API |
-| postgres/ | Operational OLTP schema, migrations and PostgreSQL tests |
+| postgres/ | Operational OLTP schema and migrations |
 | data/ | Local runtime snapshots, staging, research inputs and reference datasets (mostly Git-ignored) |
-| testing/ | Executable unit, integration, acceptance, end-to-end and performance tests |
+| tests/ | Executable unit, integration, acceptance, end-to-end, performance and PostgreSQL tests |
 | 03_Data_Transport/Kafka/ | Documentation-only Kafka configuration/topic/schema navigation; local broker config remains in root Compose |
 
-Docker Compose, CI, pytest, Python imports, Airflow DAG discovery and live Databricks Workspace references depend on several established paths. The layer READMEs identify current implementation paths; move runtime packages only through a separate migration that updates every dependency and passes the full regression suite.
+Docker Compose, CI, pytest, Python imports, Airflow DAG discovery and live Databricks Workspace references depend on several established paths. The test suites have been physically consolidated under tests/ and pytest, Docker test overlays, developer mounts, scripts and active navigation references now use that path. Other runtime packages remain at their established paths until each subsystem is migrated with its dependencies and full regression coverage.
 
 Historical research iterations, audit evidence, and exported workspace configuration are intentionally retained under `archive/`, `backups/`, and `docs/reports/`. They preserve experiment lineage and should not be treated as active production code.
 

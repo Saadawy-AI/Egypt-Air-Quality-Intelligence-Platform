@@ -1,6 +1,6 @@
 from pathlib import Path
 
-p = Path("testing/unit/ml/test_openaq_sensor_readiness.py")
+p = Path("tests/unit/ml/test_openaq_sensor_readiness.py")
 s = p.read_text(encoding="utf-8").replace(
     'assert row["is_monitor"] is False', 'assert not bool(row["is_monitor"])'
 )

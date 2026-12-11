@@ -1,6 +1,6 @@
 from pathlib import Path
 
-for p in Path("testing/unit").rglob("*.py"):
+for p in Path("tests/unit").rglob("*.py"):
     s = p.read_text(encoding="utf-8", errors="ignore")
     if any(
         x in s

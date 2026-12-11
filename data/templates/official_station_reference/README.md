@@ -23,7 +23,7 @@ Canonical contract: `ml/contracts/official_reference_station_dataset_v1.yaml`
 
 Pure validation module: `ml/evaluation/reference_station_dataset_contract.py`
 
-Tests: `testing/unit/ml/test_reference_station_dataset_contract.py`
+Tests: `tests/unit/ml/test_reference_station_dataset_contract.py`
 
 The actual provider field mapping and a file-level checksum/read runner should be completed only after a real sample export and its data dictionary are received.
 

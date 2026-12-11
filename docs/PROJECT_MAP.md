@@ -43,7 +43,7 @@ PostgreSQL is reserved for operational OLTP and Airflow metadata. It is not the 
 
 ## 2. Main repository areas
 
-The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) are the canonical capability-based navigation layer. They link to current implementation paths rather than duplicating source code. The documentation-only Kafka notes now live under 03_Data_Transport/Kafka/; executable runtime packages remain at their existing paths until a dependency-safe migration is separately tested. The tests/ folder is a navigation entry point; pytest suites remain under testing/ and postgres/tests/. See the [repository reorganization record](architecture/REPOSITORY_REORGANIZATION_2026-12-11.md) for scope and compatibility boundaries.
+The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) are the canonical capability-based navigation layer. They link to current implementation paths rather than duplicating source code. The documentation-only Kafka notes now live under 03_Data_Transport/Kafka/; executable runtime packages remain at their existing paths until a dependency-safe migration is separately tested. The tests/ folder is a navigation entry point; pytest suites remain under tests/ and tests/postgres/. See the [repository reorganization record](architecture/REPOSITORY_REORGANIZATION_2026-12-11.md) for scope and compatibility boundaries.
 
 | Path | Responsibility | Keep in mind |
 |---|---|---|

@@ -5,7 +5,7 @@ Temporal holdouts, baseline comparisons, source audits and release readiness.
 ## Current implementation
 
 - [ml/evaluation/](../../ml/evaluation/)
-- [testing/unit/ml/](../../testing/unit/ml/)
+- [testing/unit/ml/](../../tests/unit/ml/)
 
 ## Compatibility boundary
 

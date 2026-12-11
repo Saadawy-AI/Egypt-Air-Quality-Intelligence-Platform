@@ -8,7 +8,7 @@ services:
       context: .
       dockerfile: infra/docker/spark-test.Dockerfile
     working_dir: /workspace
-    command: ["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "spark", "testing/unit/spark_jobs"]
+    command: ["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "spark", "tests/unit/spark_jobs"]
     environment:
       SPARK_HOME: /opt/spark
       PYSPARK_PYTHON: /usr/bin/python3
@@ -18,7 +18,7 @@ services:
     volumes:
       - ./spark:/workspace/spark:ro
       - ./ingestion:/workspace/ingestion:ro
-      - ./testing:/workspace/testing:ro
+      - ./tests:/workspace/tests:ro
       - ./pytest.ini:/workspace/pytest.ini:ro
     network_mode: none
     user: "185:185"

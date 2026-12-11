@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-target = root / "testing/unit/ingestion/test_backfill_openaq_lineage.py"
+target = root / "tests/unit/ingestion/test_backfill_openaq_lineage.py"
 text = target.read_text(encoding="utf-8")
 marker = "def test_historical_backfill_flags_potential_coordinate_axis_swap_without_rewriting_values():"
 if marker in text:

@@ -21,7 +21,7 @@ source = source.replace(
 )
 module.write_text(source, encoding="utf-8")
 
-tests = Path("testing/unit/ml/test_openaq_station_label_gate.py")
+tests = Path("tests/unit/ml/test_openaq_station_label_gate.py")
 source = tests.read_text(encoding="utf-8")
 source = source.replace(
     '        "response_received_at_utc": "2026-12-10T14:04:00Z",',

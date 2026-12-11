@@ -4,8 +4,8 @@ Regression, contract, integration, acceptance, end-to-end and performance suites
 
 ## Current implementation
 
-- [testing/](../../testing/)
-- [postgres/tests/](../../postgres/tests/)
+- [testing/](../../tests/)
+- [postgres/tests/](../../tests/postgres/)
 - [docker-compose.spark-test.yml](../../docker-compose.spark-test.yml)
 
 ## Compatibility boundary

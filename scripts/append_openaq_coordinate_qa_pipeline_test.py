@@ -3,7 +3,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-target = root / "testing/unit/ingestion/test_openaq_pipeline.py"
+target = root / "tests/unit/ingestion/test_openaq_pipeline.py"
 text = target.read_text(encoding="utf-8")
 marker = "def test_pipeline_adds_non_mutating_coordinate_axis_anomaly_metadata():"
 if marker in text:

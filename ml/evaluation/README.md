@@ -63,12 +63,12 @@ The first-stage contract for a future CHMESR/EEAA PM2.5/PM10 station-level relea
 
 - `ml/contracts/official_reference_station_dataset_v1.yaml`
 - `ml/evaluation/reference_station_dataset_contract.py`
-- `testing/unit/ml/test_reference_station_dataset_contract.py`
+- `tests/unit/ml/test_reference_station_dataset_contract.py`
 
 The validator is pure/local and does not load data, call APIs, train, or authorize deployment. It checks release metadata, station inventory identity and WGS84 coordinates, station deployment intervals, timezone-aware measurement timestamps, PM pollutant codes, explicit averaging intervals, supported concentration units, source record identities and duplicate event groups. Published national station-count figures are retained only as claims; only the actual delivered inventory is counted.
 
 Run the contract tests:
 
-    python -m pytest testing/unit/ml/test_reference_station_dataset_contract.py -q
+    python -m pytest tests/unit/ml/test_reference_station_dataset_contract.py -q
 
 An intake integrity pass is not research approval. Training, operational predictor use and governorate-area label use remain hard-coded false. Separate data-owner permission, station QA, calibration, spatial representativeness, label-gate review and cohort-specific approval remain mandatory.

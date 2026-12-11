@@ -1,10 +1,10 @@
-# Tests
+# Test Suites
 
-Repository-level test navigation entry point. Executable suites remain at their current paths because pytest.ini, Docker test overlays, editor tasks, scripts and historical evidence refer to them.
+Canonical executable test location.
 
-- Unit/integration/acceptance/end-to-end/performance: [testing/](../testing/)
-- PostgreSQL schema tests: [postgres/tests/](../postgres/tests/)
-- Pytest configuration: [pytest.ini](../pytest.ini)
-- Spark Docker test overlay: [docker-compose.spark-test.yml](../docker-compose.spark-test.yml)
-
-Do not relocate test packages until all path references and CI/test configuration are migrated together.
+- unit/: deterministic unit and integration-contract tests.
+- integration/: service and connector integration tests.
+- acceptance/, end_to_end/, performance/: higher-level suites.
+- postgres/: PostgreSQL schema and operational contract tests.
+- pytest.ini: repository test discovery and markers.
+- docker-compose.spark-test.yml: isolated Spark test overlay.

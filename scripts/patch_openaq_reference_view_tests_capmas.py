@@ -1,6 +1,6 @@
 from pathlib import Path
 
-test_path = Path("testing/unit/ml/test_openaq_reference_view.py")
+test_path = Path("tests/unit/ml/test_openaq_reference_view.py")
 source = test_path.read_text(encoding="utf-8")
 source = source.replace(
     "def build(rows, historical=None):\n"

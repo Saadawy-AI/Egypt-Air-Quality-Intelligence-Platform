@@ -35,7 +35,7 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 | `infra/docker/` and root Compose files | `12_Infrastructure_DevOps/Docker/` | Compose entry-point strategy must be selected and tested; root convenience wrappers may be retained temporarily. |
 | `.github/workflows/` | `12_Infrastructure_DevOps/CI_CD/` | GitHub Actions requires workflows under root `.github/workflows`; retain this mandatory GitHub path and document it in the CI/CD layer. |
 | `postgres/` | `04_Big_Data_Processing/DWH/` for warehouse-related assets; operational OLTP assets stay under a clearly named OLTP sub-area | Do not misclassify OLTP as analytical DWH; update init, migrations, tests, Compose mounts, and backup paths. |
-| `docs/`, `scripts/`, `testing/` | root `docs/`, `scripts/`, `tests/` | Consolidate `testing/` and `postgres/tests/` into root `tests/` only after import/config path updates. |
+| `testing/` and `postgres/tests/` | root `tests/` and `tests/postgres/` | COMPLETED: suites moved; pytest, Compose overlays, developer mounts, maintenance scripts and active navigation paths updated. Historical dated evidence keeps its original paths as historical records. |
 
 ## Non-negotiable compatibility constraints
 
@@ -63,7 +63,8 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 - [x] Original working tree left untouched.
 - [x] Local secrets, virtual environments, caches, and ignored runtime artifacts excluded.
 - [x] Clean-checkout test corrected to skip the optional research-artifact integration check when its ignored local artifacts are not provisioned.
-- [ ] Physical subsystem migration and path rewrites.
+- [x] First physical subsystem migrated: all executable test suites consolidated from `testing/` and `postgres/tests/` into `tests/` and `tests/postgres/`; active configuration and references updated.
+- [ ] Remaining runtime subsystem migrations and path rewrites.
 - [ ] Full local Docker and application validation on the migrated layout.
 - [ ] Azure/Databricks validation on the migrated layout.
 - [ ] End-to-end acceptance and production approval.

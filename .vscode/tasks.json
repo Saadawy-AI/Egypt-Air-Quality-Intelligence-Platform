@@ -65,7 +65,7 @@
 				"-m",
 				"pytest",
 				"-q",
-				"testing/unit/ingestion"
+				"tests/unit/ingestion"
 			],
 			"isBackground": false,
 			"problemMatcher": [],

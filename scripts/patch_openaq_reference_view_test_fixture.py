@@ -1,6 +1,6 @@
 from pathlib import Path
 
-p = Path("testing/unit/ml/test_openaq_reference_view.py")
+p = Path("tests/unit/ml/test_openaq_reference_view.py")
 s = p.read_text(encoding="utf-8")
 old = "    view, summary = build(rows, [station_row()])"
 new = "    view, summary = build(rows, [station_row()], spatial=[capmas_spatial_row()])"

@@ -5,7 +5,7 @@ Provider/source checks, schema and business-contract tests.
 ## Current implementation
 
 - [ingestion/processors/](../../ingestion/processors/)
-- [testing/unit/](../../testing/unit/)
+- [testing/unit/](../../tests/unit/)
 
 ## Compatibility boundary
 
