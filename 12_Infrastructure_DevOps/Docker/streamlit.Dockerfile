@@ -5,10 +5,10 @@ COPY 09_Consumption/Streamlit/app.py 09_Consumption/Streamlit/Analysis_Dashboard
 COPY 09_Consumption/Streamlit/ui.py ./ui.py
 COPY 09_Consumption/Streamlit/research_forecast.py ./research_forecast.py
 COPY 09_Consumption/Streamlit/forecast_dashboard.py ./forecast_dashboard.py
-RUN mkdir -p ./pages ./ml/inference
-COPY ml/__init__.py ./ml/__init__.py
-COPY ml/inference/__init__.py ./ml/inference/__init__.py
+RUN mkdir -p ./pages ./07_Machine_Learning
+COPY 07_Machine_Learning/ml ./07_Machine_Learning/ml
 COPY 07_Machine_Learning/Inference ./07_Machine_Learning/Inference
+ENV PYTHONPATH=/app/07_Machine_Learning
 COPY 09_Consumption/Streamlit/pages/01_AQI_Monitoring.py ./pages/01_AQI_Monitoring.py
 COPY 09_Consumption/Streamlit/pages/02_CAMS_EAC4_Reanalysis.py ./pages/02_CAMS_EAC4_Reanalysis.py
 COPY 09_Consumption/Streamlit/pages/03_Cross_Source_Analytics.py ./pages/03_Cross_Source_Analytics.py

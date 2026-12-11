@@ -29,8 +29,8 @@
 Both models beat the climatology baseline on held-out MAE and RMSE. This passes the runner's baseline comparison gate and qualifies both artifacts for research review only.
 
 ## Artifacts
-- `ml/models/research/eac4_reanalysis/8579b25d08844418a3356d1aa1dec21ec1d327ae590eaa60ec2092f44a9d8a7a/eac4_pm25_research.joblib`
-- `ml/models/research/eac4_reanalysis/8579b25d08844418a3356d1aa1dec21ec1d327ae590eaa60ec2092f44a9d8a7a/eac4_pm10_research.joblib`
+- `07_Machine_Learning/Models/research/eac4_reanalysis/8579b25d08844418a3356d1aa1dec21ec1d327ae590eaa60ec2092f44a9d8a7a/eac4_pm25_research.joblib`
+- `07_Machine_Learning/Models/research/eac4_reanalysis/8579b25d08844418a3356d1aa1dec21ec1d327ae590eaa60ec2092f44a9d8a7a/eac4_pm10_research.joblib`
 - Per-target JSON metadata and `research_experiment_summary.json` are colocated with the model artifacts.
 - Approval file: `ml/training/training_release_approval.json`.
 - Original pre-approval manifest backup: `D:\Projects\EAQI_LOCAL_BACKUP_20261210\cams_eac4_feature_manifest_pre_research_approval_20261210.json`.

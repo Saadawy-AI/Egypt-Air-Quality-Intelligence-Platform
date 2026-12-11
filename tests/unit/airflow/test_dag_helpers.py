@@ -108,7 +108,11 @@ def test_no_celery_or_backup_executor_in_active_compose():
         encoding="utf-8-sig"
     )
     local_compose = (
-        DAGS_DIR.parents[2] / "archive" / "compose_legacy" / "docker-compose.local.yml"
+        DAGS_DIR.parents[2]
+        / "docs"
+        / "archive"
+        / "compose_legacy"
+        / "docker-compose.local.yml"
     ).read_text()
     for content in (compose, local_compose):
         assert "CeleryExecutor" not in content

@@ -21,6 +21,16 @@ from sklearn.ensemble import ExtraTreesRegressor, HistGradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 ROOT = Path(__file__).resolve().parents[2]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -450,7 +460,7 @@ def main() -> int:
 
     output_dir = (
         ROOT
-        / "ml/models/research/eaqi_five_day_emulation"
+        / "07_Machine_Learning/Models/research/eaqi_five_day_emulation"
         / manifest["data_snapshot_id"]
     )
     output_dir.mkdir(parents=True, exist_ok=False)

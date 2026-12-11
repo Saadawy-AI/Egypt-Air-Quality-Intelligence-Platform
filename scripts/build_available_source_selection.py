@@ -16,7 +16,19 @@ from typing import Any
 
 import pyarrow.parquet as pq
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 PANEL_MANIFEST = ROOT / "data/processed/ml_multisource_v9/panel_manifest.json"
 PIT_SUMMARY = (
     ROOT
@@ -32,7 +44,7 @@ APPROVAL_PATH = (
 )
 COHORT_PATH = DERIVED_ROOT / "training_cohort_5day_26gov.parquet"
 MODEL_ROOT = (
-    ROOT / "ml/models/research/eaqi_five_day_emulation/"
+    ROOT / "07_Machine_Learning/Models/research/eaqi_five_day_emulation/"
     "b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2"
 )
 MODEL_BUNDLE = MODEL_ROOT / "model_bundle.json"

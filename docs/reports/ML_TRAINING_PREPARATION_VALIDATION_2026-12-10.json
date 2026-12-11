@@ -181,7 +181,7 @@
     "task_scope": "eac4_reanalysis_research",
     "selection": "HistGradientBoosting vs ExtraTrees on validation",
     "final_evaluation": "refit train+validation; locked chronological test; governorate-period climatology baseline",
-    "output_scope": "ml/models/research/eac4_reanalysis/<data_snapshot_id>/",
+    "output_scope": "07_Machine_Learning/Models/research/eac4_reanalysis/<data_snapshot_id>/",
     "production_deployed": false,
     "registry_updated": false,
     "inference_scheduled": false,

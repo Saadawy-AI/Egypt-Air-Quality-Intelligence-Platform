@@ -27,7 +27,7 @@ DATA_DIR = (
 )
 GEOJSON = ROOT / "data/reference/geography/capmas_governorates_2017.geojson"
 COHORT_ID = "cams_global_forecast_20261110_20261117_v3"
-OUT = ROOT / "ml/models/research/cams_global_forecast" / COHORT_ID
+OUT = ROOT / "07_Machine_Learning/Models/research/cams_global_forecast" / COHORT_ID
 REPORT = ROOT / "docs/reports/ML_CAMS_GLOBAL_FORECAST_PILOT_MODEL_20261210.md"
 APPROVAL_FILE = (
     ROOT

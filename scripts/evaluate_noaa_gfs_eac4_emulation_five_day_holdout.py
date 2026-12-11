@@ -15,9 +15,23 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 SNAPSHOT_ID = "76e967534c9224ec1f3f71100f165bf480e601ef0b87e501c55a6ce56030681e"
-MODEL_DIR = ROOT / "ml/models/research/noaa_gfs_eac4_emulation" / SNAPSHOT_ID
+MODEL_DIR = (
+    ROOT / "07_Machine_Learning/Models/research/noaa_gfs_eac4_emulation" / SNAPSHOT_ID
+)
 MAX_FIVE_LOCAL_DAY_LEAD_HOURS = 138
 OUTPUT_JSON = (
     ROOT / "docs/reports/NOAA_GFS_EAC4_EMULATION_FIVE_DAY_HOLDOUT_2026-12-10.json"

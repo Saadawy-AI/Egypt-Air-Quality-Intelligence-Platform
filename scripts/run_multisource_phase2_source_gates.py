@@ -15,6 +15,16 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 PANEL_ROOT = ROOT / "data/processed/ml_multisource_v4"
 OUT = ROOT / "data/processed/ml_multisource_v4/phase2_source_gates"
 REPORT = ROOT / "docs/reports/ML_MULTI_SOURCE_PHASE2_SOURCE_GATES_2026-12-10.md"

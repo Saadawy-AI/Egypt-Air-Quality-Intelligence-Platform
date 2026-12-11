@@ -40,7 +40,7 @@ if shutil.which("java") is None:
 from pyspark.sql import SparkSession  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-SPARK_DIR = PROJECT_ROOT / "spark"
+SPARK_DIR = PROJECT_ROOT / "04_Big_Data_Processing" / "Shared_Components"
 SILVER_INGESTION_PATH = (
     PROJECT_ROOT / "04_Big_Data_Processing" / "Silver" / "silver" / "ingestion.py"
 )
@@ -81,7 +81,10 @@ def silver():
 
 @pytest.fixture(scope="module")
 def gold():
-    return _load("gold_aggregation_under_test", "gold/aggregation.py")
+    return _load(
+        "gold_aggregation_under_test",
+        PROJECT_ROOT / "docs" / "archive" / "legacy_hourly_gold" / "aggregation.py",
+    )
 
 
 def _record(source, data, topic, **metadata):

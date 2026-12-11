@@ -33,7 +33,9 @@ def run_validation(manifest_path: Path = DEFAULT_MANIFEST) -> dict:
     manifest_path = manifest_path.resolve()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     snapshot_id = str(manifest["data_snapshot_id"])
-    model_dir = ROOT / "ml/models/research/eac4_reanalysis" / snapshot_id
+    model_dir = (
+        ROOT / "07_Machine_Learning/Models/research/eac4_reanalysis" / snapshot_id
+    )
     binding = validate_release_binding(manifest_path, manifest, model_dir)
     parquet_path = (ROOT / manifest["outputs"]["parquet"]["path"]).resolve()
     data = pd.read_parquet(parquet_path)

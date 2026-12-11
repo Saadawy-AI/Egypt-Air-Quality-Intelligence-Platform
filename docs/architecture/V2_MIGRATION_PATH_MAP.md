@@ -25,13 +25,13 @@ The v2 repository began as an independent snapshot of the non-ignored working tr
 | 11 Monitoring & Quality | 11_Monitoring_Quality/ | Platform health, monitoring, logging, data-quality rules and validation. |
 | 12 Infrastructure & DevOps | 12_Infrastructure_DevOps/{Azure,Databricks,Docker,CI_CD,Deployment,PostgreSQL}/ | IaC, Databricks job configuration, Docker runtime definitions, CI/CD documentation and operational PostgreSQL infrastructure. |
 
-Root-level entry points remain intentionally at the repository root: .github/workflows/, root docker-compose*.yml files, pytest.ini, Ruff configuration, scripts/, tests/, docs/ and README.md.
+The only intentional root-level project entry points are .github/workflows/, root docker-compose*.yml files, pytest.ini, Ruff configuration, scripts/, tests/, docs/ and README.md. Historical material is under docs/archive/; tracked lakehouse placeholders live under 06_Lakehouse_Storage/.
 
 ## Important physical moves completed
 
 | Previous ownership/path | Canonical path | Compatibility and constraints |
 |---|---|---|
-| ingestion/ | 02_Data_Ingestion/Collectors/ingestion/ | Root ingestion namespace retained for older imports. |
+| Ingestion package | 02_Data_Ingestion/Collectors/ingestion/ | The package is physically in the Collectors layer; test/runtime PYTHONPATH includes its parent. |
 | Source catalog and registry modules | 01_Data_Sources/Registry/ | ingestion.sources resolves the new registry path. |
 | OpenAQ/Open-Meteo provider clients | 02_Data_Ingestion/Source_Adapters/ | Legacy adapter imports remain compatible. |
 | Kafka producer/consumer clients | 03_Data_Transport/Kafka/ | Existing topics, keys, schemas and consumer-group behavior retained. |
@@ -56,7 +56,7 @@ Root-level entry points remain intentionally at the repository root: .github/wor
 - ml.feature_engineering.* is the canonical import surface for feature-engineering code. Former ml.evaluation.multisource_asof_join and ml.evaluation.build_eac4_research_feature_candidate imports are thin aliases.
 - scripts/run_cams_analytics.py forwards to 08_Analytics/Aggregations/run_cams_analytics.py.
 
-Compatibility shims are intentionally narrow and covered by regression tests. New code should import from canonical ownership paths wherever possible.
+Small import namespaces for ml, spark, eaqi_source_adapters and eaqi_transport are physically housed inside their owning architecture layers, not at repository root. pytest.ini and container PYTHONPATH settings expose those packages. The root ingestion package was removed because the canonical package is already directly under Collectors.
 
 ## Runtime paths and storage boundaries
 

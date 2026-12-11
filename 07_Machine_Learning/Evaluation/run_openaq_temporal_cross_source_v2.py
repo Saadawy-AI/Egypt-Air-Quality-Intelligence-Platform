@@ -6,7 +6,19 @@ from pathlib import Path
 import pandas as pd
 import pyarrow.parquet as pq
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[2]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 V2 = ROOT / "data/staging/research/openaq_observations_v2"
 SPATIAL = ROOT / "data/staging/research/openaq_spatially_enriched_v2_full"
 OUT = ROOT / "data/staging/research/openaq_temporal_cross_source_v2"

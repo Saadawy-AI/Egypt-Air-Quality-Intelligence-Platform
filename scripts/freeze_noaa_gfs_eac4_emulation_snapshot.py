@@ -9,7 +9,19 @@ from pathlib import Path
 
 import pandas as pd
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 COHORT_ROOT = ROOT / "data/staging/research/noaa_gfs_eac4_emulation_v1"
 COHORT_MANIFEST_PATH = COHORT_ROOT / "manifest.json"
 AUDIT_PATH = (

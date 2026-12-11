@@ -125,7 +125,7 @@ Existing historical PM2.5 experiment artifacts have 18 declared features, while 
 
 ## 8. Research training runner prepared, but not executed
 
-Added `ml/training/train_eac4_reanalysis_research.py`. Its first action is `require_training_release("eac4_reanalysis_research")`, before reading the feature Parquet or creating an output directory. After approval it will fit separate PM2.5 and PM10 research models, compare HistGradientBoosting and ExtraTrees on the validation split, refit the selected candidate on train+validation, then evaluate the locked test against a governorate-by-period climatology baseline. Any saved artifacts go under `ml/models/research/eac4_reanalysis/<data_snapshot_id>/` and are explicitly not production models.
+Added `ml/training/train_eac4_reanalysis_research.py`. Its first action is `require_training_release("eac4_reanalysis_research")`, before reading the feature Parquet or creating an output directory. After approval it will fit separate PM2.5 and PM10 research models, compare HistGradientBoosting and ExtraTrees on the validation split, refit the selected candidate on train+validation, then evaluate the locked test against a governorate-by-period climatology baseline. Any saved artifacts go under `07_Machine_Learning/Models/research/eac4_reanalysis/<data_snapshot_id>/` and are explicitly not production models.
 
 The runner was invoked once with the current missing approval file. It stopped at the authorization gate with `TrainingReleaseBlocked`; no dataset was loaded and no model artifact directory was created. The runner's guard test also passed.
 

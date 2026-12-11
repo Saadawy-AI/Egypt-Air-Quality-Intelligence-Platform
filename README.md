@@ -185,7 +185,7 @@ The numbered folders below are the canonical architecture navigation layer. Each
 
 ### Runtime implementation paths
 
-The numbered capability folders now own the implementation where each physical migration has been completed. Compatibility modules preserve existing Python imports for callers that still use the original ingestion.* namespace.
+The numbered capability folders own the active implementation. Small Python import namespaces are located inside their corresponding layers (for example, the Spark namespace is under 04_Big_Data_Processing/Shared_Components and the ML namespace is under 07_Machine_Learning); no application compatibility package is kept at repository root.
 
 | Runtime path | Role |
 |---|---|
@@ -194,24 +194,24 @@ The numbered capability folders now own the implementation where each physical m
 | 02_Data_Ingestion/Collectors/ingestion/ | Collection pipelines, backfills, normalization, lineage and provider publishers |
 | 03_Data_Transport/Kafka/ | Runtime Kafka producer and consumer clients; topic/schema documentation |
 | 03_Data_Transport/Security/ | Shared Kafka SASL/TLS and Event Hubs authentication helpers |
-| 04_Big_Data_Processing/Bronze/ and Silver/ | PySpark Bronze ingestion and Silver validation/curation | Preserve batch lineage and checkpoint compatibility |
-| 04_Big_Data_Processing/Gold/AQI/ and Gold/Monthly/ | Separate hourly AQI and monthly PM2.5 Delta Gold publishers | Keep product grains, quality gates and manifests independent |
-| 04_Big_Data_Processing/DWH/ and Shared_Components/ | DWH helpers and common Spark/lake utilities | Preserve Unity Catalog contracts, Delta identifiers and checkpoints |
-| 08_Analytics/AQI_Analytics/ | Validated AQI Gold consumer snapshot exporter | Freshness and publication manifest gates must pass before export |
-| 08_Analytics/Aggregations/ | Monthly ranking and CAMS EAC4 snapshot exporters plus descriptive analytics | Snapshot export is not model-training or production-forecast approval |
-| 05_Orchestration/Airflow/ | Active DAGs and orchestration control plane |
-| 07_Machine_Learning/ | ML contracts, research datasets, training, evaluation and inference |
+| 04_Big_Data_Processing/Bronze/ and Silver/ | PySpark Bronze ingestion and Silver validation/curation |
+| 04_Big_Data_Processing/Gold/AQI/ and Gold/Monthly/ | Separate hourly AQI and monthly PM2.5 Delta Gold publishers |
+| 04_Big_Data_Processing/DWH/ and Shared_Components/ | DWH helpers and common Spark/lake utilities |
+| 06_Lakehouse_Storage/ | Tracked storage contracts and placeholders; generated data/checkpoints are runtime state |
+| 07_Machine_Learning/ | ML contracts, research datasets, training, evaluation, inference and ignored local model outputs |
+| 08_Analytics/ | AQI, monthly and CAMS analytics/exporters |
 | 09_Consumption/Streamlit/ | Consumer dashboards and visualisation |
 | 09_Consumption/APIs/control_api/ | Internal platform operations API |
 | 10_Notifications/notifications/ | Notification delivery and platform telemetry workers |
 | 11_Monitoring_Quality/monitoring/ | Platform health, quality and telemetry repository |
 | 12_Infrastructure_DevOps/ | Azure, Databricks Jobs, Docker and PostgreSQL OLTP definitions |
-| data/ | Local runtime snapshots, staging, research inputs and reference datasets (mostly Git-ignored) |
+| docs/archive/ | Retired code, historical configuration and research manifests; not active runtime code |
+| Local data/ (Git-ignored) | Runtime snapshots, logs, staging inputs and reference data; not committed to the repository |
 | tests/ | Executable unit, integration, acceptance, end-to-end, performance and PostgreSQL tests |
 
-Docker Compose, CI, pytest, Python imports and Airflow discovery retain their required entry points. The numbered folders contain the relocated implementations; narrow compatibility aliases preserve the established ingestion.* import surface. Broker names, payload schemas, consumer groups, source contracts, cloud checkpoint paths and runtime data locations were not changed by the source/transport and Gold/Analytics migrations.
+Docker Compose, CI, pytest, Python imports and Airflow discovery use the owning-layer paths. The numbered folders contain the maintained implementations. Broker names, payload schemas, consumer groups, source contracts, cloud checkpoint paths and runtime data locations were not changed by this repository-layout cleanup.
 
-Historical research iterations, audit evidence, and exported workspace configuration are intentionally retained under `archive/`, `backups/`, and `docs/reports/`. They preserve experiment lineage and should not be treated as active production code.
+Historical research iterations, audit evidence, and retired workspace configuration are intentionally retained under docs/archive/ and docs/reports/. They preserve traceability and must not be treated as active production code.
 
 ## Cloud environment: Azure and Databricks
 

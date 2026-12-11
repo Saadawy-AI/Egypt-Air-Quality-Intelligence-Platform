@@ -4,7 +4,19 @@ from pathlib import Path
 
 import pandas as pd
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 OUTPUT = ROOT / "data/processed/ml_multisource_v9/openaq_sensor_readiness_v2"
 REPORT = ROOT / "docs/reports/OPENAQ_SENSOR_READINESS_LEDGER_V2_2026-12-10.md"
 

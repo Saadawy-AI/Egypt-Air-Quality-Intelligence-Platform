@@ -38,9 +38,9 @@ Repository-root entry points intentionally remain in place: .github/workflows/, 
 
 ## Compatibility and runtime contracts retained
 
-- ingestion.* remains a compatibility import surface that resolves to 02_Data_Ingestion/Collectors/ingestion/.
-- spark.* remains a compatibility namespace resolving to Bronze, Silver, DWH and shared Spark modules under 04_Big_Data_Processing/.
-- ml.* remains a compatibility namespace for the reorganized ML packages, including ml.feature_engineering.*.
+- ingestion.* resolves directly to the package physically stored in 02_Data_Ingestion/Collectors/ingestion/; pytest and containers expose the Collectors parent through PYTHONPATH.
+- spark.* is exposed by the namespace initializer physically stored in 04_Big_Data_Processing/Shared_Components/spark/.
+- ml.* is exposed by the namespace package stored inside 07_Machine_Learning/ml/, while implementation modules remain in the layer's Datasets, Feature_Engineering, Training, Evaluation and Inference folders.
 - Former ml.evaluation.* feature-engineering module paths remain thin aliases to the canonical modules in 07_Machine_Learning/Feature_Engineering/.
 - scripts/run_cams_analytics.py remains a compatibility launcher to the canonical analytics implementation.
 - Existing source IDs, Kafka topics, schemas, consumer groups, auth behavior, deduplication/identity contracts, checkpoint names, Delta locations, DWH product grains, Streamlit snapshot contracts and PostgreSQL OLTP/DWH separation remain unchanged.

@@ -109,8 +109,8 @@ services:
       ML_GOLD_DATA_DIR: /opt/project-data/gold/hourly_measurements_v4
       ML_OUTPUT_DIR: /opt/project-models/pm25
     volumes:
-      - ./ml/models:/opt/project-models
-      - ./ml:/app/ml:ro
+      - ./07_Machine_Learning/Models:/opt/project-models
+      - ./07_Machine_Learning:/app/07_Machine_Learning:ro
       - project_data:/opt/project-data:ro
 
   notification-worker:
@@ -692,9 +692,9 @@ services:
       - ./09_Consumption/Streamlit/pages/06_AI_Five_Day_Research_Forecast.py:/app/pages/06_AI_Five_Day_Research_Forecast.py:ro
       - ./09_Consumption/Streamlit/research_daily_forecast.py:/app/research_daily_forecast.py:ro
       - ./data/processed/current_research_forecasts/current:/opt/eaqi-research-current:ro
-      - ./ml/models/research/cams_global_forecast/cams_global_forecast_20261110_20261117_v3:/opt/eaqi-research-models:ro
+      - ./07_Machine_Learning/Models/research/cams_global_forecast/cams_global_forecast_20261110_20261117_v3:/opt/eaqi-research-models:ro
       - ./data/staging/research/cams_global_forecast_vintage_pilot_20261110_20261117_v3:/opt/eaqi-research-source:ro
-      - ./ml/models/research/cams_global_forecast/cams_global_forecast_extension_20261118_20261125_v1:/opt/eaqi-research-extension-models:ro
+      - ./07_Machine_Learning/Models/research/cams_global_forecast/cams_global_forecast_extension_20261118_20261125_v1:/opt/eaqi-research-extension-models:ro
       - ./data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1:/opt/eaqi-research-extension-source:ro
     restart: unless-stopped
     networks:

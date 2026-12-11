@@ -13,7 +13,7 @@ models
 # Keep local backup artifacts out of Docker build contexts.
 backups/
 
-ml/models
+07_Machine_Learning/Models
 # Local tooling, archived history and diagnostics are not runtime image inputs.
 .pytest_cache/
 .ruff_cache/

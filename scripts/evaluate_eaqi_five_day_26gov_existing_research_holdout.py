@@ -10,9 +10,23 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 SNAPSHOT = "76e967534c9224ec1f3f71100f165bf480e601ef0b87e501c55a6ce56030681e"
-MODEL_DIR = ROOT / "ml/models/research/noaa_gfs_eac4_emulation" / SNAPSHOT
+MODEL_DIR = (
+    ROOT / "07_Machine_Learning/Models/research/noaa_gfs_eac4_emulation" / SNAPSHOT
+)
 DATASET_DIR = (
     ROOT / "data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1"
 )

@@ -48,6 +48,7 @@ def test_fresh_database_compose_keeps_only_oltp():
     compose = yaml.safe_load(
         (
             ROOT
+            / "docs"
             / "archive"
             / "compose_legacy"
             / "docker-compose.fresh-databases.yml.retired"

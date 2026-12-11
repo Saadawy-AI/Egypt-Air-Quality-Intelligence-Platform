@@ -10,4 +10,4 @@ Canonical location for Dockerfiles and Docker-specific patches. Root Compose fil
 - python-runtime.Dockerfile: read-only developer utility image.
 - patches/: Docker build-time/runtime patch utilities.
 
-Compose build contexts remain the repository root; dockerfile paths are resolved relative to that context. Dockerfile COPY sources therefore continue to reference root-level packages.
+Compose build contexts remain the repository root; dockerfile paths are resolved relative to that context. Dockerfile COPY sources reference the owning architecture layers; runtime PYTHONPATH entries expose layer-owned packages without root-level compatibility directories.

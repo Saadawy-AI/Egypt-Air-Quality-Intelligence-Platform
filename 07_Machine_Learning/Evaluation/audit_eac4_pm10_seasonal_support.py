@@ -5,7 +5,19 @@ import json
 from pathlib import Path
 import pandas as pd
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[2]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 MANIFEST = (
     ROOT
     / "data/staging/research/cams_eac4_reanalysis_feature_candidates_v1/manifest.json"
@@ -70,7 +82,7 @@ def main():
     fstats = pm10.groupby("quarter")[features].agg(["mean", "std"]).reset_index()
     out = (
         ROOT
-        / "ml/models/research/eac4_reanalysis"
+        / "07_Machine_Learning/Models/research/eac4_reanalysis"
         / manifest["data_snapshot_id"]
         / "support_audit"
     )

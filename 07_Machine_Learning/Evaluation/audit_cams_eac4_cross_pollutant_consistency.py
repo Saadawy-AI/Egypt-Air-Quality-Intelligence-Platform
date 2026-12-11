@@ -3,7 +3,19 @@ import json
 from pathlib import Path
 import pandas as pd
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[2]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 BASE = ROOT / "data/staging/research"
 PM25 = BASE / "cams_eac4_multiseason_2025/governorate_pm25_3period_all_months.csv"
 PM10 = BASE / "cams_eac4_pm10_multiseason_2025/governorate_pm10_3period_all_months.csv"

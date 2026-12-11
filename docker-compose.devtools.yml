@@ -10,7 +10,7 @@ services:
     working_dir: /workspace
     command: ["python", "-c", "import time; time.sleep(10**8)"]
     environment:
-      PYTHONPATH: /workspace
+      PYTHONPATH: /workspace:/workspace/02_Data_Ingestion/Source_Adapters:/workspace/03_Data_Transport:/workspace/04_Big_Data_Processing/Shared_Components:/workspace/07_Machine_Learning
       INGESTION_LOG_DIR: /tmp/ingestion-logs
       RUFF_CACHE_DIR: /tmp/ruff-cache
     user: "10001:10001"
@@ -22,11 +22,9 @@ services:
       - ./01_Data_Sources/Registry:/workspace/01_Data_Sources/Registry:ro
       - ./02_Data_Ingestion/Source_Adapters:/workspace/02_Data_Ingestion/Source_Adapters:ro
       - ./03_Data_Transport:/workspace/03_Data_Transport:ro
-      - ./eaqi_source_adapters:/workspace/eaqi_source_adapters:ro
-      - ./eaqi_transport:/workspace/eaqi_transport:ro
-      - ./ml:/workspace/ml:ro
+      - ./04_Big_Data_Processing:/workspace/04_Big_Data_Processing:ro
+      - ./07_Machine_Learning:/workspace/07_Machine_Learning:ro
       - ./12_Infrastructure_DevOps/PostgreSQL:/workspace/postgres:ro
-      - ./spark:/workspace/spark:ro
       - ./09_Consumption/APIs/control_api:/workspace/control_api:ro
       - ./11_Monitoring_Quality/monitoring:/workspace/monitoring:ro
       - ./10_Notifications/notifications:/workspace/monitoring/notifications:ro

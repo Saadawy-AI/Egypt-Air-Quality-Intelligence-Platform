@@ -11,6 +11,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -29,9 +39,9 @@ PIT_SUMMARY = (
 )
 EAC4_MODEL_DIR = (
     ROOT
-    / "ml/models/research/eac4_reanalysis/8579b25d08844418a3356d1aa1dec21ec1d327ae590eaa60ec2092f44a9d8a7a"
+    / "07_Machine_Learning/Models/research/eac4_reanalysis/8579b25d08844418a3356d1aa1dec21ec1d327ae590eaa60ec2092f44a9d8a7a"
 )
-CAMS_MODEL_DIR = ROOT / "ml/models/research/cams_global_forecast"
+CAMS_MODEL_DIR = ROOT / "07_Machine_Learning/Models/research/cams_global_forecast"
 OUT = ROOT / "docs/reports/EAQI_FIVE_GATE_TRAINING_READINESS_2026-12-10.md"
 JSON_OUT = ROOT / "docs/reports/EAQI_FIVE_GATE_TRAINING_READINESS_2026-12-10.json"
 

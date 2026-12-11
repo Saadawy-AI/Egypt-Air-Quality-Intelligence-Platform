@@ -142,7 +142,7 @@ No Docker service, database, volume, checkpoint, lake dataset, Azure resource, m
 - Updated `ml/inference/README.md` to require this validator before any future inference adapter invokes a candidate.
 
 ### Existing artifact audit finding
-The checked-in `ml/models/pm25/pm25_hgb_v2.joblib` loads as an 18-feature estimator. Its metadata also declares 18 features and includes `series_code`. Current `ml/training/train_pm25.py` defines 17 feature columns and no longer includes `series_code`. Running the new validator against the current artifact therefore fails closed with a feature-contract mismatch. This confirms the serialized artifact is stale/incompatible with the current training contract; it must not be used for inference. Metadata also states `production_deployed=false` and `candidate_status=not_qualified_baseline_gate_failed`.
+The checked-in `07_Machine_Learning/Models/pm25/pm25_hgb_v2.joblib` loads as an 18-feature estimator. Its metadata also declares 18 features and includes `series_code`. Current `ml/training/train_pm25.py` defines 17 feature columns and no longer includes `series_code`. Running the new validator against the current artifact therefore fails closed with a feature-contract mismatch. This confirms the serialized artifact is stale/incompatible with the current training contract; it must not be used for inference. Metadata also states `production_deployed=false` and `candidate_status=not_qualified_baseline_gate_failed`.
 
 No artifact was overwritten, deleted, retrained, or deployed. No inference endpoint was enabled.
 

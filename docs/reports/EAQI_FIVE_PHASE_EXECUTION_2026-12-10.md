@@ -43,7 +43,7 @@ Four phases have substantial local deliverables. The dashboard and research mode
 - The negative R² for both +48h tasks and the two-day test materially limit interpretation. These are research candidates, not operational models.
 
 Artifacts:
-- Model directory: `ml/models/research/cams_global_forecast/cams_global_forecast_extension_20261118_20261125_v1/`
+- Model directory: `07_Machine_Learning/Models/research/cams_global_forecast/cams_global_forecast_extension_20261118_20261125_v1/`
 - Report: `docs/reports/ML_CAMS_GLOBAL_FORECAST_EXTENSION_MODEL_20261210.md`
 - Qualification audit: `data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1/FORECAST_VINTAGE_QUALIFICATION_AUDIT.md`
 - Separate exact-manifest training approval: `ml/training/training_release_approval_cams_global_forecast_extension.json`.

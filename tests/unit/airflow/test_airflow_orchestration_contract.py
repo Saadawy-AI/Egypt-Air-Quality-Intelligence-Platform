@@ -7,9 +7,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 MAIN = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8-sig"))
 LOCAL = yaml.safe_load(
-    (ROOT / "archive" / "compose_legacy" / "docker-compose.local.yml").read_text(
-        encoding="utf-8"
-    )
+    (
+        ROOT / "docs" / "archive" / "compose_legacy" / "docker-compose.local.yml"
+    ).read_text(encoding="utf-8")
 )
 
 

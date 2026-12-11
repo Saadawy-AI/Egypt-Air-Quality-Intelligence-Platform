@@ -92,7 +92,7 @@ A separate research-training approval record was created for this exact derived 
 
 Model directory:
 
-`ml/models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/`
+`07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/`
 
 Key files:
 
@@ -108,7 +108,7 @@ Key files:
 
 Model bundle ZIP:
 
-`ml/models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/EAQI_Five_Day_26Gov_Research_Model_Bundle.zip`
+`07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/EAQI_Five_Day_26Gov_Research_Model_Bundle.zip`
 
 ZIP SHA-256: `aba8a84ae6f227b577640837add8b29fa39d0f213943c499cd6cffdedad52769`
 

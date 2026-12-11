@@ -20,7 +20,19 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 from ml.training.training_gate import require_training_release
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[2]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 TASK = "noaa_gfs_eac4_emulation_research"
 APPROVAL_PATH = (
     ROOT / "07_Machine_Learning/Training/training_release_approval_noaa_gfs_eac4.json"
@@ -137,7 +149,7 @@ def fit_models(data: pd.DataFrame, manifest: dict, release: dict) -> dict:
     feature_columns = manifest["feature_columns"]
     output_dir = (
         ROOT
-        / "ml/models/research/noaa_gfs_eac4_emulation"
+        / "07_Machine_Learning/Models/research/noaa_gfs_eac4_emulation"
         / manifest["data_snapshot_id"]
     )
     output_dir.mkdir(parents=True, exist_ok=True)

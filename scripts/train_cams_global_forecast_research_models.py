@@ -25,7 +25,7 @@ DATA_DIR = (
 )
 GEOJSON = ROOT / "data/reference/geography/capmas_governorates_2017.geojson"
 COHORT_ID = "cams_global_forecast_20261101_20261114_v2"
-OUT = ROOT / "ml/models/research/cams_global_forecast" / COHORT_ID
+OUT = ROOT / "07_Machine_Learning/Models/research/cams_global_forecast" / COHORT_ID
 REPORT = ROOT / "docs/reports/ML_CAMS_GLOBAL_FORECAST_PILOT_MODEL_20261210.md"
 POLLUTANTS = {"PM25": "pm2p5", "PM10": "pm10"}
 WEATHER = ["t2m", "d2m", "u10", "v10", "sp"]

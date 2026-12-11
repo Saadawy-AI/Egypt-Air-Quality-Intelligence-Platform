@@ -20,7 +20,19 @@ import pandas as pd
 from sklearn.inspection import permutation_importance
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[2]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 DEFAULT_MANIFEST = (
     ROOT
     / "data/staging/research/cams_eac4_reanalysis_feature_candidates_v1/manifest.json"
@@ -377,7 +389,9 @@ def evaluate(
     manifest_path = manifest_path.resolve()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     snapshot_id = str(manifest["data_snapshot_id"])
-    model_directory = ROOT / "ml/models/research/eac4_reanalysis" / snapshot_id
+    model_directory = (
+        ROOT / "07_Machine_Learning/Models/research/eac4_reanalysis" / snapshot_id
+    )
     binding = validate_release_binding(manifest_path, manifest, model_directory)
 
     parquet_path = (ROOT / manifest["outputs"]["parquet"]["path"]).resolve()

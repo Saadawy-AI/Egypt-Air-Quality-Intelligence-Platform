@@ -11,7 +11,19 @@ import numpy as np
 from shapely.geometry import shape, Point
 from shapely import contains_xy
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 DATA = ROOT / "data/processed/analytics_backfill/cams_global_pm25_2025-12_2026-11"
 RAW = DATA / "raw_batches"
 GEO = ROOT / "data/reference/geography/capmas_governorates_2017.geojson"

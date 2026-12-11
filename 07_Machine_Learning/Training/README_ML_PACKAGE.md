@@ -60,7 +60,7 @@ A separate research-only run now trains CatBoost estimators for PM2.5 and PM10 o
 - Training runner: `python -m ml.training.train_eaqi_five_day_research`
 - Scoped approval: `07_Machine_Learning/Training/training_release_approval_eaqi_five_day_research.json`
 - Separate approval manifest: `data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/manifest.research_training_approved.json`
-- Model directory: `ml/models/research/eaqi_five_day_emulation/<snapshot_id>/`
+- Model directory: `07_Machine_Learning/Models/research/eaqi_five_day_emulation/<snapshot_id>/`
 - Inference adapter: `python -m ml.inference.predict_eaqi_five_day_research`
 
 The training approval covers local fitting/evaluation of a CAMS EAC4 research emulator only. It does not relax the operational gate. Original GFS publication availability is unverified, EAC4 targets are not station observations, and every row remains PIT- and operationally ineligible. Do not use these weights for operational forecasting or public-health claims.

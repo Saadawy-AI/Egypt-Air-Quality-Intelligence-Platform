@@ -8,10 +8,22 @@ import joblib
 import numpy as np
 import pandas as pd
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 MODEL_DIR = (
     ROOT
-    / "ml/models/research/cams_global_forecast/cams_global_forecast_20261110_20261117_v3"
+    / "07_Machine_Learning/Models/research/cams_global_forecast/cams_global_forecast_20261110_20261117_v3"
 )
 FEATURES = [
     "pm25_init_ug_m3",

@@ -16,6 +16,16 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 sys.path.insert(0, str(ROOT))
 CAIRO = ZoneInfo("Africa/Cairo")
 AUDIT_INPUT = ROOT / "data/staging/ml_live_forecast_coverage_audit_20261209.json"
@@ -25,7 +35,7 @@ NOAA_MANIFEST = (
     ROOT / "data/staging/research/noaa_gfs_eac4_emulation_v1/manifest.approved.json"
 )
 NOAA_SUMMARY = (
-    ROOT / "ml/models/research/noaa_gfs_eac4_emulation/"
+    ROOT / "07_Machine_Learning/Models/research/noaa_gfs_eac4_emulation/"
     "76e967534c9224ec1f3f71100f165bf480e601ef0b87e501c55a6ce56030681e/"
     "research_emulation_training_summary.json"
 )

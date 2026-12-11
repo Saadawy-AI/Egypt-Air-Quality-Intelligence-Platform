@@ -29,8 +29,8 @@ data/checkpoints/
 data/kafka-certs/
 data/staging/
 data/ivy2/
-spark/checkpoints/
-ml/models/
+04_Big_Data_Processing/Shared_Components/spark/checkpoints/
+07_Machine_Learning/Models/
 *.log
 
 # Local databases, recovery archives and temporary test artifacts
@@ -63,9 +63,9 @@ _p0_remediation_backup_*/
 /replay_pid*.log
 
 # Local-only maintenance diagnostics and temporary audit helpers
-/archive/diagnostics_20261209/
-/archive/maintenance_logs_20261209/
-/archive/maintenance_workspace_20261209/
+/docs/archive/diagnostics_20261209/
+/docs/archive/maintenance_logs_20261209/
+/docs/archive/maintenance_workspace_20261209/
 /scripts/devtools/
 
 # CatBoost local experiment logs
@@ -83,5 +83,5 @@ catboost_info/
 *.key
 
 # Reproducible OpenAQ research data exports (manifests remain versioned)
-/archive/openaq_v2_rebuild_iterations_20261210/**/*.parquet
-/archive/openaq_v2_rebuild_iterations_20261210/**/*.csv
+/docs/archive/openaq_v2_rebuild_iterations_20261210/**/*.parquet
+/docs/archive/openaq_v2_rebuild_iterations_20261210/**/*.csv

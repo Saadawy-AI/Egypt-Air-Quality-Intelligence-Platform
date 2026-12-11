@@ -14,6 +14,16 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
+
 
 def _probe_path(value: str, prefix: str) -> str:
     normalized = value.rstrip("/")
@@ -43,7 +53,7 @@ def main() -> int:
     os.environ["QUARANTINE_BASE_URI"] = quarantine_root
     os.environ["CHECKPOINT_BASE_URI"] = "/opt/project-data/checkpoints_probe_unused"
 
-    sys.path.insert(0, str(ROOT / "spark"))
+    sys.path.insert(0, str(ROOT / "04_Big_Data_Processing" / "Shared_Components"))
     import silver.ingestion as silver  # noqa: E402
     from pyspark.sql import functions as F  # noqa: E402
 

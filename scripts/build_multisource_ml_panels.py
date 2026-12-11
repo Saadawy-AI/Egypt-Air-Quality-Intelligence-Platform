@@ -15,7 +15,19 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
+import sys
+
 ROOT = Path(__file__).resolve().parents[1]
+
+for _eaqi_layer_path in (
+    ROOT / "02_Data_Ingestion" / "Collectors",
+    ROOT / "02_Data_Ingestion" / "Source_Adapters",
+    ROOT / "03_Data_Transport",
+    ROOT / "04_Big_Data_Processing" / "Shared_Components",
+    ROOT / "07_Machine_Learning",
+):
+    if str(_eaqi_layer_path) not in sys.path:
+        sys.path.insert(0, str(_eaqi_layer_path))
 SOURCE = ROOT / "data/processed/ml_multisource_v4"
 OUTPUT = ROOT / "data/processed/ml_multisource_v5"
 REPORT = ROOT / "docs/reports/ML_MULTI_SOURCE_PANEL_BUILD_V5_2026-12-10.md"

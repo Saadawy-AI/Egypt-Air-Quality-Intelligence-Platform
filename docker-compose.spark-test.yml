@@ -14,10 +14,12 @@ services:
       PYSPARK_PYTHON: /usr/bin/python3
       PYSPARK_DRIVER_PYTHON: /usr/bin/python3
       SPARK_LOCAL_IP: 127.0.0.1
-      PYTHONPATH: /workspace:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
+      PYTHONPATH: /workspace:/workspace/04_Big_Data_Processing/Shared_Components:/workspace/02_Data_Ingestion/Source_Adapters:/workspace/03_Data_Transport:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
     volumes:
       - ./01_Data_Sources/Registry:/workspace/01_Data_Sources/Registry:ro
       - ./02_Data_Ingestion/Collectors/ingestion:/workspace/ingestion:ro
+      - ./02_Data_Ingestion/Source_Adapters:/workspace/02_Data_Ingestion/Source_Adapters:ro
+      - ./03_Data_Transport:/workspace/03_Data_Transport:ro
       - ./tests:/workspace/tests:ro
       - ./pytest.ini:/workspace/pytest.ini:ro
     network_mode: none

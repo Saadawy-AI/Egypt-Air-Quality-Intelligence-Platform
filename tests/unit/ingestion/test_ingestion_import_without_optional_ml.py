@@ -1,3 +1,5 @@
+import os
+from pathlib import Path
 import subprocess
 import sys
 
@@ -19,11 +21,27 @@ import ingestion.main
 
 assert callable(ingestion.main.run_ingestion)
 """
+    root = Path(__file__).resolve().parents[3]
+    package_roots = [
+        root / "02_Data_Ingestion" / "Collectors",
+        root / "02_Data_Ingestion" / "Source_Adapters",
+        root / "03_Data_Transport",
+        root / "01_Data_Sources",
+    ]
+    environment = os.environ.copy()
+    existing = environment.get("PYTHONPATH")
+    paths = [str(path) for path in package_roots]
+    if existing:
+        paths.append(existing)
+    environment["PYTHONPATH"] = os.pathsep.join(paths)
+
     completed = subprocess.run(
         [sys.executable, "-c", code],
         capture_output=True,
         text=True,
         check=False,
+        env=environment,
+        cwd=root,
     )
 
     assert completed.returncode == 0, (
