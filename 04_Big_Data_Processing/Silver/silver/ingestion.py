@@ -539,7 +539,14 @@ def parse_bronze_records(bronze_stream):
         .otherwise(meteo_record_id),
     ).withColumn(
         "dedupe_time",
-        coalesce(col("event_time"), col("kafka_timestamp"), col("ingestion_timestamp")),
+        # Forecast event_time can be several days ahead of ingestion time.
+        # Use arrival time for the streaming watermark so future forecasts do
+        # not advance it and cause current/history observations to be dropped.
+        coalesce(
+            col("ingestion_timestamp"),
+            col("kafka_timestamp"),
+            col("event_time"),
+        ),
     )
 
 

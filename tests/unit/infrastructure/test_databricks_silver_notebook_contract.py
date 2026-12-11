@@ -17,7 +17,14 @@ def test_databricks_silver_available_now_notebook_contract():
     assert 'from silver import ingestion as silver_ingestion' in source
     assert 'SILVER_TRIGGER_MODE": "available_now"' in source
     assert 'CHECKPOINT_URI = (' in source
-    assert 'checkpoints@egypthairqualitylake.dfs.core.windows.net/eaqi/silver' in source
+    assert "eaqi/silver_ingestion_clock_v2" in source
+    assert "SILVER_REBASE_MARKER" in source
+    assert "SILVER_REBASE_ARCHIVE_ROOT" in source
+    assert "def rebase_silver_outputs_once():" in source
+    assert "dbutils.fs.mv(source_path, archive_path, True)" in source
+    assert "def _is_not_found_error(exc):" in source
+    assert "if not _is_not_found_error(exc):" in source
+    assert "SILVER_REBASE_RESULT" in source
     assert "silver_ingestion.main(stop_spark=False)" in source
     assert "SILVER_LAKE_DIAGNOSTICS_BEFORE" in source
     assert '"by_governorate": by_governorate' in source
@@ -43,3 +50,8 @@ def test_silver_available_now_runtime_reports_stream_progress_and_batches():
     assert "persisted_rejected_rows" in source
     assert "def main(*, stop_spark=True):" in source
     assert "if stop_spark:" in source
+    assert "Forecast event_time can be several days ahead" in source
+    assert (
+        'coalesce(\n            col("ingestion_timestamp"),\n            col("kafka_timestamp"),\n            col("event_time"),'
+        in source
+    )
