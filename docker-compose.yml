@@ -680,17 +680,17 @@ services:
       TZ: ${PROJECT_TIMEZONE:-Africa/Cairo}
     volumes:
       - ./data/analytics:/opt/eaqi-analytics:ro
-      - ./streamlit/ui.py:/app/ui.py:ro
-      - ./streamlit/pages/01_AQI_Monitoring.py:/app/pages/01_AQI_Monitoring.py:ro
-      - ./streamlit/pages/02_CAMS_EAC4_Reanalysis.py:/app/pages/02_CAMS_EAC4_Reanalysis.py:ro
-      - ./streamlit/pages/03_Cross_Source_Analytics.py:/app/pages/03_Cross_Source_Analytics.py:ro
-      - ./streamlit/research_forecast.py:/app/research_forecast.py:ro
-      - ./streamlit/forecast_dashboard.py:/app/forecast_dashboard.py:ro
+      - ./09_Consumption/Streamlit/ui.py:/app/ui.py:ro
+      - ./09_Consumption/Streamlit/pages/01_AQI_Monitoring.py:/app/pages/01_AQI_Monitoring.py:ro
+      - ./09_Consumption/Streamlit/pages/02_CAMS_EAC4_Reanalysis.py:/app/pages/02_CAMS_EAC4_Reanalysis.py:ro
+      - ./09_Consumption/Streamlit/pages/03_Cross_Source_Analytics.py:/app/pages/03_Cross_Source_Analytics.py:ro
+      - ./09_Consumption/Streamlit/research_forecast.py:/app/research_forecast.py:ro
+      - ./09_Consumption/Streamlit/forecast_dashboard.py:/app/forecast_dashboard.py:ro
       - ./ml/inference/forecast_product.py:/app/ml/inference/forecast_product.py:ro
-      - ./streamlit/pages/04_CAMS_Global_Forecast_Research.py:/app/pages/04_CAMS_Global_Forecast_Research.py:ro
-      - ./streamlit/pages/05_AI_Air_Quality_Forecast.py:/app/pages/05_AI_Air_Quality_Forecast.py:ro
-      - ./streamlit/pages/06_AI_Five_Day_Research_Forecast.py:/app/pages/06_AI_Five_Day_Research_Forecast.py:ro
-      - ./streamlit/research_daily_forecast.py:/app/research_daily_forecast.py:ro
+      - ./09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Research.py:/app/pages/04_CAMS_Global_Forecast_Research.py:ro
+      - ./09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py:/app/pages/05_AI_Air_Quality_Forecast.py:ro
+      - ./09_Consumption/Streamlit/pages/06_AI_Five_Day_Research_Forecast.py:/app/pages/06_AI_Five_Day_Research_Forecast.py:ro
+      - ./09_Consumption/Streamlit/research_daily_forecast.py:/app/research_daily_forecast.py:ro
       - ./data/processed/current_research_forecasts/current:/opt/eaqi-research-current:ro
       - ./ml/models/research/cams_global_forecast/cams_global_forecast_20261110_20261117_v3:/opt/eaqi-research-models:ro
       - ./data/staging/research/cams_global_forecast_vintage_pilot_20261110_20261117_v3:/opt/eaqi-research-source:ro
@@ -728,8 +728,8 @@ services:
         condition: service_started
     restart: unless-stopped
     volumes:
-      - ./streamlit/pages/03_Platform_Operations.py:/app/Operations_Dashboard.py:ro
-      - ./streamlit/ui.py:/app/ui.py:ro
+      - ./09_Consumption/Streamlit/pages/03_Platform_Operations.py:/app/Operations_Dashboard.py:ro
+      - ./09_Consumption/Streamlit/ui.py:/app/ui.py:ro
     networks:
       postgres-private: {}
       airflow-api-client: {}

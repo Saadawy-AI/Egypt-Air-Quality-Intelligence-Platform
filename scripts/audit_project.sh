@@ -110,13 +110,13 @@ find postgres -type f 2>/dev/null
 
 section "17. STREAMLIT FILES"
 
-find streamlit -type f 2>/dev/null
+find 09_Consumption/Streamlit -type f 2>/dev/null
 
 section "18. DEPENDENCIES"
 
 for f in requirements.txt pyproject.toml setup.py \
          ingestion/requirements.txt \
-         streamlit/requirements.txt; do
+         09_Consumption/Streamlit/requirements.txt; do
     if [ -f "$f" ]; then
         echo ""
         echo "FILE: $f"

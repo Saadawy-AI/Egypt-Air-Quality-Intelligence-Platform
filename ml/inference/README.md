@@ -34,7 +34,7 @@ dates, archives each immutable batch under `forecast_batches/<batch_id>.json`,
 and atomically updates the latest snapshot. It cannot publish the CAMS EAC4
 reanalysis emulator as an operational forecast.
 
-The Streamlit consumer is `streamlit/pages/05_AI_Air_Quality_Forecast.py`.
+The Streamlit consumer is `09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py`.
 It reads only a separately validated and production-approved snapshot. No
 current production model or forecast batch passes the source-readiness gates,
 so the page intentionally shows a no-published-forecast state until a qualified

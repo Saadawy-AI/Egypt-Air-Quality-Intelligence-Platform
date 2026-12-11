@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from streamlit.gold_data import merge_gold_batches
+from gold_data import merge_gold_batches
 
 
 def _row(average, count, minimum, maximum, latitude=30.0, longitude=31.0):

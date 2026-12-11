@@ -4,9 +4,9 @@ Main analytics and operations dashboard entry points.
 
 ## Current implementation
 
-- [streamlit/](../../streamlit/)
+- [Streamlit applications](../Streamlit/)
 - [docs/PROJECT_MAP.md](../../docs/PROJECT_MAP.md)
 
 ## Compatibility boundary
 
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+The canonical Streamlit implementation is under ../Streamlit/. Its Docker build definitions remain in infra/docker; Compose mounts and CI checks point to the canonical layer path.

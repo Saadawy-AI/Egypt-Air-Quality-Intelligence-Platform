@@ -12,42 +12,46 @@
 
 ## Completed physical subsystem migrations
 
-Moved executable test suites:
+### 1. Test suites
+
 - `testing/unit/` -> `tests/unit/`
 - `testing/integration/` -> `tests/integration/`
 - `testing/acceptance/` -> `tests/acceptance/`
 - `testing/end_to_end/` -> `tests/end_to_end/`
 - `testing/performance/` -> `tests/performance/`
 - `postgres/tests/` -> `tests/postgres/`
+- Updated `pytest.ini`, Spark and developer Compose overlays, VS Code tasks, maintenance scripts, active documentation and navigation.
+- Historical dated reports retain original paths as historical evidence.
 
-Updated dependent configuration and active references:
-- `pytest.ini` test discovery now points to `tests/unit` and `tests/postgres`.
-- `docker-compose.spark-test.yml` command and read-only volume now point to `tests/`.
-- `docker-compose.devtools.yml` read-only test mount now points to `tests/`.
-- VS Code task paths, maintenance scripts, root README, project map, active platform guide, ML evaluation guide, data-template guide, and numbered architecture READMEs updated.
-- Historical dated reports retain their original path strings as historical evidence, not current executable paths.
-
-## Completed physical migration: Control API
+### 2. Control API
 
 - Moved `control_api/` to `09_Consumption/APIs/control_api/`.
-- Updated the main Compose build context and developer-container bind mount.
-- Updated `scripts/configure_source_control.py`, API regression-test file resolution, root README navigation, and the APIs layer README.
+- Updated main Compose build context, developer bind mount, `scripts/configure_source_control.py`, regression-test file resolution and layer documentation.
 - Kept the Dockerfile beside `app.py`, preserving its relative `COPY app.py` contract.
 
-## Validation evidence
+### 3. Streamlit applications
+
+- Moved the complete dashboard package from `streamlit/` to `09_Consumption/Streamlit/`, including pages, shared UI, helpers, assets and components.
+- Updated Compose host bind mounts, both Streamlit Dockerfile COPY sources, CI Ruff formatting path, project audit script, ML consumer contract, active architecture guides and analytics-layer navigation.
+- Updated page-path regression checks and Python module imports.
+- Added `09_Consumption/Streamlit` to pytest's import path. The third-party `streamlit` package remains unshadowed.
+- Updated the daily forecast publisher to import its app helper from the new location.
+
+## Validation evidence after the three migrations
 
 | Check | Result | Scope |
 |---|---|---|
-| Pytest | 693 passed, 16 skipped | Full suite after test and API migrations on Windows/Anaconda Python 3.13.5 |
-| Ruff | Passed | `ruff check .` |
-| Docker Compose | Passed | Main Compose and Spark test overlay config validation; no containers started |
-| Spark test overlay path | Updated | Config points to `tests/unit/spark_jobs` and mounts `./tests` |
-| API regression tests | 5 passed | `tests/unit/control_api/test_app.py` |
-| API package build context | Updated | Compose points to `09_Consumption/APIs/control_api`; no image build or container start |
-| Ruff formatting | Passed | `ruff format --check streamlit/ tests/unit/control_api` |
-| Control API regression tests | 5 passed | `tests/unit/control_api/test_app.py` after package relocation |
-| API Docker build context | Updated | Compose points to `09_Consumption/APIs/control_api`; image not built or started |
-| Git working tree | Pending commit | Migration changes staged for review/commit |
+| Full pytest suite | 693 passed, 16 skipped | Windows / Anaconda Python 3.13.5 |
+| Control API focused suite | 5 passed | `tests/unit/control_api/test_app.py` |
+| Ruff lint | Passed | `ruff check .` |
+| Ruff formatting | Passed | `ruff format --check 09_Consumption/Streamlit/ tests/unit/control_api` |
+| Streamlit syntax | Passed | `python -m compileall -q 09_Consumption/Streamlit` |
+| Main Compose config | Passed | `docker compose config --quiet` |
+| Developer Compose config | Passed | `docker compose -f docker-compose.devtools.yml config --quiet` |
+| Spark test overlay config | Passed | `docker compose -f docker-compose.spark-test.yml config --quiet` |
+| API Compose build context | Updated | Points to `09_Consumption/APIs/control_api`; image not built |
+| Streamlit Dockerfile sources | Updated | Both Dockerfiles copy from `09_Consumption/Streamlit`; images not built |
+| Container/runtime checks | Not run | No containers started or restarted |
 
 The test run required CI-only placeholder values for both Kafka SASL environment variables because the local ignored `.env` file contains a placeholder password but no username. No secret values were printed or committed. Sixteen tests were skipped for the documented reasons: Spark-in-Docker execution, isolated PostgreSQL DSN, and absent git-ignored research artifacts. One non-blocking joblib physical-core detection warning occurred.
 
@@ -57,24 +61,25 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 - Baseline commit: `b4630b96dad545775fb92baa1420b876373185b7`.
 - Migration-map/test-portability commit: `3ff0ac8`.
 - Baseline validation documentation commit: `effcad7`.
+- Test-suite migration commit: `c9d2e8d`.
+- Control API migration commit: `7c3a723`.
+- Streamlit migration commit: `ffd388b`.
+- Remaining runtime packages (`ingestion/`, `spark/`, `airflow/`, `ml/`, `monitoring/`, `infra/`, and `postgres/`) have not yet been physically relocated.
 - The approved 12-layer directory skeleton exists.
-- Test suites are physically consolidated under tests/.
-- The control API is physically migrated to 09_Consumption/APIs/control_api/.
-- The test-subsystem migration is committed as c9d2e8d; the API migration is validated locally and awaiting its commit.
-- Remaining runtime packages (`ingestion/`, `spark/`, `airflow/`, `ml/`, `streamlit/`, `monitoring/`, `infra/`, and `postgres/`) have not yet been physically relocated.
 - Local `.env` placeholders are ignored by Git and were used only for local Compose/test configuration.
 - No v2 GitHub repository has been created or published yet.
 - No Azure or Databricks deployment was performed.
 
 ## Remaining acceptance gates
 
-1. Review the control API migration commit.
-2. Complete dependency mapping and move each runtime subsystem into its approved layer, one subsystem at a time.
-3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts, and tests for each moved subsystem.
-4. Reconcile local Spark code with Databricks Workspace code before any cloud upload or job-path change.
-5. Run local Docker integration tests and verify all Streamlit/API endpoints.
-6. Run cloud Azure/Databricks validation and a complete source-to-dashboard end-to-end test.
-7. Complete rollback/recovery validation and obtain explicit production approval.
-8. Publish the v2 repository and only then consider archiving the legacy repository. Do not delete the legacy repository during migration.
+1. Review the Streamlit migration commit.
+2. Complete dependency mapping and migrate ingestion, Spark, Airflow, ML, monitoring, infrastructure and PostgreSQL one subsystem at a time.
+3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts and tests for each moved subsystem.
+4. Keep PostgreSQL OLTP separate from the analytical DWH assets.
+5. Reconcile local Spark code with Databricks Workspace code before any cloud upload or job-path change.
+6. Build and run the local Docker services, then verify Streamlit/API endpoints and service health.
+7. Run cloud Azure/Databricks validation and a complete source-to-dashboard end-to-end test.
+8. Complete rollback/recovery validation and obtain explicit production approval.
+9. Publish the v2 repository and only then consider archiving the legacy repository. Do not delete the legacy repository during migration.
 
 This repository remains a migration staging workspace, not yet production-ready or a replacement for the legacy repository.

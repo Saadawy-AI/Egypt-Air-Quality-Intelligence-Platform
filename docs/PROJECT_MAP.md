@@ -55,7 +55,7 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 | ml/training/ | Research trainers and task-scoped training gates | The legacy ml_train_pm25.json Databricks definition is deprecated |
 | ml/inference/ | Forecast product validation and gated snapshot publication | Published Forecast Gold requires separate approval |
 | ml/monitoring/ | Drift, performance and retraining recommendation calculations | Monitoring code does not automatically retrain |
-| streamlit/ | Analytics, AQI, operations, research and forecast UI | Forecast UI consumes an approved snapshot; it does not run a research model |
+| 09_Consumption/Streamlit/ | Analytics, AQI, operations, research and forecast UI | Forecast UI consumes an approved snapshot; it does not run a research model |
 | infra/azure/ | Azure Bicep foundation | Deployment flags default to false; network topology is incomplete |
 | infra/databricks/jobs/ | Local Databricks Jobs API JSON definitions | Not proof every JSON file is currently deployed |
 | scripts/ | Audits, builders, validators, research runners and maintenance tools | Read arguments and side effects before execution |
@@ -134,8 +134,8 @@ Local implementation now includes:
 - ml/inference/forecast_product.py
 - ml/inference/publish_forecast_snapshot.py
 - ml/monitoring/forecast_monitoring.py
-- streamlit/forecast_dashboard.py
-- streamlit/pages/05_AI_Air_Quality_Forecast.py
+- 09_Consumption/Streamlit/forecast_dashboard.py
+- 09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py
 
 The dashboard accepts only a validated, separately approved Forecast Gold snapshot. No current operational Forecast Gold snapshot or daily inference schedule was present in the local implementation review.
 

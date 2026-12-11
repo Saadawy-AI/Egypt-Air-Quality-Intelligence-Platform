@@ -32,7 +32,7 @@ jobs:
         run: |
           python -m pip install "ruff==0.17.6"
           ruff check .
-          ruff format --check streamlit/
+          ruff format --check 09_Consumption/Streamlit/
 
   python-tests:
     name: Python regression suite (${{ matrix.python-version }})

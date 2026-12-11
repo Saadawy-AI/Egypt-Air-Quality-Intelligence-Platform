@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from streamlit.forecast_dashboard import (
+from forecast_dashboard import (
     filter_forecast_records,
     load_published_forecast_snapshot,
 )

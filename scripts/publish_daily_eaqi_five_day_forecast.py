@@ -12,8 +12,11 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+STREAMLIT_APP_ROOT = ROOT / "09_Consumption" / "Streamlit"
+if str(STREAMLIT_APP_ROOT) not in sys.path:
+    sys.path.insert(0, str(STREAMLIT_APP_ROOT))
 from scripts.run_current_eaqi_five_day_research_forecast import run_forecast  # noqa: E402
-from streamlit.research_daily_forecast import (  # noqa: E402
+from research_daily_forecast import (  # noqa: E402
     load_daily_research_forecast,
     load_period_research_forecast,
     sha256_file,

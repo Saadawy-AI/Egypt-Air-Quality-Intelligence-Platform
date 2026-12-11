@@ -38,7 +38,7 @@ def test_oltp_dashboard_migration_is_additive_and_reconciles_registry():
 
 
 def test_operations_dashboard_has_no_container_mutation_controls():
-    page = (ROOT / "streamlit/pages/03_Platform_Operations.py").read_text(
+    page = (ROOT / "09_Consumption/Streamlit/pages/03_Platform_Operations.py").read_text(
         encoding="utf-8"
     )
     assert "queue_test_notification" in page

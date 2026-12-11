@@ -114,7 +114,7 @@ Airflow orchestrates the workflows; Docker Compose owns container lifecycle. The
 - Gold fact grain: event instant × governorate × source × AQI standard.
 - Consumer contract: common model timestamp and the first 48 consecutive future hourly instants available for all 27 governorates.
 - Publication guard: 27 unique governorates, contiguous 48-hour coverage, and source retrieval age within the configured freshness limit (default 180 minutes).
-- Dashboard: `streamlit/pages/01_AQI_Monitoring.py`.
+- Dashboard: `09_Consumption/Streamlit/pages/01_AQI_Monitoring.py`.
 - Snapshot: `data/analytics/aqi_snapshot.json` (local runtime artifact; excluded from Git).
 
 **Latest verified recovery:** the already-scheduled Airflow run on 10 December completed source publishing, Bronze, Silver, AQI Gold, and snapshot export successfully. The refreshed snapshot contained 27 governorates and 1,944 series rows (27 × 48 × 1), with 48 common consecutive future hours. The subsequent scheduled health run passed all nine health checks. The 22.1-minute source age was the observed value at that validation time, not a permanent freshness guarantee. See [Airflow control-plane evidence](docs/architecture/AIRFLOW_CONTROL_PLANE_2026-12-10.md).
@@ -194,7 +194,7 @@ This is a non-breaking architecture reorganization, not a blind relocation of li
 | spark/ | Local/development Spark Bronze, Silver, DWH and shared utilities |
 | infra/ | Azure, Databricks Jobs and Docker build definitions |
 | ml/ | ML contracts, research datasets, training, evaluation and inference |
-| streamlit/ | Consumer dashboards and visualisation |
+| 09_Consumption/Streamlit/ | Consumer dashboards and visualisation |
 | monitoring/ | Platform health, notifications and telemetry workers |
 | 09_Consumption/APIs/control_api/ | Internal platform operations API |
 | postgres/ | Operational OLTP schema and migrations |
@@ -340,7 +340,7 @@ Run style checks:
 
 ```cmd
 ruff check .
-ruff format --check streamlit/
+ruff format --check 09_Consumption/Streamlit/
 ```
 
 Validate Compose and Bicep templates:

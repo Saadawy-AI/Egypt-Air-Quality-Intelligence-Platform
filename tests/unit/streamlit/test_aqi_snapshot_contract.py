@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-PAGE_PATH = ROOT / "streamlit" / "pages" / "01_AQI_Monitoring.py"
+PAGE_PATH = ROOT / "09_Consumption" / "Streamlit" / "pages" / "01_AQI_Monitoring.py"
 TREE = ast.parse(PAGE_PATH.read_text(encoding="utf-8"))
 
 DEFINITION_NAMES = {

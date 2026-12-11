@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "streamlit"))
+sys.path.insert(0, str(ROOT / "09_Consumption" / "Streamlit"))
 
 from research_daily_forecast import (  # noqa: E402
     load_daily_research_forecast,

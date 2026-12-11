@@ -93,7 +93,7 @@ contract:
     exact_approval_scope_fields: [forecast_batch_id, forecast_origin_utc, generated_at_utc, model_version, data_snapshot_id, target_semantics]
     immutable_batch_archive: forecast_batches/<forecast_batch_id>.json
     reject_modeled_reanalysis_emulation_for_operational_display: true
-    dashboard_consumer: streamlit/pages/05_AI_Air_Quality_Forecast.py
+    dashboard_consumer: 09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py
     snapshot_consumer_requires_validation_status: passed
     snapshot_consumer_requires_publication_status: PUBLISHED
   source_roles:

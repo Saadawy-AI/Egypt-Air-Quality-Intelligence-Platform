@@ -1,13 +1,12 @@
-# Streamlit
+# Streamlit Applications
 
-AQI, CAMS, analytics, operations and research/forecast dashboard pages.
+Canonical home for the EAQI analytics dashboard and the separately scoped OLTP operations dashboard.
 
-## Current implementation
+- app.py: governorate PM2.5 ranking dashboard.
+- pages/: AQI monitoring, CAMS EAC4, cross-source analytics, platform operations and forecast/research pages.
+- ui.py: shared visual system and branding.
+- research_forecast.py and research_daily_forecast.py: gated research forecast consumers.
+- forecast_dashboard.py: forecast display helpers.
+- assets/ and components/: application static assets and reusable UI components.
 
-- [streamlit/app.py](../../streamlit/app.py)
-- [streamlit/pages/](../../streamlit/pages/)
-- [streamlit/components/](../../streamlit/components/)
-
-## Compatibility boundary
-
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+Docker build definitions remain in infra/docker and copy from this directory. Compose bind mounts and CI formatting checks use this canonical path.

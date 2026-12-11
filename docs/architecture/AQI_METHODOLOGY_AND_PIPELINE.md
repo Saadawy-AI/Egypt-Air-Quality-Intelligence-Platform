@@ -43,7 +43,7 @@ Do not calculate AQI from instantaneous concentrations. The provider's AQI calcu
 5. The Databricks Serverless PySpark notebook scripts/publish_governorate_aqi_gold.py reads Silver Delta and publishes the independent AQI Gold model.
 6. The export notebook scripts/export_governorate_aqi_snapshot.py produces the validated Streamlit consumer snapshot.
 7. scripts/refresh_aqi_snapshot.py runs the Databricks export job and atomically replaces data/analytics/aqi_snapshot.json.
-8. Streamlit page streamlit/pages/01_AQI_Monitoring.py presents the latest common model hour, governorate ranking, pollutant sub-indices and hourly series.
+8. Streamlit page 09_Consumption/Streamlit/pages/01_AQI_Monitoring.py presents the latest common model hour, governorate ranking, pollutant sub-indices and hourly series.
 
 The latest Silver source audit found 2,426 hourly AQI records across all 27 governorates, with all seven AQI measures numeric. The Gold publisher deduplicates those retained Silver variants to 1,296 unique governorate × event-hour grains (27 × 48). This confirms the source fields reached Silver; it does not by itself prove continuous scheduling.
 

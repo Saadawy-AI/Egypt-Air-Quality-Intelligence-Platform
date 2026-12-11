@@ -108,7 +108,7 @@ Existing raw files, unrelated Bronze/Silver/Gold paths, and checkpoints are pres
 Run:
 
 python -m pytest tests/unit/postgres tests/postgres -q
-python -m py_compile scripts/publish_governorate_monthly_gold.py scripts/refresh_governorate_analytics_snapshot.py streamlit/app.py streamlit/pages/03_Platform_Operations.py
+python -m py_compile scripts/publish_governorate_monthly_gold.py scripts/refresh_governorate_analytics_snapshot.py 09_Consumption/Streamlit/app.py 09_Consumption/Streamlit/pages/03_Platform_Operations.py
 docker compose config --quiet
 
 The Streamlit AppTest passed with zero exceptions, three metrics, and one dataframe. Its health endpoint returned HTTP 200. PostgreSQL OLTP and Airflow metadata remained healthy after the OLAP removal.

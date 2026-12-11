@@ -24,7 +24,7 @@ services:
       - ./spark:/workspace/spark:ro
       - ./09_Consumption/APIs/control_api:/workspace/control_api:ro
       - ./monitoring:/workspace/monitoring:ro
-      - ./streamlit:/workspace/streamlit:ro
+      - ./09_Consumption/Streamlit:/workspace/streamlit:ro
       - ./tests:/workspace/tests:ro
       - ./scripts:/workspace/scripts:ro
       - ./airflow/dags:/workspace/airflow/dags:ro
