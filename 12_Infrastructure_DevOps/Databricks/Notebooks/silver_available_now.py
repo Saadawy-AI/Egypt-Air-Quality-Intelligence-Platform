@@ -67,6 +67,10 @@ def summarize_recent_path(root_uri, dataset, *, quarantine=False):
                     F.get_json_object(F.col("raw_value"), "$.source"),
                 )
                 .withColumn(
+                    "governorate",
+                    F.get_json_object(F.col("raw_value"), "$.governorate"),
+                )
+                .withColumn(
                     "retrieved_at_utc",
                     F.to_timestamp(
                         F.get_json_object(
@@ -97,6 +101,22 @@ def summarize_recent_path(root_uri, dataset, *, quarantine=False):
         else:
             by_source = []
 
+        if "governorate" in frame.columns and "retrieved_at_utc" in frame.columns:
+            governorate_rows = (
+                frame.groupBy("governorate")
+                .agg(
+                    F.count("*").alias("rows"),
+                    F.max("retrieved_at_utc").alias("latest_retrieval_utc"),
+                )
+                .orderBy("governorate")
+                .collect()
+            )
+            by_governorate = [
+                row.asDict(recursive=True) for row in governorate_rows
+            ]
+        else:
+            by_governorate = []
+
         validation_errors = []
         if quarantine and "validation_errors" in frame.columns:
             validation_errors = [
@@ -112,6 +132,7 @@ def summarize_recent_path(root_uri, dataset, *, quarantine=False):
             "path": path,
             "recent_rows_last_3_days": rows,
             "by_source": by_source,
+            "by_governorate": by_governorate,
             "top_validation_errors": validation_errors,
             "columns": frame.columns,
         }

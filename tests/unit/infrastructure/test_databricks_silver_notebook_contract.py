@@ -20,6 +20,7 @@ def test_databricks_silver_available_now_notebook_contract():
     assert 'checkpoints@egypthairqualitylake.dfs.core.windows.net/eaqi/silver' in source
     assert "silver_ingestion.main(stop_spark=False)" in source
     assert "SILVER_LAKE_DIAGNOSTICS_BEFORE" in source
+    assert '"by_governorate": by_governorate' in source
     assert 'dbutils.notebook.exit(result_json)' in source
 
 
