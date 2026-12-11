@@ -11,6 +11,16 @@ RANKING_SNAPSHOT = ROOT / "06_Lakehouse_Storage/Analytics_Data/ranking_snapshot.
 AQI_SNAPSHOT = ROOT / "06_Lakehouse_Storage/Analytics_Data/aqi_snapshot.json"
 
 
+def _is_materialized_lfs_file(path: Path) -> bool:
+    """Return whether a tracked file exists as content rather than an LFS pointer."""
+    if not path.is_file():
+        return False
+    with path.open("rb") as stream:
+        return not stream.read(64).startswith(
+            b"version https://git-lfs.github.com/spec/v1"
+        )
+
+
 def test_compose_has_no_postgresql_olap_or_gold_loader_services():
     compose = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))
     services = compose["services"]
@@ -83,8 +93,11 @@ def test_pyspark_delta_publisher_is_idempotent_and_uses_unity_catalog():
 # Curated analytics snapshots are tracked through Git LFS; validate materialized
 # JSON files when available and skip explicitly when only LFS pointers are present.
 @pytest.mark.skipif(
-    not (RANKING_SNAPSHOT.is_file() and AQI_SNAPSHOT.is_file()),
-    reason="curated analytics Git LFS snapshots are not materialized in this checkout",
+    not (
+        _is_materialized_lfs_file(RANKING_SNAPSHOT)
+        and _is_materialized_lfs_file(AQI_SNAPSHOT)
+    ),
+    reason="curated analytics Git LFS snapshots are not materialized; run git lfs pull",
 )
 def test_published_delta_snapshot_contains_all_governorates():
     snapshot = json.loads(RANKING_SNAPSHOT.read_text(encoding="utf-8"))

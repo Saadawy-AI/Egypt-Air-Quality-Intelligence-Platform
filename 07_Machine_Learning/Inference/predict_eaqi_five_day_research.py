@@ -64,7 +64,7 @@ def _resolve_bundle_path(value: str | Path) -> Path:
     if candidate is None:
         # PureWindowsPath is required here because Path("C:/...") is relative
         # on Linux, even though it is an absolute Windows drive path.
-        if PureWindowsPath(normalized).is_absolute() and not Path(normalized).is_absolute():
+        if PureWindowsPath(normalized).is_absolute():
             raise ValueError(
                 f"Windows model bundle path has no repository-relative artifact suffix: {raw}"
             )
