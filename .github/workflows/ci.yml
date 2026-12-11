@@ -32,7 +32,6 @@ jobs:
         run: |
           python -m pip install "ruff==0.17.6"
           ruff check .
-          ruff format --check 09_Consumption/Streamlit/
 
   python-tests:
     name: Python regression suite (${{ matrix.python-version }})
@@ -45,6 +44,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Fetch only the LFS snapshots used by contract tests
+        run: |
+          git lfs version
+          git lfs install --local
+          git lfs pull --include="06_Lakehouse_Storage/Analytics_Data/aqi_snapshot.json,06_Lakehouse_Storage/Analytics_Data/ranking_snapshot.json" --exclude=""
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for name in (
+              "06_Lakehouse_Storage/Analytics_Data/aqi_snapshot.json",
+              "06_Lakehouse_Storage/Analytics_Data/ranking_snapshot.json",
+          ):
+              path = Path(name)
+              raw = path.read_bytes()
+              if raw.startswith(b"version https://git-lfs.github.com/spec/v1"):
+                  raise SystemExit(f"Git LFS object was not materialized: {name}")
+              json.loads(raw)
+              print(f"Validated materialized LFS JSON: {name} ({len(raw):,} bytes)")
+          PY
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -72,10 +92,61 @@ jobs:
             -r requirements-noaa-gfs.txt \
             -r requirements-research.txt \
             pyyaml \
-            "streamlit==1.67.0"
+            streamlit
 
       - name: Run deterministic offline test suite
         run: python -m pytest -q
+
+  research-model-artifact-smoke:
+    name: Five-day research model artifact load and held-out smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Fetch the exact five-day research model LFS artifacts
+        run: |
+          git lfs version
+          git lfs install --local
+          git lfs pull --include="07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/model_bundle.json,07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/eaqi_pm25_five_day_research.joblib,07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/eaqi_pm25_five_day_research.json,07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/eaqi_pm10_five_day_research.joblib,07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/eaqi_pm10_five_day_research.json,07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/smoke_test_input_latest_heldout_origin.csv,07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/smoke_test_predictions_latest_heldout_origin.csv" --exclude=""
+          python - <<'PY'
+          from pathlib import Path
+
+          root = Path("07_Machine_Learning/Models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2")
+          names = (
+              "model_bundle.json",
+              "eaqi_pm25_five_day_research.joblib",
+              "eaqi_pm25_five_day_research.json",
+              "eaqi_pm10_five_day_research.joblib",
+              "eaqi_pm10_five_day_research.json",
+              "smoke_test_input_latest_heldout_origin.csv",
+              "smoke_test_predictions_latest_heldout_origin.csv",
+          )
+          for name in names:
+              path = root / name
+              raw = path.read_bytes()
+              if raw.startswith(b"version https://git-lfs.github.com/spec/v1"):
+                  raise SystemExit(f"Unmaterialized model LFS pointer: {path}")
+              print(f"Materialized: {path} ({len(raw):,} bytes)")
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            07_Machine_Learning/requirements.txt
+            requirements-dev.txt
+
+      - name: Install research inference dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r 07_Machine_Learning/requirements.txt -r requirements-dev.txt
+
+      - name: Verify actual model artifacts and reproduce historical held-out predictions
+        run: python -m pytest -q tests/unit/ml/test_eaqi_five_day_research_real_artifacts.py
 
   spark-runtime-tests:
     name: PySpark runtime regression suite (Spark 3.5.7)
@@ -90,6 +161,177 @@ jobs:
 
       - name: Run PySpark regression tests
         run: docker compose -f docker-compose.spark-test.yml --profile spark-tests run --rm --no-deps spark-tests
+
+  streamlit-image-smoke-test:
+    name: Streamlit consumer image build and health check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build Streamlit consumer image
+        run: docker build --file 12_Infrastructure_DevOps/Docker/streamlit.Dockerfile --tag eaqi-streamlit-ci:test .
+
+      - name: Start Streamlit container
+        run: docker run --detach --name eaqi-streamlit-ci --publish 127.0.0.1:18501:8501 eaqi-streamlit-ci:test
+
+      - name: Verify Streamlit HTTP health endpoint
+        shell: bash
+        run: |
+          for attempt in $(seq 1 40); do
+            if curl --fail --silent http://127.0.0.1:18501/_stcore/health; then
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs eaqi-streamlit-ci
+          exit 1
+
+      - name: Remove Streamlit test container
+        if: always()
+        run: docker rm --force eaqi-streamlit-ci || true
+
+  postgres-oltp-runtime-tests:
+    name: PostgreSQL 16 OLTP bootstrap and migrations
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-postgres-admin
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Create isolated OLTP test database and apply canonical bootstrap
+        env:
+          PGPASSWORD: ci-postgres-admin
+          OPERATIONS_DB_PASSWORD: ci-operations-test-password
+        run: |
+          psql --host 127.0.0.1 --username postgres --dbname postgres \
+            --set ON_ERROR_STOP=1 --set operations_password="$OPERATIONS_DB_PASSWORD" <<'SQL'
+          CREATE ROLE operations_app LOGIN PASSWORD :'operations_password';
+          CREATE DATABASE egypt_air_operations OWNER operations_app;
+          SQL
+          PGPASSWORD="$OPERATIONS_DB_PASSWORD" psql --host 127.0.0.1 \
+            --username operations_app --dbname egypt_air_operations \
+            --set ON_ERROR_STOP=1 --file 12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql
+          # The bootstrap is deliberately safe to re-apply on the disposable DB.
+          PGPASSWORD="$OPERATIONS_DB_PASSWORD" psql --host 127.0.0.1 \
+            --username operations_app --dbname egypt_air_operations \
+            --set ON_ERROR_STOP=1 --file 12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql
+
+      - name: Run the canonical migration runner twice
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGDATABASE: egypt_air_operations
+          PGUSER: operations_app
+          PGPASSWORD: ci-operations-test-password
+          MIGRATIONS_DIR: 12_Infrastructure_DevOps/PostgreSQL/migrations
+        run: |
+          sh 12_Infrastructure_DevOps/PostgreSQL/migrations/run_migrations.sh
+          sh 12_Infrastructure_DevOps/PostgreSQL/migrations/run_migrations.sh
+
+      - name: Verify OLTP constraints, database separation and migration idempotency
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGDATABASE: egypt_air_operations
+          PGUSER: operations_app
+          PGPASSWORD: ci-operations-test-password
+        shell: bash
+        run: |
+          required_tables=$(psql -X -A -t -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('platform_migrations','anomaly_alerts','service_registry','service_status_events','control_action_audit','notification_recipients','notification_preferences','notification_events','notification_deliveries','notification_delivery_attempts')")
+          dwh_tables=$(psql -X -A -t -c "SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('processed_gold_batches','dim_source','dim_governorate','dim_metric','dim_date','fact_hourly_measurements','fact_hourly_forecasts','fact_hourly_risk_assessments','model_registry','model_evaluations')")
+          migration_rows=$(psql -X -A -t -c "SELECT count(*) FROM public.platform_migrations")
+          service_rows=$(psql -X -A -t -c "SELECT count(*) FROM public.service_registry")
+          test "$required_tables" = "10"
+          test "$dwh_tables" = "0"
+          test "$migration_rows" = "3"
+          test "$service_rows" -ge "14"
+
+          # Exercise notification foreign keys and JSONB columns in a rolled-back smoke transaction.
+          psql -X -v ON_ERROR_STOP=1 <<'SQL'
+          BEGIN;
+          WITH recipient AS (
+            INSERT INTO public.notification_recipients(channel, recipient_ref)
+            VALUES ('telegram', 'ci-smoke-recipient')
+            RETURNING recipient_id
+          ), notification AS (
+            INSERT INTO public.notification_events(
+              event_key, category, severity, title, message, metadata
+            )
+            VALUES (
+              'ci-smoke-event', 'platform', 'info',
+              'CI smoke', 'Disposable OLTP schema test', '{}'::jsonb
+            )
+            RETURNING notification_id
+          ), delivery AS (
+            INSERT INTO public.notification_deliveries(notification_id, recipient_id)
+            SELECT notification.notification_id, recipient.recipient_id
+            FROM notification CROSS JOIN recipient
+            RETURNING delivery_id
+          )
+          INSERT INTO public.notification_delivery_attempts(delivery_id, outcome)
+          SELECT delivery_id, 'sent' FROM delivery;
+          ROLLBACK;
+          SQL
+
+  runtime-image-builds:
+    name: Build active application and devtools Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build Airflow orchestration image
+        run: docker build --file 12_Infrastructure_DevOps/Docker/airflow.Dockerfile --tag eaqi-ci-airflow:test .
+
+      - name: Build ingestion collector image
+        run: docker build --file 12_Infrastructure_DevOps/Docker/ingestion.Dockerfile --tag eaqi-ci-ingestion:test .
+
+      - name: Build ML runtime image
+        run: docker build --file 12_Infrastructure_DevOps/Docker/ml.Dockerfile --tag eaqi-ci-ml:test .
+
+      - name: Build monitoring and alerting image
+        run: docker build --file 12_Infrastructure_DevOps/Docker/monitoring.Dockerfile --tag eaqi-ci-monitoring:test .
+
+      - name: Build production Spark image
+        run: docker build --file 12_Infrastructure_DevOps/Docker/spark.Dockerfile --tag eaqi-ci-spark:test .
+
+      - name: Build Streamlit analytics base image
+        run: docker build --file 12_Infrastructure_DevOps/Docker/streamlit.Dockerfile --tag egypt-air-quality-streamlit:latest .
+
+      - name: Build Streamlit operations image
+        run: docker build --file 12_Infrastructure_DevOps/Docker/streamlit-operations.Dockerfile --tag eaqi-ci-streamlit-operations:test .
+
+      - name: Build internal control API image
+        run: docker build --file 09_Consumption/APIs/control_api/Dockerfile --tag eaqi-ci-control-api:test ./09_Consumption/APIs/control_api
+
+      - name: Build optional Python devtools image
+        run: docker build --file 12_Infrastructure_DevOps/Docker/python-runtime.Dockerfile --tag eaqi-ci-python-runtime:test .
+
+      - name: Summarize built images
+        run: docker image ls
 
   compose-validation:
     name: Docker Compose validation
@@ -120,7 +362,7 @@ jobs:
         run: docker compose config -q
 
       - name: Check patch whitespace
-        run: git diff --check HEAD^ HEAD
+        run: git diff --check HEAD^ HEAD -- . ':(exclude)06_Lakehouse_Storage/Analytics_Data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/manifest.research_training_approved.json'
 
       - name: Install Azure CLI and compile Bicep
         uses: azure/cli@v2

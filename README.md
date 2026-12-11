@@ -115,7 +115,7 @@ Airflow orchestrates the workflows; Docker Compose owns container lifecycle. The
 - Consumer contract: common model timestamp and the first 48 consecutive future hourly instants available for all 27 governorates.
 - Publication guard: 27 unique governorates, contiguous 48-hour coverage, and source retrieval age within the configured freshness limit (default 180 minutes).
 - Dashboard: `09_Consumption/Streamlit/pages/01_AQI_Monitoring.py`.
-- Snapshot: `data/analytics/aqi_snapshot.json` (local runtime artifact; excluded from Git).
+- Snapshot: `06_Lakehouse_Storage/Analytics_Data/aqi_snapshot.json` (curated consumer artifact, versioned through Git LFS and refreshed by the validated export job).
 
 **Latest verified recovery:** the already-scheduled Airflow run on 10 December completed source publishing, Bronze, Silver, AQI Gold, and snapshot export successfully. The refreshed snapshot contained 27 governorates and 1,944 series rows (27 × 48 × 1), with 48 common consecutive future hours. The subsequent scheduled health run passed all nine health checks. The 22.1-minute source age was the observed value at that validation time, not a permanent freshness guarantee. See [Airflow control-plane evidence](docs/architecture/AIRFLOW_CONTROL_PLANE_2026-12-10.md).
 
@@ -137,11 +137,23 @@ Airflow orchestrates the workflows; Docker Compose owns container lifecycle. The
 
 CAMS EAC4 reanalysis supports separate hourly/daily/monthly analytics and research datasets. Its Gold refresh and monthly verification are independent of the hourly AQI product and monthly CAMS Global ranking product. The current health workflow validates the exported EAC4 snapshot and its independent monthly verification before treating it as healthy.
 
-### 4. Five-day PM2.5/PM10 forecast — research only; not production
+### 4. Seasonal CAMS EAC4 analytics — research / exploratory view
+
+- Dashboard: `09_Consumption/Streamlit/pages/07_Seasonal_Analytics.py`.
+- Shared analytics logic: `09_Consumption/Streamlit/seasonal_analytics.py`.
+- Uses the versioned 2024–2025 CAMS EAC4 research extract and provenance manifest from `06_Lakehouse_Storage/Analytics_Data/`.
+- Exposes governorate/season/period comparisons and seasonal profiles. The view is descriptive reanalysis analytics, not an operational forecast or station-observation product.
+
+### 5. Five-day PM2.5/PM10 forecast — research only; not production
 
 The repository contains research source qualification, point-in-time joins, feature engineering, temporal holdouts, candidate training, inference contracts, monitoring, and a gated Streamlit forecast interface.
 
 The operational release is **blocked by policy** until all required evidence gates pass, including complete five-day coverage, independent validation labels, acceptable holdout performance, a reproducible approved dataset manifest, and explicit release approval. A research model, research snapshot, or UI page does not imply an operational forecast. ML training remains disabled by default and its Airflow DAG is paused/manual.
+
+The current five-day research emulator is a separate 26-governorate experiment (Damietta excluded) with 104 archived weekly forecast origins and 81,120 cohort rows. Separate CatBoost models were trained for PM2.5 and PM10. Its held-out five-day smoke fixture contains 780 rows (26 × 5 × 3 periods × 2 pollutants) and is reproduced in CI from the real Git LFS artifacts.
+
+The targets are CAMS EAC4 modeled reanalysis values, not station measurements. Historical NOAA GFS provider publication/availability timestamps are not verified; point-in-time and operational forecast eligibility remain false. The model is therefore suitable for reproducible research evaluation only. It must not be advertised as a live five-day forecast or deployed to Forecast Gold. The production forecast dashboard continues to require its independent release-approved snapshot.
+
 
 ## Technology stack
 
@@ -269,6 +281,7 @@ See [Azure infrastructure notes](12_Infrastructure_DevOps/Azure/README.md), [Dat
 ### Prerequisites
 
 - Git
+- Git LFS (`git lfs install`)
 - Docker Desktop with Docker Compose v2
 - Python 3.11+ (the project has also been exercised with Python 3.13 in the current workstation)
 - A local `.env` created from `.env.example`
@@ -278,12 +291,24 @@ Some optional research scripts require additional dependencies or source credent
 ### Setup
 
 ```cmd
+git lfs install
 git clone https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2.git
 cd Egypt-Air-Quality-Intelligence-Platform-v2
+git lfs pull
 copy .env.example .env
 ```
 
 Edit `.env` locally and replace all placeholder secrets. Do not commit it.
+
+### Curated data and model artifacts
+
+Selected consumer snapshots, CAMS EAC4 analytical extracts, CAPMAS map assets,
+and research model bundles are versioned through Git LFS under
+`06_Lakehouse_Storage/Analytics_Data/` and `07_Machine_Learning/Models/`.
+After cloning, run `git lfs pull`; without Git LFS the repository contains small
+pointer files rather than the underlying data/model objects. New generated
+runtime outputs, checkpoints, and unapproved model artifacts remain local and
+are not automatically committed.
 
 Validate and start the canonical local stack:
 

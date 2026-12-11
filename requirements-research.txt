@@ -1,5 +1,6 @@
-# Optional research and spatial-audit dependencies used by the full test suite.
-catboost==1.2.8
-duckdb==1.4.0
-xarray==2025.4.0
+# Offline research/QA dependencies used by committed tests and research utilities.
+# xarray 2026.09.0 is the final xarray release supporting Python 3.11.
+duckdb==2.0.1
+h5netcdf==1.8.3
 shapely==2.2.0
+xarray==2026.09.0

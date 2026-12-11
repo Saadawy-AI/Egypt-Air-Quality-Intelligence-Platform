@@ -10,30 +10,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 import joblib
 import numpy as np
 import pandas as pd
 
-import sys
-
 ROOT = Path(__file__).resolve().parents[2]
-
-for _eaqi_layer_path in (
-    ROOT / "02_Data_Ingestion" / "Collectors",
-    ROOT / "02_Data_Ingestion" / "Source_Adapters",
-    ROOT / "03_Data_Transport",
-    ROOT / "04_Big_Data_Processing" / "Shared_Components",
-    ROOT / "07_Machine_Learning",
-):
-    if str(_eaqi_layer_path) not in sys.path:
-        sys.path.insert(0, str(_eaqi_layer_path))
 SNAPSHOT_ID = "b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2"
-DEFAULT_MODEL_DIR = (
-    ROOT / "07_Machine_Learning/Models/research/eaqi_five_day_emulation" / SNAPSHOT_ID
-)
+DEFAULT_MODEL_DIR = ROOT / "07_Machine_Learning/Models/research/eaqi_five_day_emulation" / SNAPSHOT_ID
 POLLUTANTS = ("PM25", "PM10")
 
 
@@ -43,6 +29,57 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def _resolve_bundle_path(value: str | Path) -> Path:
+    """Resolve bundle paths portably while keeping every artifact inside the repo.
+
+    Older model bundles were exported on Windows and contain absolute paths
+    such as D:/Projects/.../data/staging/.... Rebase known repository subpaths
+    onto this checkout rather than interpreting them as host-specific paths.
+    """
+    raw = str(value).strip()
+    if not raw:
+        raise ValueError("Model bundle artifact path must not be empty.")
+
+    normalized = raw.replace("\\", "/")
+    lowered = normalized.lower()
+    candidate: Path | None = None
+    # Rebase paths embedded by the legacy Windows training environment onto
+    # the canonical layer-owned paths in this v2 repository.
+    path_mappings = (
+        (
+            "data/staging/",
+            ROOT / "06_Lakehouse_Storage/Analytics_Data/staging",
+        ),
+        ("ml/models/", ROOT / "07_Machine_Learning/Models"),
+    )
+    for marker, destination_root in path_mappings:
+        index = lowered.find(marker)
+        if index >= 0:
+            suffix = normalized[index + len(marker) :].lstrip("/")
+            candidate = destination_root / Path(suffix)
+            break
+
+    if candidate is None:
+        # PureWindowsPath is required here because Path("C:/...") is relative
+        # on Linux, even though it is an absolute Windows drive path.
+        if PureWindowsPath(normalized).is_absolute() and not Path(normalized).is_absolute():
+            raise ValueError(
+                f"Windows model bundle path has no repository-relative artifact suffix: {raw}"
+            )
+        candidate = Path(normalized)
+        if not candidate.is_absolute():
+            candidate = ROOT / candidate
+
+    resolved = candidate.resolve()
+    try:
+        resolved.relative_to(ROOT.resolve())
+    except ValueError as exc:
+        raise ValueError(
+            f"Model bundle artifact path resolves outside the repository: {raw}"
+        ) from exc
+    return resolved
 
 
 def load_models(
@@ -57,7 +94,7 @@ def load_models(
         raise ValueError("Model bundle references an unexpected dataset snapshot.")
     if bundle.get("status") != "TRAINED_RESEARCH_ONLY_NOT_OPERATIONAL":
         raise ValueError("Model bundle status is not an approved research-only state.")
-    manifest_path = (ROOT / bundle["dataset_manifest_path"]).resolve()
+    manifest_path = _resolve_bundle_path(bundle["dataset_manifest_path"])
     if not manifest_path.is_file():
         raise FileNotFoundError(f"Model dataset manifest is missing: {manifest_path}")
     if sha256_file(manifest_path) != bundle["dataset_manifest_sha256"]:
@@ -68,8 +105,8 @@ def load_models(
         spec = bundle["models"].get(pollutant)
         if not spec:
             raise ValueError(f"Model bundle is missing {pollutant}.")
-        model_path = (ROOT / spec["model_path"]).resolve()
-        metadata_path = (ROOT / spec["metadata_path"]).resolve()
+        model_path = _resolve_bundle_path(spec["model_path"])
+        metadata_path = _resolve_bundle_path(spec["metadata_path"])
         if not model_path.is_file() or not metadata_path.is_file():
             raise FileNotFoundError(f"Missing model or metadata for {pollutant}.")
         if sha256_file(model_path) != spec["model_sha256"]:

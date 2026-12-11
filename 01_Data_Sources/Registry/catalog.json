@@ -57,8 +57,8 @@
         "CAMS Global model lineage is correlated with the direct CAMS Global route; do not count as independent ensemble evidence."
       ],
       "existing_code": [
-        "ingestion/open_meteo_air_quality/client.py",
-        "ingestion/common/open_meteo_pipeline.py"
+        "02_Data_Ingestion/Collectors/ingestion/open_meteo_air_quality/client.py",
+        "02_Data_Ingestion/Collectors/ingestion/common/open_meteo_pipeline.py"
       ],
       "evidence_report": "docs/reports/ML_MULTI_SOURCE_PIT_READINESS_AUDIT_V9_2026-12-10.md"
     },
@@ -100,8 +100,8 @@
         "Provider publication/availability at each forecast origin is unverified."
       ],
       "existing_code": [
-        "ingestion/open_meteo_weather/client.py",
-        "ingestion/common/open_meteo_pipeline.py"
+        "02_Data_Ingestion/Collectors/ingestion/open_meteo_weather/client.py",
+        "02_Data_Ingestion/Collectors/ingestion/common/open_meteo_pipeline.py"
       ],
       "evidence_report": "docs/reports/ML_MULTI_SOURCE_PIT_READINESS_AUDIT_V9_2026-12-10.md"
     },
@@ -136,8 +136,8 @@
         "Provider publication/availability time is not verified."
       ],
       "existing_code": [
-        "ingestion/openaq/client.py",
-        "ingestion/openaq/pipeline.py"
+        "02_Data_Ingestion/Collectors/ingestion/openaq/client.py",
+        "02_Data_Ingestion/Collectors/ingestion/openaq/pipeline.py"
       ],
       "evidence_report": "docs/reports/OPENAQ_SENSOR_READINESS_LEDGER_V2_2026-12-10.md"
     },
@@ -179,7 +179,7 @@
         "07_Machine_Learning/Evaluation/forecast_vintage_archive.py"
       ],
       "local_artifacts": [
-        "data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1"
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1"
       ],
       "evidence_report": "docs/reports/EAQI_FIVE_DAY_SOURCE_QUALIFICATION_2026-12-10.md"
     },
@@ -213,7 +213,7 @@
         "07_Machine_Learning/Evaluation/noaa_gfs_spatial.py"
       ],
       "local_artifacts": [
-        "data/staging/research/noaa_gfs_eac4_emulation_v1"
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/noaa_gfs_eac4_emulation_v1"
       ],
       "evidence_report": "docs/reports/NOAA_GFS_EAC4_EMULATION_COHORT_READINESS_2026-12-10.md"
     },
@@ -251,10 +251,10 @@
         "07_Machine_Learning/Training/train_eac4_reanalysis_research.py"
       ],
       "local_artifacts": [
-        "data/staging/research/cams_eac4_full_year_2024",
-        "data/staging/research/cams_eac4_full_year_2025",
-        "data/staging/research/cams_eac4_pm10_full_year_2024",
-        "data/staging/research/cams_eac4_pm10_full_year_2025"
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_full_year_2024",
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_full_year_2025",
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_pm10_full_year_2024",
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_pm10_full_year_2025"
       ],
       "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md"
     },
@@ -298,10 +298,10 @@
         "07_Machine_Learning/Evaluation/build_eac4_research_feature_candidate.py"
       ],
       "local_artifacts": [
-        "data/staging/research/cams_eac4_additional_single_level_2024",
-        "data/staging/research/cams_eac4_additional_single_level_2025",
-        "data/staging/research/cams_eac4_additional_trace_gases_level60_2024",
-        "data/staging/research/cams_eac4_additional_trace_gases_level60_2025"
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_additional_single_level_2024",
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_additional_single_level_2025",
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_additional_trace_gases_level60_2024",
+        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_additional_trace_gases_level60_2025"
       ],
       "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md"
     },

@@ -3,3 +3,4 @@ scikit-learn==1.6.1
 joblib==1.4.2
 psycopg[binary]==3.2.9
 pyarrow==26.0.1
+catboost==1.2.8

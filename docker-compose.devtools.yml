@@ -32,7 +32,7 @@ services:
       - ./tests:/workspace/tests:ro
       - ./scripts:/workspace/scripts:ro
       - ./05_Orchestration/Airflow/dags:/workspace/airflow/dags:ro
-      - ./data/reference:/workspace/data/reference:ro
+      - ./06_Lakehouse_Storage/Data_Contracts/reference:/workspace/data/reference:ro
       - ./docs:/workspace/docs:ro
       - ./12_Infrastructure_DevOps:/workspace/infra:ro
       - ./pytest.ini:/workspace/pytest.ini:ro

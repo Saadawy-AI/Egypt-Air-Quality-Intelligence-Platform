@@ -7,7 +7,7 @@
   "approved_tasks": [
     "noaa_gfs_eac4_emulation_research"
   ],
-  "dataset_manifest_path": "data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/manifest.research_training_approved.json",
+  "dataset_manifest_path": "06_Lakehouse_Storage/Analytics_Data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/manifest.research_training_approved.json",
   "dataset_manifest_sha256": "4b0949bf825f43c3ec8e1b011ec5ff73397e60d35394460ad5bd3c6a0c483c09",
   "data_snapshot_id": "b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2",
   "source_cohorts": [
