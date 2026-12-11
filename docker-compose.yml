@@ -388,7 +388,7 @@ services:
           --conf spark.executor.memory=512m \
           --conf spark.jars.ivy=/opt/project-data/ivy2 \
           --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7 \
-          /opt/spark-apps/bronze/ingestion.py
+          /opt/spark-apps/04_Big_Data_Processing/Bronze/bronze/ingestion.py
     depends_on:
       kafka-init:
         condition: service_completed_successfully
@@ -441,7 +441,7 @@ services:
       - spark.executor.cores=1
       - --conf
       - spark.executor.memory=512m
-      - /opt/spark-apps/silver/ingestion.py
+      - /opt/spark-apps/04_Big_Data_Processing/Silver/silver/ingestion.py
     depends_on:
       spark-bronze:
         condition: service_started
