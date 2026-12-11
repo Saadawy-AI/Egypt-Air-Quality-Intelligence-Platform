@@ -1,4 +1,12 @@
+import pytest
+
 from scripts.build_available_source_selection import (
+    APPROVAL_PATH,
+    COHORT_PATH,
+    DERIVED_MANIFEST,
+    MODEL_BUNDLE,
+    PANEL_MANIFEST,
+    PIT_SUMMARY,
     PANEL_ROLES,
     verify_primary_research_model,
 )
@@ -13,6 +21,21 @@ def test_selected_panel_role_register_covers_all_nineteen_source_panels():
 
 
 def test_primary_five_day_research_model_is_approved_and_integrity_verified():
+    required_local_artifacts = (
+        PANEL_MANIFEST,
+        PIT_SUMMARY,
+        DERIVED_MANIFEST,
+        APPROVAL_PATH,
+        COHORT_PATH,
+        MODEL_BUNDLE,
+    )
+    missing = [str(path.relative_to(PANEL_MANIFEST.parents[3])) for path in required_local_artifacts if not path.is_file()]
+    if missing:
+        pytest.skip(
+            "Research artifact integration check requires locally provisioned, "
+            "git-ignored datasets/model artifacts; missing: " + ", ".join(missing)
+        )
+
     result = verify_primary_research_model()
 
     assert result["status"] == "verified_research_training_artifacts"
