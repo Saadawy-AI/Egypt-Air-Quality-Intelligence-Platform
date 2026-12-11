@@ -679,7 +679,7 @@ services:
       PROJECT_TIMEZONE: ${PROJECT_TIMEZONE:-Africa/Cairo}
       TZ: ${PROJECT_TIMEZONE:-Africa/Cairo}
     volumes:
-      - ./data/analytics:/opt/eaqi-analytics:ro
+      - ./06_Lakehouse_Storage/Analytics_Data:/opt/eaqi-analytics:ro
       - ./09_Consumption/Streamlit/ui.py:/app/ui.py:ro
       - ./09_Consumption/Streamlit/pages/01_AQI_Monitoring.py:/app/pages/01_AQI_Monitoring.py:ro
       - ./09_Consumption/Streamlit/pages/02_CAMS_EAC4_Reanalysis.py:/app/pages/02_CAMS_EAC4_Reanalysis.py:ro
