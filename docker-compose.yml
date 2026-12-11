@@ -111,6 +111,9 @@ services:
     build:
       context: .
       dockerfile: 12_Infrastructure_DevOps/Docker/ml.Dockerfile
+    depends_on:
+      project-data-init:
+        condition: service_completed_successfully
     environment:
       ML_GOLD_DATA_DIR: /opt/project-data/gold/hourly_measurements_v4
       ML_OUTPUT_DIR: /opt/project-models/pm25
@@ -310,6 +313,15 @@ services:
       kafka-init:
         condition: service_completed_successfully
     restart: "no"
+  # Initialize the Compose-owned data volume for the non-root Spark UID.
+  # This keeps local Bronze/Silver execution independent from legacy Docker volumes.
+  project-data-init:
+    image: alpine:3.21
+    user: "0:0"
+    command: ["sh", "-ec", "mkdir -p /data && chown 185:185 /data && chmod 2775 /data"]
+    volumes:
+      - project_data:/data
+    restart: "no"
   spark-master:
     image: egypt-air-quality-spark:local
     build:
@@ -317,6 +329,9 @@ services:
       dockerfile: 12_Infrastructure_DevOps/Docker/spark.Dockerfile
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master", "--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
     mem_limit: 384m
+    depends_on:
+      project-data-init:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:8083:8080"
       - "127.0.0.1:7077:7077"
