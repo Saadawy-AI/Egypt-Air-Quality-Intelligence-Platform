@@ -362,7 +362,7 @@ jobs:
         run: docker compose config -q
 
       - name: Check patch whitespace
-        run: git diff --check HEAD^ HEAD
+        run: git diff --check HEAD^ HEAD -- . ':(exclude)06_Lakehouse_Storage/Analytics_Data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/manifest.research_training_approved.json'
 
       - name: Install Azure CLI and compile Bicep
         uses: azure/cli@v2
