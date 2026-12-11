@@ -388,7 +388,7 @@ services:
           --conf spark.executor.memory=512m \
           --conf spark.jars.ivy=/opt/project-data/ivy2 \
           --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.7 \
-          /opt/spark-apps/bronze/ingestion.py
+          /opt/spark-apps/04_Big_Data_Processing/Bronze/bronze/ingestion.py
     depends_on:
       kafka-init:
         condition: service_completed_successfully
@@ -396,6 +396,9 @@ services:
         condition: service_healthy
     environment:
       <<: *airflow-env
+      # The shared Airflow anchor overrides the Spark image default; restore
+      # the V2 Spark package roots required by Bronze/Silver Python entrypoints.
+      PYTHONPATH: /opt/spark-apps:/opt/spark-apps/02_Data_Ingestion/Source_Adapters:/opt/spark-apps/03_Data_Transport:/opt/spark-apps/04_Big_Data_Processing/Shared_Components
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       KAFKA_SASL_USERNAME: airquality
       KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:?Set KAFKA_SASL_PASSWORD in the ignored .env file}
@@ -441,7 +444,7 @@ services:
       - spark.executor.cores=1
       - --conf
       - spark.executor.memory=512m
-      - /opt/spark-apps/silver/ingestion.py
+      - /opt/spark-apps/04_Big_Data_Processing/Silver/silver/ingestion.py
     depends_on:
       spark-bronze:
         condition: service_started
@@ -449,6 +452,9 @@ services:
         condition: service_healthy
     environment:
       <<: *airflow-env
+      # The shared Airflow anchor overrides the Spark image default; restore
+      # the V2 Spark package roots required by Bronze/Silver Python entrypoints.
+      PYTHONPATH: /opt/spark-apps:/opt/spark-apps/02_Data_Ingestion/Source_Adapters:/opt/spark-apps/03_Data_Transport:/opt/spark-apps/04_Big_Data_Processing/Shared_Components
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       KAFKA_SASL_USERNAME: airquality
       KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:?Set KAFKA_SASL_PASSWORD in the ignored .env file}
