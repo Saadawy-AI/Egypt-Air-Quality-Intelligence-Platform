@@ -34,6 +34,7 @@ def test_air_quality_client_pins_global_cams_domain(monkeypatch):
     client.close()
 
     assert captured["domains"] == "cams_global"
+    assert captured["past_days"] == 1
     assert captured["forecast_days"] == 7
     assert "us_aqi" in captured["hourly"].split(",")
     assert "us_aqi_pm2_5" in captured["hourly"].split(",")

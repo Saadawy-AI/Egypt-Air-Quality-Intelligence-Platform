@@ -162,6 +162,11 @@ class OpenMeteoAirQualityClient:
             "hourly": ",".join(settings.OPEN_METEO_AIR_QUALITY_VARIABLES),
             # UTC is the canonical event-time contract; Cairo is reporting-only.
             "timezone": "UTC",
+            # The AQI Gold product requires a full 24-hour historical window.
+            # The Air Quality API defaults past_days to 0 (today only), which
+            # leaves just ~12 completed hours available after the model's
+            # latest common hour. Request yesterday as well as the forecast.
+            "past_days": 1,
             "forecast_days": settings.OPEN_METEO_FORECAST_DAYS,
             # Egypt is outside CAMS Europe; explicitly select the global domain.
             "domains": settings.OPEN_METEO_AIR_QUALITY_DOMAIN,
