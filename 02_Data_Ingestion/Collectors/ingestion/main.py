@@ -1,3 +1,4 @@
+import os
 from uuid import uuid4
 
 from ingestion.open_meteo_air_quality.client import OpenMeteoAirQualityClient
@@ -105,10 +106,23 @@ def run_ingestion(extraction_run_ref=None):
             logger.info("OpenAQ client initialized.")
 
         except Exception as error:
-            source_failures.append(f"OpenAQ client initialization: {error}")
-            logger.exception(
-                "Could not initialize OpenAQ client. Continuing with other sources."
-            )
+            # OpenAQ is an optional authenticated source. When no API key is
+            # configured, skip it deliberately so the public Open-Meteo feeds
+            # can still complete a valid ingestion cycle. A configured but
+            # invalid/unavailable OpenAQ client remains a real source failure.
+            if (
+                not os.getenv("OPENAQ_API_KEY", "").strip()
+                and "OPENAQ_API_KEY" in str(error)
+            ):
+                logger.warning(
+                    "OpenAQ is not configured (OPENAQ_API_KEY is empty); "
+                    "skipping this optional source."
+                )
+            else:
+                source_failures.append(f"OpenAQ client initialization: {error}")
+                logger.exception(
+                    "Could not initialize OpenAQ client. Continuing with other sources."
+                )
 
         # ==========================================
         # 3. OPENAQ INGESTION
