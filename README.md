@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/actions/workflows/ci.yml"><img src="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/actions/workflows/ci.yml/badge.svg?branch=main" alt="Continuous Integration"></a>
-  <a href="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/actions/workflows/security-secrets.yml"><img src="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/actions/workflows/security-secrets.yml/badge.svg?branch=main" alt="Secret scanning"></a>
-  <img src="https://img.shields.io/github/license/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2?color=blue" alt="MIT License">
-  <img src="https://img.shields.io/github/last-commit/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2/main" alt="Last commit">
+  <a href="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform/actions/workflows/ci.yml"><img src="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform/actions/workflows/ci.yml/badge.svg?branch=main" alt="Continuous Integration"></a>
+  <a href="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform/actions/workflows/security-secrets.yml"><img src="https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform/actions/workflows/security-secrets.yml/badge.svg?branch=main" alt="Secret scanning"></a>
+  <img src="https://img.shields.io/github/license/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform?color=blue" alt="MIT License">
+  <img src="https://img.shields.io/github/last-commit/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform/main" alt="Last commit">
   <img src="https://img.shields.io/badge/governorates-27-0f9d8a" alt="27 governorates">
 </p>
 
@@ -191,8 +191,8 @@ Additional navigation: [Project map](docs/PROJECT_MAP.md) · [Scripts index](scr
 
 ```cmd
 git lfs install
-git clone https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2.git
-cd Egypt-Air-Quality-Intelligence-Platform-v2
+git clone https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform.git
+cd Egypt-Air-Quality-Intelligence-Platform
 git lfs pull
 copy .env.example .env
 ```
