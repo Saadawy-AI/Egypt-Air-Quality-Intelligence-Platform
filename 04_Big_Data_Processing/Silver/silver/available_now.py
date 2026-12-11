@@ -4,8 +4,10 @@ import os
 import sys
 
 SPARK_ROOT = "/Workspace/Shared/eaqi/spark"
-if SPARK_ROOT not in sys.path:
-    sys.path.insert(0, SPARK_ROOT)
+SHARED_ROOT = os.path.dirname(SPARK_ROOT)
+for _path in (SHARED_ROOT, SPARK_ROOT):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
 os.environ.update(
     {
