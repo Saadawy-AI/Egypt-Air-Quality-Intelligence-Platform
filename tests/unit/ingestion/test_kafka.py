@@ -13,6 +13,9 @@ from ingestion.config.settings import settings
 
 @pytest.fixture
 def kafka_client(monkeypatch):
+    # Keep broker auth deterministic even when a developer shell has partial credentials.
+    monkeypatch.delenv("KAFKA_SASL_USERNAME", raising=False)
+    monkeypatch.delenv("KAFKA_SASL_PASSWORD", raising=False)
 
     mock_producer = MagicMock()
 
@@ -239,6 +242,8 @@ def test_close(kafka_client):
 
 
 def test_context_manager(monkeypatch):
+    monkeypatch.delenv("KAFKA_SASL_USERNAME", raising=False)
+    monkeypatch.delenv("KAFKA_SASL_PASSWORD", raising=False)
 
     mock_producer = MagicMock()
 

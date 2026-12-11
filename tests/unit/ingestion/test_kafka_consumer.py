@@ -6,7 +6,10 @@ from ingestion.consumers.kafka_consumer import KafkaConsumerClient
 
 
 @pytest.fixture
-def consumer_client():
+def consumer_client(monkeypatch):
+    # These unit tests use a local unauthenticated mock broker.
+    monkeypatch.delenv("KAFKA_SASL_USERNAME", raising=False)
+    monkeypatch.delenv("KAFKA_SASL_PASSWORD", raising=False)
 
     with patch("ingestion.consumers.kafka_consumer.KafkaConsumer") as mock_kafka:
         client = KafkaConsumerClient(
@@ -45,7 +48,9 @@ def test_manual_commit_enabled(consumer_client):
     assert kwargs["enable_auto_commit"] is False
 
 
-def test_custom_topics():
+def test_custom_topics(monkeypatch):
+    monkeypatch.delenv("KAFKA_SASL_USERNAME", raising=False)
+    monkeypatch.delenv("KAFKA_SASL_PASSWORD", raising=False)
 
     custom_topics = ["test-topic"]
 
