@@ -1,13 +1,12 @@
 # Forecasts Data
 
-Research forecast panels/vintages and candidate outputs. No operational Forecast Gold snapshot or daily release schedule was verified.
+Research forecast panels/vintages and candidate outputs. No operational Forecast Gold snapshot or daily release schedule is established by this repository migration.
 
 ## Current implementation
 
-- [data/processed/current_research_forecasts/](../../data/processed/current_research_forecasts/)
-- [data/staging/research/](../../data/staging/research/)
-- [07_Machine_Learning/Inference/](../../07_Machine_Learning/Inference/)
+- [ML inference contracts and adapters](../../07_Machine_Learning/Inference/)
+- [Forecast dataset contracts](../../07_Machine_Learning/Datasets/contracts/)
 
-## Compatibility boundary
+## Runtime data
 
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+Generated forecast and research panels are provisioned under local, Git-ignored data/processed/ and data/staging/research/ trees when those datasets are provisioned. These runtime folders are not part of the tracked repository.

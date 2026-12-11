@@ -1,12 +1,12 @@
 # Silver Storage
 
-Validated/normalized Delta outputs in the cloud lakehouse, plus local Silver development code. No separate local `data/silver/` directory was present during this inventory.
+Validated/normalized Delta outputs in the cloud lakehouse, plus local Silver development code. No separate local data/silver/ directory was present in the repository inventory.
 
 ## Current implementation
 
-- [04_Big_Data_Processing/Silver/spark_silver/](../../04_Big_Data_Processing/Silver/spark_silver/)
+- [Local Silver transformation package](../../04_Big_Data_Processing/Silver/silver/)
 - [Azure Bicep foundation](../../12_Infrastructure_DevOps/Azure/)
 
-## Compatibility boundary
+## Runtime contract
 
-Azure foundation templates are maintained in 12_Infrastructure_DevOps/Azure; Spark lake paths and transformation packages remain in their current runtime locations pending separate migration.
+The Bronze/Silver/Gold paths are resolved through the shared lake-path contract. Runtime Delta data and checkpoints are not stored as tracked source files.

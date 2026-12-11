@@ -1,13 +1,13 @@
 # Bronze
 
-Local/development Bronze streaming. The current cloud Bronze Job uses a dedicated Workspace notebook; a legacy Spark Python Job references a Workspace Spark copy.
+Local/development Bronze streaming code. The cloud Bronze Jobs use dedicated Databricks Workspace notebooks; those deployed notebook paths are independent of this local source tree.
 
 ## Current implementation
 
-- [04_Big_Data_Processing/Bronze/spark_bronze/](../../04_Big_Data_Processing/Bronze/spark_bronze/)
-- [infra/databricks/jobs/bronze_serverless_incremental.json](../../12_Infrastructure_DevOps/Databricks/jobs/bronze_serverless_incremental.json)
-- [infra/databricks/jobs/bronze_stream.json](../../12_Infrastructure_DevOps/Databricks/jobs/bronze_stream.json)
+- [Local Bronze package](./bronze/)
+- [Databricks incremental Bronze Job definition](../../12_Infrastructure_DevOps/Databricks/jobs/bronze_serverless_incremental.json)
+- [Legacy Bronze stream Job definition](../../12_Infrastructure_DevOps/Databricks/jobs/bronze_stream.json)
 
 ## Compatibility boundary
 
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+The local package preserves existing Spark import and checkpoint contracts. A code move here does not update deployed Workspace notebooks; any cloud synchronization requires a separately reviewed release.

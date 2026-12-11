@@ -41,14 +41,18 @@ from pyspark.sql import SparkSession  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SPARK_DIR = PROJECT_ROOT / "spark"
+SILVER_INGESTION_PATH = (
+    PROJECT_ROOT / "04_Big_Data_Processing" / "Silver" / "silver" / "ingestion.py"
+)
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 
 def _load(name, relative):
+    path = relative if isinstance(relative, Path) else SPARK_DIR / relative
     if str(SPARK_DIR) not in sys.path:
         sys.path.insert(0, str(SPARK_DIR))
-    spec = importlib.util.spec_from_file_location(name, SPARK_DIR / relative)
+    spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -72,7 +76,7 @@ def spark():
 
 @pytest.fixture(scope="module")
 def silver():
-    return _load("silver_ingestion_under_test", "silver/ingestion.py")
+    return _load("silver_ingestion_under_test", SILVER_INGESTION_PATH)
 
 
 @pytest.fixture(scope="module")
@@ -1021,7 +1025,7 @@ def test_meteo_fingerprint_includes_authoritative_provider_run_metadata(spark, s
 
 
 def test_silver_dedupe_state_key_preserves_distinct_retrieval_batches(spark):
-    module = _load("silver_ingestion_batch_identity", "silver/ingestion.py")
+    module = _load("silver_ingestion_batch_identity", SILVER_INGESTION_PATH)
     rows = [
         ("aqi:governorate:2026-12-09T00:00:00Z", "p2-hash", "sbr1-batch-a"),
         ("aqi:governorate:2026-12-09T00:00:00Z", "p2-hash", "sbr1-batch-b"),

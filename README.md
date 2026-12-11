@@ -154,7 +154,7 @@ The operational release is **blocked by policy** until all required evidence gat
 | Lakehouse | ADLS Gen2, Delta Lake, Bronze/Silver/Gold |
 | Governance | Unity Catalog |
 | Orchestration | Apache Airflow |
-| Application | Streamlit, FastAPI-based control API |
+| Application | Streamlit, Python HTTP control API |
 | Operational persistence | PostgreSQL |
 | Infrastructure | Docker Compose, Azure Bicep |
 | Quality | Pytest, Ruff, schema/data-contract validation |
@@ -272,8 +272,8 @@ Some optional research scripts require additional dependencies or source credent
 ### Setup
 
 ```cmd
-git clone https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform.git
-cd Egypt-Air-Quality-Intelligence-Platform
+git clone https://github.com/Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform-v2.git
+cd Egypt-Air-Quality-Intelligence-Platform-v2
 copy .env.example .env
 ```
 
@@ -347,7 +347,7 @@ Run style checks:
 
 ```cmd
 ruff check .
-ruff format --check 09_Consumption/Streamlit/
+ruff format --check .
 ```
 
 Validate Compose and Bicep templates:
@@ -357,7 +357,7 @@ docker compose config --quiet
 az bicep build --file 12_Infrastructure_DevOps/Azure/main.bicep --stdout
 ```
 
-The 11 December 2026 local validation on the audit branch completed with **696 passed, 13 skipped, 1 non-blocking warning**. The isolated Linux Spark image completed **22 passed, 5 skipped**, and the separate DWH source-label test completed **1 passed**. Skips include retired legacy Gold tests and PostgreSQL/Spark registry integration tests that require a dedicated disposable test DSN. These results apply to the tested local revision; they do not prove the current GitHub Actions workflow is green. Re-run the suites after code changes and check the matching CI run before merging.
+The 11 December 2026 local validation of this v2 worktree completed with **704 passed, 16 skipped, 1 non-blocking warning**. The isolated Linux Spark worker suite completed **22 passed, 5 skipped**. Skips include retired legacy Gold tests, PostgreSQL/Spark registry integration tests that require a dedicated disposable test DSN, and checks that require git-ignored research datasets or snapshots. These results apply to the validated local revision; they do not prove the GitHub Actions workflow is green. Re-run the suites after code changes and review the matching CI run after publishing.
 
 ## Security and operational guardrails
 
@@ -379,7 +379,7 @@ The 11 December 2026 local validation on the audit branch completed with **696 p
 | [AQI methodology](docs/architecture/AQI_METHODOLOGY_AND_PIPELINE.md) | AQI semantics, data model and publication flow |
 | [Timezone policy](docs/architecture/TIMEZONE_POLICY.md) | Cairo-local reporting and UTC event-time rules |
 | [DWH star schema](docs/architecture/dwh/GOVERNORATE_POLLUTION_STAR_SCHEMA_V1.md) | Monthly analytical model and aggregation rules |
-| [ML workspace guide](07_Machine_Learning/README.md) | Contracts, training, inference, monitoring and release gates |
+| [ML workspace guide](07_Machine_Learning/ML_WORKSPACE_GUIDE.md) | Contracts, training, inference, monitoring and release gates |
 | [Databricks workspace guide](12_Infrastructure_DevOps/Databricks/README.md) | Job definitions, workspace paths and live configuration |
 | [Azure infrastructure guide](12_Infrastructure_DevOps/Azure/README.md) | Bicep modules, deployment switches, drift and readiness |
 | [Scripts index](scripts/README.md) | Audit, builder, validation and operational scripts |

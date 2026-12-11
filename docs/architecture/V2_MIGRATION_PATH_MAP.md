@@ -1,103 +1,94 @@
-# EAQI v2 Repository Migration Map
+# EAQI v2 Repository Architecture and Migration Map
 
 ## Objective
 
-Move the complete, current EAQI codebase into the approved 12-layer repository layout while preserving application behavior, cloud contracts, data lineage, runtime state compatibility, and reproducibility.
+This document records the canonical ownership of application code and runtime contracts in the independent Egypt-Air-Quality-Intelligence-Platform-v2 repository. The migration moves source code and documentation into the approved 12-layer architecture while preserving external contracts and leaving runtime state in place.
 
 ## Snapshot provenance
 
-The v2 staging repository was copied from the working tree of `audit/streamlit-platform-hardening-2026-12-11`, not from `main` alone. The snapshot includes tracked files plus non-ignored local additions and modifications. It intentionally excludes `.git`, local `.env` files/secrets, virtual environments, caches, ignored generated datasets, model binaries, checkpoints, and runtime logs. The source repository has not been modified.
+The v2 repository began as an independent snapshot of the non-ignored working tree from audit/streamlit-platform-hardening-2026-12-11. Local Git history is independent of the original repository. Local environment files, credentials, ignored datasets, model binaries, caches and runtime data were excluded. The original repository and its restored main branch were not changed.
 
-## Target placement map
+## Canonical ownership map
 
-| Current source path | Target path | Notes / dependencies |
+| Layer | Canonical location | Responsibilities |
 |---|---|---|
-| `ingestion/` | `02_Data_Ingestion/Collectors/ingestion/` | COMPLETED: source package physically moved; Compose mounts, Docker COPY paths, CI dependencies, maintenance scripts and active docs updated. A temporary root `ingestion` import shim preserves existing Python imports until downstream consumers are migrated. |
-| `ingestion/producers/` and producer entry points | `02_Data_Ingestion/Producers/` | Keep shared ingestion utilities with the package; avoid duplicate producer implementations. |
-| `ingestion/sources/`, source clients and adapters | `01_Data_Sources/<provider>/` and `02_Data_Ingestion/Source_Adapters/` | Separate provider metadata/contracts from executable adapters; do not duplicate clients. |
-| Kafka transport configuration and security | `03_Data_Transport/Kafka/` and `03_Data_Transport/Security/` | Broker runtime remains configured through Compose; update mounts and certificates paths. |
-| Event Hubs configuration | `03_Data_Transport/Azure_Event_Hubs/` | Keep secret values out of Git; preserve managed identity and namespace contracts. |
-| `spark/bronze/` | `04_Big_Data_Processing/Bronze/bronze/` | COMPLETED locally; import namespace preserved. Reconcile local and Workspace copies before syncing. |
-| `spark/silver/` | `04_Big_Data_Processing/Silver/silver/` | COMPLETED locally; preserve checkpoint names, schemas, deduplication keys, and watermark semantics. |
-| Spark Gold jobs / AQI logic | `04_Big_Data_Processing/Gold/` | Map only actual production logic; research-only prototypes remain explicitly labeled. |
-| `spark/dwh/` and warehouse models | `04_Big_Data_Processing/DWH/dwh/` | COMPLETED locally; distinguish production DWH assets from prototypes and PostgreSQL OLTP. |
-| `spark/*.py` and `spark/jobs/` | `04_Big_Data_Processing/Shared_Components/spark/` and `spark_jobs/` | COMPLETED locally; imports, Docker sources and tests updated. |
-| `airflow/` | `05_Orchestration/Airflow/` | Update DAG discovery, Docker mounts, image build context, and deployment paths. |
-| `data/` runtime assets | `06_Lakehouse_Storage/` | Split Bronze/Silver/Analytics/Forecasts/Contracts; generated data remains external/local, not committed by default. |
-| `07_Machine_Learning/Datasets/contracts/` | `07_Machine_Learning/Datasets/contracts/` | COMPLETED locally; versioned contracts preserved. |
-| `07_Machine_Learning/Evaluation/` | `07_Machine_Learning/Evaluation/` | COMPLETED locally; research and validation scripts preserved. |
-| `07_Machine_Learning/Training/` | `07_Machine_Learning/Training/` | COMPLETED locally; release gates and approval records preserved. |
-| `07_Machine_Learning/Inference/` | `07_Machine_Learning/Inference/` | COMPLETED locally; import namespace preserved. |
-| `07_Machine_Learning/Evaluation/monitoring/` | `07_Machine_Learning/Evaluation/monitoring/` | COMPLETED locally; ML monitoring remains distinct from platform monitoring. |
-| `07_Machine_Learning/requirements.txt` and `07_Machine_Learning/README.md` | `07_Machine_Learning/` | COMPLETED locally. |
-| AQI calculations and aggregation scripts | `08_Analytics/` | Move reusable logic, not every one-off audit script; preserve script entry points until callers migrate. |
-| `streamlit/` | `09_Consumption/Streamlit/` | COMPLETED: Compose bind mounts, Dockerfile COPY sources, CI formatting path, active docs, ML consumer contract and regression-test path updated. |
-| `control_api/` | `09_Consumption/APIs/control_api/` | COMPLETED: Docker Compose build context, developer bind mount, source-control configuration script, API tests and root navigation updated. |
-| `monitoring/notifications/` | `10_Notifications/notifications/` | COMPLETED: notification workers separated; Docker image preserves the `monitoring.notifications` runtime namespace. |
-| Remaining `monitoring/` | `11_Monitoring_Quality/monitoring/` | COMPLETED: Compose/Docker/CI/test imports and current architecture paths updated. |
-| `infra/azure/` | `12_Infrastructure_DevOps/Azure/` | COMPLETED: Bicep module-relative references preserved; CI, root docs, approved architecture and layer navigation updated. |
-| `infra/databricks/` | `12_Infrastructure_DevOps/Databricks/` | COMPLETED: local JSON/job maintenance script paths and active docs updated; Workspace notebook paths and job IDs deliberately unchanged. |
-| `infra/docker/` | `12_Infrastructure_DevOps/Docker/` | COMPLETED: all Compose dockerfile paths, test contracts and active documentation updated; root Compose entry points intentionally remain at root. |
-| `.github/workflows/` | `12_Infrastructure_DevOps/CI_CD/` | GitHub Actions requires workflows under root `.github/workflows`; retain this mandatory GitHub path and document it in the CI/CD layer. |
-| `postgres/` | `12_Infrastructure_DevOps/PostgreSQL/` | COMPLETED: OLTP schema/bootstrap/migrations, Compose mounts, Docker dependencies, scripts, tests and active docs updated. PostgreSQL OLAP remains retired; DWH stays Databricks Delta. |
-| `testing/` and `postgres/tests/` | root `tests/` and `tests/postgres/` | COMPLETED: suites moved; pytest, Compose overlays, developer mounts, maintenance scripts and active navigation paths updated. Historical dated evidence keeps its original paths as historical records. |
+| 01 Data Sources | 01_Data_Sources/Registry/ and provider folders | Governed source catalog, source IDs, provider documentation and source contracts. |
+| 02 Data Ingestion | 02_Data_Ingestion/Collectors/ingestion/ and 02_Data_Ingestion/Source_Adapters/ | Collection pipelines, backfills, normalization, lineage, provider HTTP clients and ingestion-side publishers. |
+| 03 Data Transport | 03_Data_Transport/Kafka/, 03_Data_Transport/Azure_Event_Hubs/, 03_Data_Transport/Security/ | Kafka producer/consumer, transport documentation and shared authentication/security helpers. |
+| 04 Big Data Processing | 04_Big_Data_Processing/{Bronze,Silver,Gold,DWH,Shared_Components}/ | Spark Bronze/Silver pipelines, DWH helpers, Gold publication and common Spark/lake utilities. |
+| 05 Orchestration | 05_Orchestration/Airflow/ | Airflow DAGs, configuration and orchestration dependency manifests. |
+| 06 Lakehouse Storage | 06_Lakehouse_Storage/ | Layer navigation, source intake templates, schemas and data contracts; runtime data and checkpoint locations are separate. |
+| 07 Machine Learning | 07_Machine_Learning/{Datasets,Feature_Engineering,Training,Evaluation,Inference}/ | Dataset qualification, feature construction, model training/evaluation, inference contracts and release gates. |
+| 08 Analytics | 08_Analytics/{AQI_Analytics,Aggregations,Reports}/ | AQI snapshot export, rankings, CAMS EAC4 analytics and downstream analytical reports. |
+| 09 Consumption | 09_Consumption/{Streamlit,APIs,Dashboards}/ | Streamlit consumer dashboards and internal platform control API. |
+| 10 Notifications | 10_Notifications/notifications/ | Notification delivery and notification worker. |
+| 11 Monitoring & Quality | 11_Monitoring_Quality/ | Platform health, monitoring, logging, data-quality rules and validation. |
+| 12 Infrastructure & DevOps | 12_Infrastructure_DevOps/{Azure,Databricks,Docker,CI_CD,Deployment,PostgreSQL}/ | IaC, Databricks job configuration, Docker runtime definitions, CI/CD documentation and operational PostgreSQL infrastructure. |
 
-## Non-negotiable compatibility constraints
+Root-level entry points remain intentionally at the repository root: .github/workflows/, root docker-compose*.yml files, pytest.ini, Ruff configuration, scripts/, tests/, docs/ and README.md.
 
-1. GitHub Actions workflow definitions must remain under `.github/workflows/`; the requested `12_Infrastructure_DevOps/CI_CD/` is their documentation/configuration home, not a replacement for GitHub's required path.
-2. Do not move or rename active Bronze/Silver checkpoints until checkpoint schema and state compatibility are proven.
-3. Reconcile local Spark code against Databricks Workspace code before any cloud upload or job-path change.
-4. Preserve Azure resource identifiers, Event Hubs consumer groups, table names, Delta locations, DWH contracts, and Airflow DAG IDs unless a separately reviewed migration changes them.
-5. Never commit `.env`, credentials, certificates, tokens, local databases, model binaries, or generated runtime datasets by default.
-6. Keep OLTP PostgreSQL separate from the analytical warehouse. The folder name `DWH` must not imply that operational tables are warehouse facts/dimensions.
-7. Avoid a permanent duplicate source tree. Temporary compatibility shims must have an owner, tests, and a removal condition. The ingestion shim is owned by the v2 migration; remove it only after all application imports, Airflow DAGs, maintenance scripts, test imports, and container runtime paths have been migrated to the new package namespace.
+## Important physical moves completed
 
-## Migration sequence
+| Previous ownership/path | Canonical path | Compatibility and constraints |
+|---|---|---|
+| ingestion/ | 02_Data_Ingestion/Collectors/ingestion/ | Root ingestion namespace retained for older imports. |
+| Source catalog and registry modules | 01_Data_Sources/Registry/ | ingestion.sources resolves the new registry path. |
+| OpenAQ/Open-Meteo provider clients | 02_Data_Ingestion/Source_Adapters/ | Legacy adapter imports remain compatible. |
+| Kafka producer/consumer clients | 03_Data_Transport/Kafka/ | Existing topics, keys, schemas and consumer-group behavior retained. |
+| Common Kafka/Event Hubs security helper | 03_Data_Transport/Security/ | Authentication behavior retained. |
+| Bronze/Silver/DWH and shared Spark modules | 04_Big_Data_Processing/ | spark.* namespace routes callers to the canonical packages. |
+| Airflow DAGs and requirements | 05_Orchestration/Airflow/ | DAG IDs/task IDs and container runtime destinations retained. |
+| Official station intake templates and raw placeholder | 06_Lakehouse_Storage/ | No generated or ignored runtime datasets/checkpoints moved. |
+| ML packages and contracts | 07_Machine_Learning/ | Legacy ml.* paths retained. Feature modules live in Feature_Engineering/; former ml.evaluation.* imports alias the canonical implementations. |
+| Gold publishers | 04_Big_Data_Processing/Gold/ | Hourly AQI and monthly PM2.5 products remain separate. |
+| Snapshot exporters and analytics | 08_Analytics/ | scripts/run_cams_analytics.py remains a compatibility launcher. |
+| Streamlit dashboard | 09_Consumption/Streamlit/ | Pages, UI, product snapshots and app behavior retained. |
+| Platform control API | 09_Consumption/APIs/control_api/ | API auth and allowlisted service-control contracts retained. |
+| Notification code | 10_Notifications/notifications/ | Monitoring image assembles its expected runtime import path without duplicating the source package. |
+| Monitoring package | 11_Monitoring_Quality/monitoring/ | Runtime repository and operational monitoring contracts retained. |
+| Azure Bicep, Databricks Jobs, Dockerfiles, PostgreSQL OLTP | 12_Infrastructure_DevOps/ | Relative module references and Compose build contexts reviewed. OLTP remains operational-only, separate from DWH. |
 
-1. Establish the clean v2 baseline and inventory every path dependency.
-2. Migrate one subsystem at a time, with path rewrites and compatibility tests in the same commit.
-3. Validate Python imports, unit tests, lint, Docker builds, Compose config, service health, and application HTTP endpoints after each subsystem.
-4. Validate Azure/Databricks integrations separately; local tests do not prove cloud execution.
-5. Run a full source-to-dashboard end-to-end acceptance test and recovery/rollback drill.
-6. Only after sign-off, publish the v2 repository as canonical and archive the legacy repository. Do not delete the legacy repository as part of the migration.
+## Compatibility namespaces
 
-## Current status
+- ingestion.* resolves to 02_Data_Ingestion/Collectors/ingestion/.
+- spark.* resolves to Bronze, Silver, DWH and shared modules under 04_Big_Data_Processing/.
+- ml.* resolves to the packages under 07_Machine_Learning/.
+- ml.feature_engineering.* is the canonical import surface for feature-engineering code. Former ml.evaluation.multisource_asof_join and ml.evaluation.build_eac4_research_feature_candidate imports are thin aliases.
+- scripts/run_cams_analytics.py forwards to 08_Analytics/Aggregations/run_cams_analytics.py.
 
-- [x] New local v2 staging directory created.
-- [x] Snapshot copied from the complete non-ignored working tree, including uncommitted work.
-- [x] Original working tree left untouched.
-- [x] Local secrets, virtual environments, caches, and ignored runtime artifacts excluded.
-- [x] Clean-checkout test corrected to skip the optional research-artifact integration check when its ignored local artifacts are not provisioned.
-- [x] Test subsystem migrated: all executable test suites consolidated from `testing/` and `postgres/tests/` into `tests/` and `tests/postgres/`; active configuration and references updated.
-- [x] Control API migrated from `control_api/` to `09_Consumption/APIs/control_api/`; Compose build context, developer mount, maintenance script and regression tests updated.
-- [x] Streamlit applications migrated from `streamlit/` to `09_Consumption/Streamlit/`; Dockerfile COPY paths, Compose bind mounts, CI, tests and active navigation updated.
-- [x] Azure Bicep, Docker, Databricks job definitions, Airflow orchestration, PostgreSQL OLTP infrastructure, and monitoring/notifications physically migrated into their approved layers.
-- [x] Ingestion package physically moved to `02_Data_Ingestion/Collectors/ingestion/`; runtime package imports preserved by a temporary compatibility shim.
-- [x] Spark Bronze, Silver, DWH, shared helpers and Spark jobs physically moved into their approved layers; legacy `spark.*` imports preserved by a tested namespace shim.
-- [ ] Machine Learning package migration and dependency/path rewrites.
-- [ ] Remaining runtime subsystem migrations and path rewrites.
-- [ ] Full local Docker and application validation on the migrated layout.
-- [ ] Azure/Databricks validation on the migrated layout.
-- [ ] End-to-end acceptance and production approval.
-- [ ] Legacy repository archival.
+Compatibility shims are intentionally narrow and covered by regression tests. New code should import from canonical ownership paths wherever possible.
 
+## Runtime paths and storage boundaries
 
-## Source adapters and transport relocation (2026-12-11)
-- ingestion/openaq/client.py -> 02_Data_Ingestion/Source_Adapters/openaq/client.py
-- ingestion/open_meteo_air_quality/client.py -> 02_Data_Ingestion/Source_Adapters/open_meteo_air_quality/client.py
-- ingestion/open_meteo_weather/client.py -> 02_Data_Ingestion/Source_Adapters/open_meteo_weather/client.py
-- ingestion/sources catalog and runtime registry -> 01_Data_Sources/Registry/
-- ingestion/producers/kafka_producer.py -> 03_Data_Transport/Kafka/producer.py
-- ingestion/consumers/kafka_consumer.py -> 03_Data_Transport/Kafka/consumer.py
-- ingestion/config/kafka_security.py -> 03_Data_Transport/Security/kafka_security.py
-- Legacy ingestion.* module imports remain available through module aliases.
+06_Lakehouse_Storage/ documents the lakehouse architecture and owns tracked data contracts/templates. Active Spark path resolution remains in 04_Big_Data_Processing/Shared_Components/spark/lake_paths.py because Bronze, Silver, containers and Databricks jobs import it. The helper resolves local layer paths or explicit Azure layer URIs and keeps checkpoints on a dedicated checkpoint URI.
 
+Generated datasets, snapshots, Delta files, checkpoints, local logs and research/model artifacts remain in their existing ignored runtime paths. Their absence from a clean clone is expected. They must not be moved as a side effect of repository reorganization.
 
-## Gold and analytics product relocation (2026-12-11)
-- scripts/publish_governorate_aqi_gold.py -> 04_Big_Data_Processing/Gold/AQI/publish_governorate_aqi_gold.py.
-- scripts/publish_governorate_monthly_gold.py -> 04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py.
-- scripts/export_governorate_aqi_snapshot.py -> 08_Analytics/AQI_Analytics/export_governorate_aqi_snapshot.py.
-- scripts/export_governorate_ranking_snapshot.py -> 08_Analytics/Aggregations/export_governorate_ranking_snapshot.py.
-- scripts/export_cams_eac4_gold_snapshot.py -> 08_Analytics/Aggregations/export_cams_eac4_gold_snapshot.py.
-- scripts/run_cams_analytics.py -> 08_Analytics/Aggregations/run_cams_analytics.py; the old CLI path remains a forwarding launcher.
-- Local source moves do not alter Databricks Workspace paths, Job IDs, payloads, schemas, Delta locations or checkpoints.
+## External contracts deliberately preserved
+
+- Source IDs, source registry semantics, provider adapter behavior and provenance contracts.
+- Kafka topic names, message schemas, keys, consumer groups, SASL/TLS and Event Hubs authentication behavior.
+- Bronze/Silver deduplication keys, record/fingerprint identity, watermarking and checkpoint paths.
+- Delta table locations, Unity Catalog identifiers, Gold product grains, schemas and publication manifests.
+- DWH/OLTP separation: PostgreSQL stores operational records and metadata; analytical warehouse products remain in Databricks/Delta.
+- Streamlit snapshot names, contracts, consumer paths and page entry points.
+- Databricks Workspace notebook paths, live Job IDs, job schedules, cloud storage locations and deployed workspace copies.
+
+A local source-file move does not update a Databricks Workspace notebook or live Job. Cloud sync/deployment is a separately reviewed operation.
+
+## Validation performed on the current local v2 worktree
+
+- Full Windows pytest suite: 704 passed, 16 skipped, 1 non-blocking warning.
+- Isolated Linux Spark-worker integration: 22 passed, 5 skipped.
+- Ruff lint and full formatting checks passed; Python compileall passed.
+- Tracked JSON/YAML syntax and active Markdown relative links passed.
+- All 12 architecture layers exist; no tracked secret-like paths were found; .env is Git-ignored.
+- Main, developer and Spark-test Compose configurations validate.
+- Airflow, Notification Worker, Spark, Streamlit and Streamlit Operations Docker images build successfully.
+- Streamlit and Control API local smoke tests passed.
+
+See MIGRATION_STATUS.md for the validation scope, expected skips, non-blocking warning and remaining operational gates.
+
+## Explicit non-goals of this migration
+
+No Azure or Databricks deployment, workspace synchronization, job run, resource mutation, storage move, PostgreSQL migration, production-volume operation, model training, model approval or forecast release was performed. The repository migration does not resolve regional Databricks quota/default-compute-size warnings or production security/networking gaps.

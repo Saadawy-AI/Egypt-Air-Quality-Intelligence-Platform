@@ -1,4 +1,4 @@
-name: egypt-air-quality
+name: egypt-air-quality-v2-spark-tests
 
 services:
   spark-tests:
@@ -16,7 +16,7 @@ services:
       SPARK_LOCAL_IP: 127.0.0.1
       PYTHONPATH: /workspace:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
     volumes:
-      - ./spark:/workspace/spark:ro
+      - ./01_Data_Sources/Registry:/workspace/01_Data_Sources/Registry:ro
       - ./02_Data_Ingestion/Collectors/ingestion:/workspace/ingestion:ro
       - ./tests:/workspace/tests:ro
       - ./pytest.ini:/workspace/pytest.ini:ro

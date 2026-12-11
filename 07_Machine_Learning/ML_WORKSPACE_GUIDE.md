@@ -35,7 +35,8 @@ Maximum complete output: 27 × 5 × 3 × 2 = **810 values** per batch. Only comp
 - monitoring/forecast_monitoring.py: PSI/missingness drift and quality-gated evaluation.
 - training/training_gate.py: release-approval gate.
 - training/train_noaa_gfs_eac4_emulation_research.py: research-only NOAA-to-EAC4 emulator training.
-- evaluation/multisource_asof_join.py: canonical point-in-time join implementation.
+- Feature_Engineering/multisource_asof_join.py: canonical point-in-time join implementation.
+- Feature_Engineering/build_eac4_research_feature_candidate.py: retrospective research-only feature builder.
 - evaluation/source_vintage_contract.py: source-vintage metadata validation.
 
 ## Five-day 26-governorate research model (2026-12-10)

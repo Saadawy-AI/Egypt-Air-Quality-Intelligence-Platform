@@ -1,12 +1,10 @@
 # Data Quality
 
-Provider/source checks, schema and business-contract tests.
+Provider/source checks, schema validation and business-contract tests.
 
 ## Current implementation
 
-- [ingestion/processors/](../../ingestion/processors/)
-- [testing/unit/](../../tests/unit/)
+- [Ingestion schema processors](../../02_Data_Ingestion/Collectors/ingestion/processors/)
+- [Unit and contract tests](../../tests/unit/)
 
-## Compatibility boundary
-
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+Source-specific and runtime data checks may require local datasets or isolated infrastructure that are not included in a clean clone.

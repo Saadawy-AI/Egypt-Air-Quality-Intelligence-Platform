@@ -1,13 +1,13 @@
 # Bronze Storage
 
-Raw/landed Delta and local Bronze development data; runtime files are not committed.
+Raw/landed Delta and local Bronze development storage. Runtime files are not committed.
 
 ## Current implementation
 
-- [data/bronze/](../../data/bronze/)
-- [04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/lake_paths.py](../../04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/lake_paths.py)
+- [Tracked raw-storage placeholder](./raw/)
+- [Lake path and storage-mode contracts](../../04_Big_Data_Processing/Shared_Components/spark/lake_paths.py)
 - [Azure Bicep foundation](../../12_Infrastructure_DevOps/Azure/)
 
-## Compatibility boundary
+## Runtime contract
 
-Azure foundation templates are maintained in 12_Infrastructure_DevOps/Azure; Spark lake paths and transformation packages remain in their current runtime locations pending separate migration.
+Local development defaults to /opt/project-data/bronze. Azure deployments use an explicit BRONZE_BASE_URI; checkpoints use a separate CHECKPOINT_BASE_URI. Runtime data is not moved or committed as part of the repository layout migration.

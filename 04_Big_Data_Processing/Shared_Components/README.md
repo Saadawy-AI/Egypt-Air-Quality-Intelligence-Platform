@@ -1,13 +1,13 @@
 # Shared Components
 
-Spark lake paths, storage adapters and security modules used by Docker; selected copies also exist in the Databricks Workspace.
+Shared Spark lake-path, storage and Kafka security helpers used by local containers and selected Databricks jobs.
 
 ## Current implementation
 
-- [04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/lake_paths.py](../../04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/lake_paths.py)
-- [04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/storage.py](../../04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/storage.py)
-- [04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/kafka_security.py](../../04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/kafka_security.py)
+- [Lake path contracts](./spark/lake_paths.py)
+- [Storage adapters](./spark/storage.py)
+- [Kafka security helper](./spark/kafka_security.py)
 
 ## Compatibility boundary
 
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+The legacy spark.* import namespace is retained. Selected copies also exist in the Databricks Workspace; changes to local files do not synchronize those copies.

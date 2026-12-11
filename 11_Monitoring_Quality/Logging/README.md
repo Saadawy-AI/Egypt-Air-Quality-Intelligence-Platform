@@ -4,10 +4,7 @@ Application and pipeline logging configuration. Generated runtime logs stay outs
 
 ## Current implementation
 
-- [ingestion/utils/logger.py](../../ingestion/utils/logger.py)
-- [airflow/logs/](../../05_Orchestration/Airflow/logs/)
-- [logs/](../../logs/)
+- [Shared ingestion logger](../../02_Data_Ingestion/Collectors/ingestion/utils/logger.py)
+- [Airflow orchestration and runtime configuration](../../05_Orchestration/Airflow/)
 
-## Compatibility boundary
-
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+Container log volumes and local data/logs/ outputs are runtime artifacts. They are intentionally ignored by Git and are not required to be present in a source checkout.
