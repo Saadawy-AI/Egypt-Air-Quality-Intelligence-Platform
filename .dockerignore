@@ -29,3 +29,6 @@ replay_pid*.log
 
 # Validated snapshots are bind-mounted into consumer containers, not baked into images.
 06_Lakehouse_Storage/Analytics_Data/
+
+# Research model artifacts are provided by controlled bind mounts, not image layers.
+07_Machine_Learning/Models/
