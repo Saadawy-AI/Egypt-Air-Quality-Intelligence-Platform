@@ -571,7 +571,7 @@ services:
     volumes:
       - ./05_Orchestration/Airflow/logs:/opt/airflow/logs
       - ./05_Orchestration/Airflow/dags:/opt/airflow/dags:ro
-      - ./data/analytics:/opt/eaqi-analytics
+      - ./06_Lakehouse_Storage/Analytics_Data:/opt/eaqi-analytics
       - ./data/kafka-certs:/etc/kafka/secrets:ro
     depends_on:
       airflow-init:
@@ -681,6 +681,7 @@ services:
     volumes:
       - ./06_Lakehouse_Storage/Analytics_Data:/opt/eaqi-analytics:ro
       - ./09_Consumption/Streamlit/ui.py:/app/ui.py:ro
+      - ./09_Consumption/Streamlit/.streamlit/config.toml:/app/.streamlit/config.toml:ro
       - ./09_Consumption/Streamlit/pages/01_AQI_Monitoring.py:/app/pages/01_AQI_Monitoring.py:ro
       - ./09_Consumption/Streamlit/pages/02_CAMS_EAC4_Reanalysis.py:/app/pages/02_CAMS_EAC4_Reanalysis.py:ro
       - ./09_Consumption/Streamlit/pages/03_Cross_Source_Analytics.py:/app/pages/03_Cross_Source_Analytics.py:ro
