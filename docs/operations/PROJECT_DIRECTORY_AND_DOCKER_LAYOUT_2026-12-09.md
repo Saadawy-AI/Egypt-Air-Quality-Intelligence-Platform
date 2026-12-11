@@ -2,11 +2,11 @@
 
 ## Single project root
 
-The only working project root is:
+The canonical V2 working project root is:
 
-`D:\Projects\egypt_air_quality\Egypt-Air-Quality-Intelligence-Platform`
+`D:\Projects\egypt_air_quality\Egypt-Air-Quality-Intelligence-Platform-v2`
 
-EAQI-specific scratch files formerly stored beside the repository were moved into `archive/maintenance_workspace_20261209/`. No other project directories were modified.
+The former `Egypt-Air-Quality-Intelligence-Platform` checkout is retired from the active runtime. V2 owns the Docker Compose project, local environment files, source mounts, and all active containers. Keep the old checkout only as an offline backup until the V2 cutover is accepted.
 
 ## Directory conventions
 
