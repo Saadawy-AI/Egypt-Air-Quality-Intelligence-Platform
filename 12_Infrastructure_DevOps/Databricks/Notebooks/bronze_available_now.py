@@ -1,3 +1,4 @@
+# ruff: noqa: F821  # spark and dbutils are injected by Databricks notebooks.
 # Databricks notebook source
 # EAQI Bronze Serverless AvailableNow: Event Hubs -> ADLS Gen2 Parquet.
 # Keep this source in Git and deploy it to /Shared/eaqi/notebooks/bronze_available_now.

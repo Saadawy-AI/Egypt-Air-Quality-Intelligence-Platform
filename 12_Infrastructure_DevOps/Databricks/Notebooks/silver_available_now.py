@@ -1,3 +1,4 @@
+# ruff: noqa: F821  # spark and dbutils are injected by Databricks notebooks.
 # Databricks notebook source
 # EAQI Silver Serverless AvailableNow: validate and persist Bronze occurrences.
 # Canonical source for /Shared/eaqi/notebooks/silver_available_now.
