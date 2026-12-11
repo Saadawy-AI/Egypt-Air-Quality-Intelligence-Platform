@@ -114,4 +114,4 @@ jobs:
           inlineScript: |
             az version
             az bicep install
-            az bicep build --file infra/azure/main.bicep --stdout > /dev/null
+            az bicep build --file 12_Infrastructure_DevOps/Azure/main.bicep --stdout > /dev/null

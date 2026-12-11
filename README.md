@@ -245,11 +245,11 @@ The local JSON files in `infra/databricks/jobs/` are maintained deployment/confi
 
 ### Azure Infrastructure as Code status
 
-`infra/azure/` contains an initial Bicep foundation. Deployment switches default to `false`; it is not a complete production landing zone. Private endpoints/DNS, Databricks network injection, workload identity bindings, full Key Vault RBAC/rotation, Container Apps application deployment, and end-to-end disaster-recovery validation remain open architecture/security work.
+`12_Infrastructure_DevOps/Azure/` contains an initial Bicep foundation. Deployment switches default to `false`; it is not a complete production landing zone. Private endpoints/DNS, Databricks network injection, workload identity bindings, full Key Vault RBAC/rotation, Container Apps application deployment, and end-to-end disaster-recovery validation remain open architecture/security work.
 
 The previous portal warning about reduced default Databricks compute size is **not resolved by the resource inventory**. A current regional quota/compute-startup investigation is still required. No compute, SQL Warehouse, or Databricks Job was started during this repository review.
 
-See [Azure infrastructure notes](infra/azure/README.md), [Databricks job/workspace notes](infra/databricks/README.md), and the [project runtime map](docs/PROJECT_MAP.md).
+See [Azure infrastructure notes](12_Infrastructure_DevOps/Azure/README.md), [Databricks job/workspace notes](infra/databricks/README.md), and the [project runtime map](docs/PROJECT_MAP.md).
 
 ## Local development
 
@@ -347,7 +347,7 @@ Validate Compose and Bicep templates:
 
 ```cmd
 docker compose config --quiet
-az bicep build --file infra/azure/main.bicep --stdout
+az bicep build --file 12_Infrastructure_DevOps/Azure/main.bicep --stdout
 ```
 
 The 11 December 2026 local validation on the audit branch completed with **696 passed, 13 skipped, 1 non-blocking warning**. The isolated Linux Spark image completed **22 passed, 5 skipped**, and the separate DWH source-label test completed **1 passed**. Skips include retired legacy Gold tests and PostgreSQL/Spark registry integration tests that require a dedicated disposable test DSN. These results apply to the tested local revision; they do not prove the current GitHub Actions workflow is green. Re-run the suites after code changes and check the matching CI run before merging.
@@ -374,7 +374,7 @@ The 11 December 2026 local validation on the audit branch completed with **696 p
 | [DWH star schema](docs/architecture/dwh/GOVERNORATE_POLLUTION_STAR_SCHEMA_V1.md) | Monthly analytical model and aggregation rules |
 | [ML workspace guide](ml/README.md) | Contracts, training, inference, monitoring and release gates |
 | [Databricks workspace guide](infra/databricks/README.md) | Job definitions, workspace paths and live configuration |
-| [Azure infrastructure guide](infra/azure/README.md) | Bicep modules, deployment switches, drift and readiness |
+| [Azure infrastructure guide](12_Infrastructure_DevOps/Azure/README.md) | Bicep modules, deployment switches, drift and readiness |
 | [Scripts index](scripts/README.md) | Audit, builder, validation and operational scripts |
 | [Evidence index](docs/reports/README.md) | Dated audits, source qualification and research reports |
 

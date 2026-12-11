@@ -4,10 +4,10 @@ Cloud Kafka-compatible event transport provisioned through Azure and used by Air
 
 ## Current implementation
 
-- [infra/azure/](../../infra/azure/)
+- [Azure Bicep foundation](../../12_Infrastructure_DevOps/Azure/)
 - [airflow/dags/eaqi_databricks_data_pipeline.py](../../airflow/dags/eaqi_databricks_data_pipeline.py)
 - [ingestion/config/](../../ingestion/config/)
 
 ## Compatibility boundary
 
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+Azure Event Hubs infrastructure definitions are maintained in 12_Infrastructure_DevOps/Azure. Runtime client configuration remains under ingestion/config until that subsystem is migrated.

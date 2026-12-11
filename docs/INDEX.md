@@ -57,4 +57,4 @@ Use this index as the entry point for the active architecture, implementation gu
 
 ## Infrastructure
 
-- [Azure Bicep and deployment guardrails](../infra/azure/README.md)
+- [Azure Bicep and deployment guardrails](../12_Infrastructure_DevOps/Azure/README.md)

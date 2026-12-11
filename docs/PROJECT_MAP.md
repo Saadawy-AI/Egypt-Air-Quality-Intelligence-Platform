@@ -56,7 +56,7 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 | ml/inference/ | Forecast product validation and gated snapshot publication | Published Forecast Gold requires separate approval |
 | ml/monitoring/ | Drift, performance and retraining recommendation calculations | Monitoring code does not automatically retrain |
 | 09_Consumption/Streamlit/ | Analytics, AQI, operations, research and forecast UI | Forecast UI consumes an approved snapshot; it does not run a research model |
-| infra/azure/ | Azure Bicep foundation | Deployment flags default to false; network topology is incomplete |
+| 12_Infrastructure_DevOps/Azure/ | Azure Bicep foundation | Deployment flags default to false; network topology is incomplete |
 | infra/databricks/jobs/ | Local Databricks Jobs API JSON definitions | Not proof every JSON file is currently deployed |
 | scripts/ | Audits, builders, validators, research runners and maintenance tools | Read arguments and side effects before execution |
 | data/ | Local snapshots, cached datasets, research panels and staging | Data snapshots/manifests are not disposable build output |
@@ -94,7 +94,7 @@ The authenticated identity is a workspace admin but not an account admin; the ac
 - Databricks workspace ARM provisioning success does not prove every workspace service, identity, catalog attachment, quota, or job is ready.
 - The regional quota required to explain the portal's reduced-default-compute warning remains unverified. The ARM resource inventory confirms workspace provisioning only; it does not establish the available compute quota or successful cluster/serverless startup.
 - The local Bicep template differs from the inspected live resources: it declares four lake filesystems (live also has research), four Event Hubs with 3 partitions/7-day retention (live has three with 4 partitions/1-day retention), public networking disabled by default (live Storage/Event Hubs/Key Vault report enabled), and Premium as Event Hubs default (live uses Standard). These are recorded configuration drift, not an instruction to redeploy.
-- The Bicep template compiles, but private endpoints, private DNS, identity bindings, and other production topology gaps remain documented in infra/azure/README.md.
+- The Bicep template compiles, but private endpoints, private DNS, identity bindings, and other production topology gaps remain documented in 12_Infrastructure_DevOps/Azure/README.md.
 
 ## 4. Databricks and Airflow dependency map
 

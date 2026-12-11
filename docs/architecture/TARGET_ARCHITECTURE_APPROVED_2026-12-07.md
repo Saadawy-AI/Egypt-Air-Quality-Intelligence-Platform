@@ -108,7 +108,7 @@ Do not enable scheduled DWH publishing until the Airflow identity path is valida
 
 ## 6. Azure infrastructure as code
 
-infra/azure/main.bicep is a subscription-scope template. It creates a shared platform resource group and, when explicitly enabled, one isolated operational OLTP resource group. It does not provision PostgreSQL OLAP.
+12_Infrastructure_DevOps/Azure/main.bicep is a subscription-scope template. It creates a shared platform resource group and, when explicitly enabled, one isolated operational OLTP resource group. It does not provision PostgreSQL OLAP.
 
 The PostgreSQL module is instantiated once for egypt_air_operations. The Databricks platform module defines the workspace and Access Connector. Deployment switches default to false.
 
@@ -149,4 +149,4 @@ The local Spark Silver container is currently exited from an earlier run; the pu
 - docs/architecture/dwh/GOVERNORATE_POLLUTION_STAR_SCHEMA_V1.md
 - docs/architecture/gold_domain_contract_v1.yaml
 - docs/architecture/OLTP_OLAP_SEPARATION.md (superseded historical design)
-- infra/azure/README.md
+- 12_Infrastructure_DevOps/Azure/README.md

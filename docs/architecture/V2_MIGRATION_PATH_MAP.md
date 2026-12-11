@@ -30,7 +30,7 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 | `control_api/` | `09_Consumption/APIs/control_api/` | COMPLETED: Docker Compose build context, developer bind mount, source-control configuration script, API tests and root navigation updated. |
 | `monitoring/notifications/` | `10_Notifications/` | Keep notification worker and platform collector responsibilities distinct. |
 | Remaining `monitoring/` | `11_Monitoring_Quality/` | Separate quality, pipeline health, logging, and validation modules. |
-| `infra/azure/` | `12_Infrastructure_DevOps/Azure/` | Update deployment scripts and IaC references. |
+| `infra/azure/` | `12_Infrastructure_DevOps/Azure/` | COMPLETED: Bicep module-relative references preserved; CI, root docs, approved architecture and layer navigation updated. |
 | `infra/databricks/` | `12_Infrastructure_DevOps/Databricks/` | Keep workspace notebook paths and job IDs distinct from local repository paths. |
 | `infra/docker/` and root Compose files | `12_Infrastructure_DevOps/Docker/` | Compose entry-point strategy must be selected and tested; root convenience wrappers may be retained temporarily. |
 | `.github/workflows/` | `12_Infrastructure_DevOps/CI_CD/` | GitHub Actions requires workflows under root `.github/workflows`; retain this mandatory GitHub path and document it in the CI/CD layer. |

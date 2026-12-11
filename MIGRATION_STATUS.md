@@ -37,6 +37,12 @@
 - Added `09_Consumption/Streamlit` to pytest's import path. The third-party `streamlit` package remains unshadowed.
 - Updated the daily forecast publisher to import its app helper from the new location.
 
+## Completed physical migration: Azure Bicep foundation
+
+- Moved `infra/azure/` to `12_Infrastructure_DevOps/Azure/`, preserving relative Bicep module references and the detailed Azure README.
+- Updated CI Bicep compilation path, root README commands/links, docs index/project map, approved target-architecture path, and related layer navigation.
+- No Azure deployment, resource mutation, or cloud-side action was performed.
+
 ## Validation evidence after the three migrations
 
 | Check | Result | Scope |
@@ -46,6 +52,7 @@
 | Ruff lint | Passed | `ruff check .` |
 | Ruff formatting | Passed | `ruff format --check 09_Consumption/Streamlit/ tests/unit/control_api` |
 | Streamlit syntax | Passed | `python -m compileall -q 09_Consumption/Streamlit` |
+| Azure Bicep | Passed | `12_Infrastructure_DevOps/Azure/main.bicep` |
 | Main Compose config | Passed | `docker compose config --quiet` |
 | Developer Compose config | Passed | `docker compose -f docker-compose.devtools.yml config --quiet` |
 | Spark test overlay config | Passed | `docker compose -f docker-compose.spark-test.yml config --quiet` |
@@ -72,7 +79,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 
 ## Remaining acceptance gates
 
-1. Review the Streamlit migration commit.
+1. Commit and review the Azure Bicep migration.
 2. Complete dependency mapping and migrate ingestion, Spark, Airflow, ML, monitoring, infrastructure and PostgreSQL one subsystem at a time.
 3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts and tests for each moved subsystem.
 4. Keep PostgreSQL OLTP separate from the analytical DWH assets.
