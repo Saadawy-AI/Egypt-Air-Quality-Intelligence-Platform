@@ -13,8 +13,18 @@ STAR_SCHEMA_DOC = (
 )
 TIMEZONE_DOC = ROOT / "docs" / "architecture" / "TIMEZONE_POLICY.md"
 AQI_DOC = ROOT / "docs" / "architecture" / "AQI_METHODOLOGY_AND_PIPELINE.md"
-MONTHLY_SNAPSHOT = ROOT / "data" / "analytics" / "ranking_snapshot.json"
-AQI_SNAPSHOT = ROOT / "data" / "analytics" / "aqi_snapshot.json"
+MONTHLY_SNAPSHOT = ROOT / "06_Lakehouse_Storage/Analytics_Data/ranking_snapshot.json"
+AQI_SNAPSHOT = ROOT / "06_Lakehouse_Storage/Analytics_Data/aqi_snapshot.json"
+
+
+def _is_materialized_lfs_file(path: Path) -> bool:
+    """Return whether a tracked file exists as content rather than an LFS pointer."""
+    if not path.is_file():
+        return False
+    with path.open("rb") as stream:
+        return not stream.read(64).startswith(
+            b"version https://git-lfs.github.com/spec/v1"
+        )
 
 
 def load_contract():
@@ -158,13 +168,15 @@ def test_unity_catalog_registration_and_cloud_publication_are_documented():
     assert implementation["aqi_current_snapshot_rows"] == 27
 
 
-# The published JSON snapshots under data/analytics are generated locally by the
-# export DAGs and are git-ignored, so they never exist in a clean CI checkout.
-# Validate them in full whenever they are present (local/runtime checks); skip
-# with an explicit reason otherwise instead of failing on FileNotFoundError.
+# Curated analytics snapshots are tracked through Git LFS under the canonical
+# lakehouse analytics folder. Validate their full contracts whenever their LFS
+# objects are materialized; skip clean checkouts that contain pointer stubs.
 @pytest.mark.skipif(
-    not (MONTHLY_SNAPSHOT.is_file() and AQI_SNAPSHOT.is_file()),
-    reason="data/analytics snapshots are local runtime artifacts (git-ignored)",
+    not (
+        _is_materialized_lfs_file(MONTHLY_SNAPSHOT)
+        and _is_materialized_lfs_file(AQI_SNAPSHOT)
+    ),
+    reason="curated analytics Git LFS snapshots are not materialized; run git lfs pull",
 )
 def test_monthly_and_aqi_delta_snapshots_match_the_contract():
     monthly = json.loads(MONTHLY_SNAPSHOT.read_text(encoding="utf-8"))
