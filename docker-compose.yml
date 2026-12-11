@@ -691,11 +691,13 @@ services:
       - ./09_Consumption/Streamlit/pages/05_AI_Air_Quality_Forecast.py:/app/pages/05_AI_Air_Quality_Forecast.py:ro
       - ./09_Consumption/Streamlit/pages/06_AI_Five_Day_Research_Forecast.py:/app/pages/06_AI_Five_Day_Research_Forecast.py:ro
       - ./09_Consumption/Streamlit/research_daily_forecast.py:/app/research_daily_forecast.py:ro
-      - ./data/processed/current_research_forecasts/current:/opt/eaqi-research-current:ro
+      - ./09_Consumption/Streamlit/seasonal_analytics.py:/app/seasonal_analytics.py:ro
+      - ./09_Consumption/Streamlit/pages/07_Seasonal_Analytics.py:/app/pages/07_Seasonal_Analytics.py:ro
+      - ./06_Lakehouse_Storage/Forecasts_Data/current:/opt/eaqi-research-current:ro
       - ./07_Machine_Learning/Models/research/cams_global_forecast/cams_global_forecast_20261110_20261117_v3:/opt/eaqi-research-models:ro
-      - ./data/staging/research/cams_global_forecast_vintage_pilot_20261110_20261117_v3:/opt/eaqi-research-source:ro
+      - ./06_Lakehouse_Storage/Analytics_Data/staging/research/cams_global_forecast_vintage_pilot_20261110_20261117_v3:/opt/eaqi-research-source:ro
       - ./07_Machine_Learning/Models/research/cams_global_forecast/cams_global_forecast_extension_20261118_20261125_v1:/opt/eaqi-research-extension-models:ro
-      - ./data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1:/opt/eaqi-research-extension-source:ro
+      - ./06_Lakehouse_Storage/Analytics_Data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1:/opt/eaqi-research-extension-source:ro
     restart: unless-stopped
     networks:
       default: {}
