@@ -14,6 +14,11 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__LOAD_EXAMPLES: "false"
     AIRFLOW__CORE__DEFAULT_TIMEZONE: ${PROJECT_TIMEZONE:-Africa/Cairo}
     TZ: ${PROJECT_TIMEZONE:-Africa/Cairo}
+    # Service-principal identity used by DefaultAzureCredential in Databricks Jobs API calls.
+    # Values are read from the ignored root .env; no credentials are committed.
+    AZURE_CLIENT_ID: ${AZURE_CLIENT_ID:-}
+    AZURE_TENANT_ID: ${AZURE_TENANT_ID:-}
+    AZURE_CLIENT_SECRET: ${AZURE_CLIENT_SECRET:-}
     DATABRICKS_WORKSPACE_URL: ${DATABRICKS_WORKSPACE_URL:-https://adb-7405605579692678.18.azuredatabricks.net}
     DATABRICKS_BRONZE_JOB_ID: ${DATABRICKS_BRONZE_JOB_ID:-958782656785206}
     DATABRICKS_SILVER_JOB_ID: ${DATABRICKS_SILVER_JOB_ID:-68058165618266}
