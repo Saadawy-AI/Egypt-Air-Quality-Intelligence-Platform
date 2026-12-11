@@ -1,0 +1,48 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[3]
+COMPOSE_PATH = ROOT / "docker-compose.yml"
+SPARK_DOCKERFILE = ROOT / "12_Infrastructure_DevOps/Docker/spark.Dockerfile"
+
+BRONZE_ENTRYPOINT = (
+    "/opt/spark-apps/04_Big_Data_Processing/Bronze/bronze/ingestion.py"
+)
+SILVER_ENTRYPOINT = (
+    "/opt/spark-apps/04_Big_Data_Processing/Silver/silver/ingestion.py"
+)
+
+
+def _command_text(command: str | list[str]) -> str:
+    if isinstance(command, str):
+        return command
+    return "\n".join(command)
+
+
+def test_compose_spark_jobs_use_paths_shipped_in_the_v2_image():
+    compose = yaml.safe_load(COMPOSE_PATH.read_text(encoding="utf-8"))
+    services = compose["services"]
+
+    bronze_command = _command_text(services["spark-bronze"]["command"])
+    silver_command = _command_text(services["spark-silver"]["command"])
+
+    assert BRONZE_ENTRYPOINT in bronze_command
+    assert SILVER_ENTRYPOINT in silver_command
+    assert (ROOT / "04_Big_Data_Processing/Bronze/bronze/ingestion.py").is_file()
+    assert (ROOT / "04_Big_Data_Processing/Silver/silver/ingestion.py").is_file()
+
+
+def test_spark_image_copies_layer_tree_and_exposes_shared_components():
+    dockerfile = SPARK_DOCKERFILE.read_text(encoding="utf-8")
+
+    assert (
+        "COPY --chown=185:185 04_Big_Data_Processing "
+        "/opt/spark-apps/04_Big_Data_Processing"
+    ) in dockerfile
+    assert (
+        "/opt/spark-apps/04_Big_Data_Processing/Shared_Components"
+        in dockerfile
+    )
