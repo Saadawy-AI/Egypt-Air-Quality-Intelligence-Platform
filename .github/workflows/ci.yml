@@ -77,6 +77,20 @@ jobs:
       - name: Run deterministic offline test suite
         run: python -m pytest -q
 
+  spark-runtime-tests:
+    name: PySpark runtime regression suite (Spark 3.5.7)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build isolated Spark test image
+        run: docker compose -f docker-compose.spark-test.yml --profile spark-tests build spark-tests
+
+      - name: Run PySpark regression tests
+        run: docker compose -f docker-compose.spark-test.yml --profile spark-tests run --rm --no-deps spark-tests
+
   compose-validation:
     name: Docker Compose validation
     runs-on: ubuntu-latest
