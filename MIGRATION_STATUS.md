@@ -175,5 +175,21 @@ This repository remains a migration staging workspace, not yet production-ready 
 - Updated ingestion and Airflow Docker image inputs and developer Compose bind mounts to include all relocated runtime modules.
 - Added regression tests that verify both the old import surface and the new physical module locations.
 - No Kafka topic names, source codes, message schemas, record-key behavior, Event Hubs consumer groups, authentication semantics, Databricks job payloads, checkpoints, credentials or live cloud resources were changed.
-- No containers or cloud jobs were started during this migration.\n
+- No containers or cloud jobs were started during this migration.
+
 - Final validation: 698 passed, 16 expected skips, 1 non-blocking Windows/joblib CPU-detection warning. Ruff lint and formatting checks passed; `git diff --check` passed; default, devtools and Spark-test Docker Compose configurations validated successfully. The full test suite ran with isolated local-Kafka environment variables; no `.env` or secret files were modified.
+
+
+## Completed physical migration: Gold publishers and analytics products
+
+- Moved the hourly AQI Delta Gold publisher to 04_Big_Data_Processing/Gold/AQI/ and the monthly PM2.5 Star Schema publisher to 04_Big_Data_Processing/Gold/Monthly/.
+- Moved the hourly AQI consumer snapshot exporter to 08_Analytics/AQI_Analytics/.
+- Moved the monthly ranking and CAMS EAC4 Gold snapshot exporters, plus the CAMS EAC4 descriptive analytics/reporting utility, to 08_Analytics/Aggregations/.
+- Preserved scripts/run_cams_analytics.py as a backwards-compatible launcher; moved notebook sources are maintained only in their canonical architecture folders.
+- Updated static contract tests, current architecture docs, DWH/Gold/Analytics navigation, scripts inventory and Databricks local-source ownership documentation. Historical dated reports remain unchanged as evidence of the previous source layout at their report dates.
+- Databricks deployed notebook paths, Job IDs, Job JSON, Airflow orchestration, schemas, Delta storage locations, manifests, checkpoints and Streamlit snapshot paths were not changed. No Workspace sync, Job execution, cloud mutation, container build or container start was performed.
+
+
+- Final validation for this migration: 702 passed, 16 skipped, and one non-blocking Windows/joblib CPU-detection warning. Ruff lint passed; 807 files passed Ruff formatting. All six relocated notebook/analytics sources passed Python syntax compilation. `git diff --check` passed, and the default, devtools, and Spark-test Docker Compose configurations validated successfully.
+- Added file-specific Ruff F821 allowances for the five Databricks notebook-source files that intentionally resolve `spark` and `dbutils` from the managed Databricks runtime. Ordinary Python analytics code remains subject to the normal undefined-name checks.
+- No Docker image build/container start, Databricks Workspace sync, Job run, Azure mutation, or cloud deployment was performed.

@@ -12,7 +12,9 @@ def read(relative_path: str) -> str:
 
 def test_cams_global_native_and_api_temporal_resolution_are_distinct():
     silver = read("scripts/cams_raw_to_silver_pyspark.py")
-    gold = read("scripts/publish_governorate_monthly_gold.py")
+    gold = read(
+        "04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py"
+    )
     silver_compact = "".join(silver.split())
     gold_compact = "".join(gold.split())
 
@@ -26,7 +28,7 @@ def test_cams_global_native_and_api_temporal_resolution_are_distinct():
 
 
 def test_aqi_gold_preserves_source_lineage_and_rejects_same_retrieval_conflicts():
-    source = read("scripts/publish_governorate_aqi_gold.py")
+    source = read("04_Big_Data_Processing/Gold/AQI/publish_governorate_aqi_gold.py")
     tree = ast.parse(source)
 
     for field in (

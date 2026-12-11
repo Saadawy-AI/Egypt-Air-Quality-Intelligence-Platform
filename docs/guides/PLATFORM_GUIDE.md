@@ -39,7 +39,7 @@ The detailed model contract is in docs/architecture/dwh/GOVERNORATE_POLLUTION_ST
 
 ## Databricks publication
 
-The publisher notebook is /Shared/eaqi/notebooks/governorate_monthly_analytics_v1 and its source is scripts/publish_governorate_monthly_gold.py.
+The publisher notebook is /Shared/eaqi/notebooks/governorate_monthly_analytics_v1 and its source is 04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py.
 
 - Publisher job ID: 823616020007830
 - Delta root: abfss://gold@egypthairqualitylake.dfs.core.windows.net/eaqi/analytics/governorate_pollution_monthly/v1/
@@ -108,7 +108,7 @@ Existing raw files, unrelated Bronze/Silver/Gold paths, and checkpoints are pres
 Run:
 
 python -m pytest tests/unit/postgres tests/postgres -q
-python -m py_compile scripts/publish_governorate_monthly_gold.py scripts/refresh_governorate_analytics_snapshot.py 09_Consumption/Streamlit/app.py 09_Consumption/Streamlit/pages/03_Platform_Operations.py
+python -m py_compile 04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py scripts/refresh_governorate_analytics_snapshot.py 09_Consumption/Streamlit/app.py 09_Consumption/Streamlit/pages/03_Platform_Operations.py
 docker compose config --quiet
 
 The Streamlit AppTest passed with zero exceptions, three metrics, and one dataframe. Its health endpoint returned HTTP 200. PostgreSQL OLTP and Airflow metadata remained healthy after the OLAP removal.

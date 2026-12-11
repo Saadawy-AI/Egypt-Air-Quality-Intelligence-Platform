@@ -15,3 +15,10 @@ select = ["E4", "E7", "E9", "F"]
 "04_Big_Data_Processing/Silver/silver/**/*.py" = ["F821"]
 "04_Big_Data_Processing/DWH/dwh/**/*.py" = ["F821"]
 "scripts/test_cams_analytics_page.py" = ["E402"]
+
+# Databricks notebook-source files resolve these names from the managed runtime.
+"04_Big_Data_Processing/Gold/AQI/publish_governorate_aqi_gold.py" = ["F821"]
+"04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py" = ["F821"]
+"08_Analytics/AQI_Analytics/export_governorate_aqi_snapshot.py" = ["F821"]
+"08_Analytics/Aggregations/export_cams_eac4_gold_snapshot.py" = ["F821"]
+"08_Analytics/Aggregations/export_governorate_ranking_snapshot.py" = ["F821"]

@@ -52,8 +52,16 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 | 10_Notifications/notifications/ | Telegram notification worker and Docker telemetry collector | Container module namespace is assembled as monitoring.notifications.* |
 | 11_Monitoring_Quality/monitoring/ | Operational health, anomaly rules and OLTP read models | Separate from ML model monitoring under 07_Machine_Learning/Evaluation/monitoring/ |
 | 12_Infrastructure_DevOps/Docker/ | Dockerfiles and build-time patches | Root Compose files retain their required entry-point location |
-| 01_Data_Sources/Registry/ | Governed source catalog and runtime source registry | Catalog membership does not imply runtime or training eligibility |\n| 02_Data_Ingestion/Source_Adapters/ | OpenAQ and Open-Meteo API clients | Preserve request/response metadata and provider lineage |\n| 02_Data_Ingestion/Collectors/ingestion/ | Collectors, normalization, lineage, backfills and publishing orchestration | Source-specific contracts and response-vintage metadata matter |\n| 03_Data_Transport/Kafka/ | Runtime Kafka producer and consumer clients | Topic names, record keys and consumer groups are compatibility contracts |\n| 03_Data_Transport/Security/ | Kafka SASL/TLS and Azure Event Hubs authentication helpers | Secrets stay outside source control |
-| 04_Big_Data_Processing/ | Spark Bronze, Silver, DWH and shared processing code | Preserve checkpoints and checkpoint compatibility |
+| 01_Data_Sources/Registry/ | Governed source catalog and runtime source registry | Catalog membership does not imply runtime or training eligibility |
+| 02_Data_Ingestion/Source_Adapters/ | OpenAQ and Open-Meteo API clients | Preserve request/response metadata and provider lineage |
+| 02_Data_Ingestion/Collectors/ingestion/ | Collectors, normalization, lineage, backfills and publishing orchestration | Source-specific contracts and response-vintage metadata matter |
+| 03_Data_Transport/Kafka/ | Runtime Kafka producer and consumer clients | Topic names, record keys and consumer groups are compatibility contracts |
+| 03_Data_Transport/Security/ | Kafka SASL/TLS and Azure Event Hubs authentication helpers | Secrets stay outside source control |
+| 04_Big_Data_Processing/Bronze/ and Silver/ | PySpark Bronze ingestion and Silver validation/curation | Preserve batch lineage, source schemas and checkpoint compatibility |
+| 04_Big_Data_Processing/Gold/AQI/ and Gold/Monthly/ | Independent hourly AQI and monthly PM2.5 Delta Gold publishers | Keep AQI monitoring separate from monthly concentration analytics; preserve both product contracts |
+| 08_Analytics/AQI_Analytics/ | Validated AQI Gold consumer snapshot exporter | Freshness and publication manifest gates must pass before export |
+| 08_Analytics/Aggregations/ | Monthly ranking and CAMS EAC4 Gold snapshot exporters plus descriptive CAMS analytics | Snapshot export is not a model-training or production-forecast approval |
+| 04_Big_Data_Processing/DWH/ and Shared_Components/ | DWH helpers and common Spark/lake path utilities | Preserve Unity Catalog contracts, Delta identifiers and checkpoints |
 | 07_Machine_Learning/Datasets/contracts/ | Versioned forecast, source-vintage and supervised-data contracts | Contracts are versioned interfaces |
 | 07_Machine_Learning/Evaluation/ | Source audits, PIT joins, research cohort builders and validation | Research artifacts are not automatically operationally eligible |
 | 07_Machine_Learning/Training/ | Research trainers and task-scoped training gates | The legacy ml_train_pm25.json Databricks definition is deprecated |

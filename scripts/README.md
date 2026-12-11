@@ -108,7 +108,7 @@ Scripts remain in their current paths because reports, Airflow DAGs, tests, and 
 - [`verify_multisource_v9_integrity.py`](verify_multisource_v9_integrity.py)
 - [`verify_v6_artifacts.py`](verify_v6_artifacts.py)
 
-## Research, train and evaluate (36)
+## Research, train and evaluate (35)
 
 - [`approve_cams_global_forecast_research_training.py`](approve_cams_global_forecast_research_training.py)
 - [`evaluate_noaa_gfs_eac4_emulation_five_day_holdout.py`](evaluate_noaa_gfs_eac4_emulation_five_day_holdout.py)
@@ -119,7 +119,6 @@ Scripts remain in their current paths because reports, Airflow DAGs, tests, and 
 - [`qualify_five_day_open_meteo_weather.py`](qualify_five_day_open_meteo_weather.py)
 - [`resume_cams_eac4_additional_full_year_research.py`](resume_cams_eac4_additional_full_year_research.py)
 - [`run_cams_ads_research_pilot.py`](run_cams_ads_research_pilot.py)
-- [`run_cams_analytics.py`](run_cams_analytics.py)
 - [`run_cams_eac4_2024_full_year_research.py`](run_cams_eac4_2024_full_year_research.py)
 - [`run_cams_eac4_additional_full_year_research.py`](run_cams_eac4_additional_full_year_research.py)
 - [`run_cams_eac4_full_year_research.py`](run_cams_eac4_full_year_research.py)
@@ -147,7 +146,7 @@ Scripts remain in their current paths because reports, Airflow DAGs, tests, and 
 - [`train_cams_global_forecast_research_models_extension_v1.py`](train_cams_global_forecast_research_models_extension_v1.py)
 - [`train_cams_global_forecast_research_models_v3.py`](train_cams_global_forecast_research_models_v3.py)
 
-## Publish, export and operational setup (18)
+## Publish, export and operational setup (13)
 
 - [`bootstrap_operations_db.py`](bootstrap_operations_db.py)
 - [`configure_databricks_eventhubs_identity.py`](configure_databricks_eventhubs_identity.py)
@@ -159,12 +158,7 @@ Scripts remain in their current paths because reports, Airflow DAGs, tests, and 
 - [`create_openaq_station_label_gap_matrix_runner_v3.py`](create_openaq_station_label_gap_matrix_runner_v3.py)
 - [`create_openaq_station_label_gap_matrix_runner_v4.py`](create_openaq_station_label_gap_matrix_runner_v4.py)
 - [`create_openaq_station_label_gate_runner_v2.py`](create_openaq_station_label_gate_runner_v2.py)
-- [`export_cams_eac4_gold_snapshot.py`](export_cams_eac4_gold_snapshot.py)
-- [`export_governorate_aqi_snapshot.py`](export_governorate_aqi_snapshot.py)
-- [`export_governorate_ranking_snapshot.py`](export_governorate_ranking_snapshot.py)
 - [`issue_noaa_gfs_eac4_training_approval.py`](issue_noaa_gfs_eac4_training_approval.py)
-- [`publish_governorate_aqi_gold.py`](publish_governorate_aqi_gold.py)
-- [`publish_governorate_monthly_gold.py`](publish_governorate_monthly_gold.py)
 - [`refresh_aqi_snapshot.py`](refresh_aqi_snapshot.py)
 - [`refresh_governorate_analytics_snapshot.py`](refresh_governorate_analytics_snapshot.py)
 
@@ -262,3 +256,11 @@ Scripts remain in their current paths because reports, Airflow DAGs, tests, and 
 - [`publish_daily_eaqi_five_day_forecast.py`](publish_daily_eaqi_five_day_forecast.py)
 - [`run_current_eaqi_five_day_research_forecast.py`](run_current_eaqi_five_day_research_forecast.py)
 - [`validate_source_catalog.py`](validate_source_catalog.py)
+
+
+## Analytics source ownership
+
+- [Gold publishers](../04_Big_Data_Processing/Gold/README.md)
+- [AQI snapshot exporter](../08_Analytics/AQI_Analytics/README.md)
+- [Aggregation/export notebooks and descriptive analytics](../08_Analytics/Aggregations/README.md)
+- run_cams_analytics.py remains as a compatibility launcher for 08_Analytics/Aggregations/run_cams_analytics.py.

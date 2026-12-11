@@ -194,7 +194,11 @@ The numbered capability folders now own the implementation where each physical m
 | 02_Data_Ingestion/Collectors/ingestion/ | Collection pipelines, backfills, normalization, lineage and provider publishers |
 | 03_Data_Transport/Kafka/ | Runtime Kafka producer and consumer clients; topic/schema documentation |
 | 03_Data_Transport/Security/ | Shared Kafka SASL/TLS and Event Hubs authentication helpers |
-| 04_Big_Data_Processing/ | Spark Bronze/Silver processing, DWH helpers and shared runtime utilities |
+| 04_Big_Data_Processing/Bronze/ and Silver/ | PySpark Bronze ingestion and Silver validation/curation | Preserve batch lineage and checkpoint compatibility |
+| 04_Big_Data_Processing/Gold/AQI/ and Gold/Monthly/ | Separate hourly AQI and monthly PM2.5 Delta Gold publishers | Keep product grains, quality gates and manifests independent |
+| 04_Big_Data_Processing/DWH/ and Shared_Components/ | DWH helpers and common Spark/lake utilities | Preserve Unity Catalog contracts, Delta identifiers and checkpoints |
+| 08_Analytics/AQI_Analytics/ | Validated AQI Gold consumer snapshot exporter | Freshness and publication manifest gates must pass before export |
+| 08_Analytics/Aggregations/ | Monthly ranking and CAMS EAC4 snapshot exporters plus descriptive analytics | Snapshot export is not model-training or production-forecast approval |
 | 05_Orchestration/Airflow/ | Active DAGs and orchestration control plane |
 | 07_Machine_Learning/ | ML contracts, research datasets, training, evaluation and inference |
 | 09_Consumption/Streamlit/ | Consumer dashboards and visualisation |
@@ -205,7 +209,7 @@ The numbered capability folders now own the implementation where each physical m
 | data/ | Local runtime snapshots, staging, research inputs and reference datasets (mostly Git-ignored) |
 | tests/ | Executable unit, integration, acceptance, end-to-end, performance and PostgreSQL tests |
 
-Docker Compose, CI, pytest, Python imports and Airflow discovery retain their required entry points. The numbered folders contain the relocated implementations; narrow compatibility aliases preserve the established ingestion.* import surface. Broker names, payload schemas, consumer groups, source contracts, cloud checkpoint paths and runtime data locations were not changed by the source/transport migration.
+Docker Compose, CI, pytest, Python imports and Airflow discovery retain their required entry points. The numbered folders contain the relocated implementations; narrow compatibility aliases preserve the established ingestion.* import surface. Broker names, payload schemas, consumer groups, source contracts, cloud checkpoint paths and runtime data locations were not changed by the source/transport and Gold/Analytics migrations.
 
 Historical research iterations, audit evidence, and exported workspace configuration are intentionally retained under `archive/`, `backups/`, and `docs/reports/`. They preserve experiment lineage and should not be treated as active production code.
 

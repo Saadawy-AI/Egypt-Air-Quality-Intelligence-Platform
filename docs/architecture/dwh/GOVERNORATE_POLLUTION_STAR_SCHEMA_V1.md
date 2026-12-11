@@ -119,7 +119,7 @@ The separate AQI monitoring product registers six additional tables in the same 
 ## Gold publication status
 
 - Publisher notebook: /Shared/eaqi/notebooks/governorate_monthly_analytics_v1
-- Source: scripts/publish_governorate_monthly_gold.py
+- Source: 04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py
 - Publisher job ID: 823616020007830
 - Latest successful job run ID: 432116614694167
 - Latest successful task run ID: 786253091090702

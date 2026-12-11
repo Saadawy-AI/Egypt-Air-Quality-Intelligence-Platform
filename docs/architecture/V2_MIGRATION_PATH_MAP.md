@@ -91,3 +91,13 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 - ingestion/consumers/kafka_consumer.py -> 03_Data_Transport/Kafka/consumer.py
 - ingestion/config/kafka_security.py -> 03_Data_Transport/Security/kafka_security.py
 - Legacy ingestion.* module imports remain available through module aliases.
+
+
+## Gold and analytics product relocation (2026-12-11)
+- scripts/publish_governorate_aqi_gold.py -> 04_Big_Data_Processing/Gold/AQI/publish_governorate_aqi_gold.py.
+- scripts/publish_governorate_monthly_gold.py -> 04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py.
+- scripts/export_governorate_aqi_snapshot.py -> 08_Analytics/AQI_Analytics/export_governorate_aqi_snapshot.py.
+- scripts/export_governorate_ranking_snapshot.py -> 08_Analytics/Aggregations/export_governorate_ranking_snapshot.py.
+- scripts/export_cams_eac4_gold_snapshot.py -> 08_Analytics/Aggregations/export_cams_eac4_gold_snapshot.py.
+- scripts/run_cams_analytics.py -> 08_Analytics/Aggregations/run_cams_analytics.py; the old CLI path remains a forwarding launcher.
+- Local source moves do not alter Databricks Workspace paths, Job IDs, payloads, schemas, Delta locations or checkpoints.

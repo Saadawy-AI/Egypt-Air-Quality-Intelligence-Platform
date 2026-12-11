@@ -114,12 +114,16 @@ def test_aqi_monitoring_has_an_independent_hourly_star_schema():
 
 
 def test_aqi_gold_is_bounded_and_fails_closed_on_stale_silver():
-    publisher = (ROOT / "scripts" / "publish_governorate_aqi_gold.py").read_text(
-        encoding="utf-8"
-    )
-    exporter = (ROOT / "scripts" / "export_governorate_aqi_snapshot.py").read_text(
-        encoding="utf-8"
-    )
+    publisher = (
+        ROOT
+        / "04_Big_Data_Processing"
+        / "Gold"
+        / "AQI"
+        / "publish_governorate_aqi_gold.py"
+    ).read_text(encoding="utf-8")
+    exporter = (
+        ROOT / "08_Analytics" / "AQI_Analytics" / "export_governorate_aqi_snapshot.py"
+    ).read_text(encoding="utf-8")
     refresher = (ROOT / "scripts" / "refresh_aqi_snapshot.py").read_text(
         encoding="utf-8"
     )

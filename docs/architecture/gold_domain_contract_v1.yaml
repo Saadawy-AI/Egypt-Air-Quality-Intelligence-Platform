@@ -225,7 +225,7 @@ contract:
       silver_air_quality_rows: 2426
       silver_air_quality_governorates: 27
 
-    monthly_publisher_source: "scripts/publish_governorate_monthly_gold.py"
+    monthly_publisher_source: "04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py"
     monthly_publisher_notebook: "/Shared/eaqi/notebooks/governorate_monthly_analytics_v1"
     monthly_publisher_job_id: 823616020007830
     monthly_publisher_last_successful_job_run_id: 432116614694167
@@ -239,7 +239,7 @@ contract:
       dim_data_source: 1
     monthly_ranking_rows: 27
 
-    aqi_publisher_source: "scripts/publish_governorate_aqi_gold.py"
+    aqi_publisher_source: "04_Big_Data_Processing/Gold/AQI/publish_governorate_aqi_gold.py"
     aqi_publisher_notebook: "/Shared/eaqi/notebooks/governorate_aqi_gold_v1"
     aqi_publisher_job_id: 1002054200749385
     aqi_publisher_last_successful_job_run_id: 196223990956427

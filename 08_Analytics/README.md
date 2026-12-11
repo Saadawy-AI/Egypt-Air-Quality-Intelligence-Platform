@@ -1,11 +1,8 @@
 # 08 Analytics
 
-Analytical products are published from Databricks Gold and consumed as validated snapshots; research analytics remain separate.
-
-These folders provide the approved architecture view. Active runtime code is linked below and remains in its current path until a separate dependency-safe migration is completed.
+Validated analytical products, consumer snapshots and descriptive analysis. The source transformations that publish Delta Gold live in 04_Big_Data_Processing/Gold/; this layer owns the analytics-facing export and derived reporting code.
 
 ## Areas
-
-- [AQI_Analytics](./AQI_Analytics/README.md)
+- [AQI Analytics](./AQI_Analytics/README.md)
 - [Aggregations](./Aggregations/README.md)
 - [Reports](./Reports/README.md)

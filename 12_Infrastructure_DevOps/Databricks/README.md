@@ -65,6 +65,15 @@ The workspace API and current Azure ARM resource response both now report Unity 
 
 Always inspect the full JSON before deployment. Check the job name, notebook path, task graph, parameters, libraries, compute mode, schedule, tags, and permissions.
 
+## Local notebook source ownership
+
+- Hourly AQI Gold publisher: 04_Big_Data_Processing/Gold/AQI/publish_governorate_aqi_gold.py.
+- Monthly PM2.5 Gold publisher: 04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py.
+- AQI consumer snapshot exporter: 08_Analytics/AQI_Analytics/export_governorate_aqi_snapshot.py.
+- Monthly ranking and CAMS EAC4 exporters: 08_Analytics/Aggregations/.
+
+These are local source-control paths, not live Workspace notebook paths. Existing /Shared/eaqi/notebooks/... paths, Job IDs, payloads and run history remain unchanged. Local relocation requires an explicitly reviewed Workspace sync before a deployed notebook could change.
+
 ## Workspace path contract
 
 The live jobs depend on workspace paths under:

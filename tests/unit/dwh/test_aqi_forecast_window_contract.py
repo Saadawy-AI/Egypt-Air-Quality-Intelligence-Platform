@@ -5,7 +5,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-PUBLISHER_PATH = ROOT / "scripts" / "publish_governorate_aqi_gold.py"
+PUBLISHER_PATH = (
+    ROOT / "04_Big_Data_Processing" / "Gold" / "AQI" / "publish_governorate_aqi_gold.py"
+)
 SOURCE = PUBLISHER_PATH.read_text(encoding="utf-8")
 TREE = ast.parse(SOURCE)
 

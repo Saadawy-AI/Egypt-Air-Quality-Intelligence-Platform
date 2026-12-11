@@ -59,9 +59,9 @@ def test_fresh_database_compose_keeps_only_oltp():
 
 
 def test_pyspark_delta_publisher_is_idempotent_and_uses_unity_catalog():
-    publisher = (ROOT / "scripts/publish_governorate_monthly_gold.py").read_text(
-        encoding="utf-8"
-    )
+    publisher = (
+        ROOT / "04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py"
+    ).read_text(encoding="utf-8")
     source_preparation = (ROOT / "scripts/cams_raw_to_silver_pyspark.py").read_text(
         encoding="utf-8"
     )

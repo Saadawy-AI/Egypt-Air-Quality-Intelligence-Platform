@@ -40,8 +40,8 @@ Do not calculate AQI from instantaneous concentrations. The provider's AQI calcu
 2. Normalization emits one hourly record per governorate/timestamp, with aqi_payload_version=1 and provider/model metadata.
 3. Existing Kafka air-quality topic transports the records.
 4. Bronze retains raw source records; Silver validates numeric values, timestamps, provenance and deduplicates model vintages.
-5. The Databricks Serverless PySpark notebook scripts/publish_governorate_aqi_gold.py reads Silver Delta and publishes the independent AQI Gold model.
-6. The export notebook scripts/export_governorate_aqi_snapshot.py produces the validated Streamlit consumer snapshot.
+5. The Databricks Serverless PySpark notebook 04_Big_Data_Processing/Gold/AQI/publish_governorate_aqi_gold.py reads Silver Delta and publishes the independent AQI Gold model.
+6. The export notebook 08_Analytics/AQI_Analytics/export_governorate_aqi_snapshot.py produces the validated Streamlit consumer snapshot.
 7. scripts/refresh_aqi_snapshot.py runs the Databricks export job and atomically replaces data/analytics/aqi_snapshot.json.
 8. Streamlit page 09_Consumption/Streamlit/pages/01_AQI_Monitoring.py presents the latest common model hour, governorate ranking, pollutant sub-indices and hourly series.
 
