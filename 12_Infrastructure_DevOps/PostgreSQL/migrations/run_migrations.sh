@@ -16,6 +16,12 @@ if ! command -v psql >/dev/null 2>&1; then
   exit 1
 fi
 
+MIGRATIONS_DIR=${MIGRATIONS_DIR:-/migrations}
+if [ ! -d "$MIGRATIONS_DIR" ]; then
+  echo "Migration directory does not exist: $MIGRATIONS_DIR" >&2
+  exit 1
+fi
+
 psql -X -v ON_ERROR_STOP=1 -c "
   CREATE TABLE IF NOT EXISTS public.platform_migrations (
     version TEXT PRIMARY KEY,
@@ -24,7 +30,7 @@ psql -X -v ON_ERROR_STOP=1 -c "
 "
 
 found=0
-for migration in /migrations/*.sql; do
+for migration in "$MIGRATIONS_DIR"/*.sql; do
   [ -f "$migration" ] || continue
   found=1
   version=$(basename "$migration" .sql)
