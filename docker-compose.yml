@@ -753,12 +753,10 @@ volumes:
   postgres_data:
   kafka_data:
   ml_candidates:
-  project_data:
-    external: true
-    name: egypt-air-quality_project_data
-  oltp_fresh_data:
-    external: true
-    name: eaqi_oltp_fresh_data
+  # All mutable runtime storage is owned by this Compose project.
+  # Do not bind this repository to legacy volumes from the former repository.
+  project_data: {}
+  oltp_fresh_data: {}
 networks:
   airflow-meta-private:
     internal: true
@@ -777,5 +775,6 @@ networks:
       config:
         - subnet: 172.29.0.0/24
   oltp_fresh_private:
-    external: true
+    driver: bridge
+    internal: true
     name: eaqi_oltp_fresh_private
