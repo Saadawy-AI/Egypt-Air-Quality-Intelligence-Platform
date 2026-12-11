@@ -85,6 +85,15 @@
 - Confirmed `import ingestion`, `import ingestion.main`, and `import ingestion.openaq.pipeline` resolve to the new package location; package compileall passed.
 - Full regression suite after the move: 694 passed, 16 skipped, 1 non-blocking joblib warning. Added a compatibility-path regression test. No containers or cloud jobs were started.
 
+## Completed physical migration: Spark processing
+
+- Moved Bronze jobs to `04_Big_Data_Processing/Bronze/bronze/`, Silver jobs to `04_Big_Data_Processing/Silver/silver/`, DWH helpers to `04_Big_Data_Processing/DWH/dwh/`, and shared helpers/jobs to `04_Big_Data_Processing/Shared_Components/`.
+- Updated Spark module imports, Docker image COPY sources, runtime requirements path, Ruff per-file configuration, path-based regression tests and active layer navigation.
+- Kept the legacy `spark.*` namespace through a compatibility package whose search path routes to the new layer locations; this preserves deployed module identifiers while callers are migrated.
+- Preserved Databricks Workspace paths and checkpoint/data contracts; no cloud synchronization or Workspace mutation was performed.
+- Focused Spark and implementation-contract tests: 29 passed. Full regression suite: 694 passed, 16 skipped, 1 non-blocking joblib warning.
+- Ruff lint/format and all three Docker Compose configuration checks passed. No containers were started.
+
 ## Validation evidence after the current physical migrations
 
 | Check | Result | Scope |
@@ -114,7 +123,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 - Test-suite migration commit: `c9d2e8d`.
 - Control API migration commit: `7c3a723`.
 - Streamlit migration commit: `ffd388b`.
-- Remaining runtime packages (`spark/` and `ml/`) have not yet been physically relocated.
+- Remaining runtime packages (`04_Big_Data_Processing/` + `spark/` compatibility namespace and `ml/`) have not yet been physically relocated.
 - The approved 12-layer directory skeleton exists.
 - Local `.env` placeholders are ignored by Git and were used only for local Compose/test configuration.
 - No v2 GitHub repository has been created or published yet.
@@ -123,7 +132,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 ## Remaining acceptance gates
 
 1. Commit and review the ingestion migration and its compatibility shim.
-2. Complete dependency mapping and migrate Spark and ML one subsystem at a time.
+2. Complete dependency mapping and migrate ML one subsystem at a time.
 3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts and tests for each moved subsystem.
 4. Keep PostgreSQL OLTP separate from the analytical DWH assets.
 5. Reconcile local Spark code with Databricks Workspace code before any cloud upload or job-path change.

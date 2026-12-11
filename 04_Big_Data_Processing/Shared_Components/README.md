@@ -4,9 +4,9 @@ Spark lake paths, storage adapters and security modules used by Docker; selected
 
 ## Current implementation
 
-- [spark/lake_paths.py](../../spark/lake_paths.py)
-- [spark/storage.py](../../spark/storage.py)
-- [spark/kafka_security.py](../../spark/kafka_security.py)
+- [04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/lake_paths.py](../../04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/lake_paths.py)
+- [04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/storage.py](../../04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/storage.py)
+- [04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/kafka_security.py](../../04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/kafka_security.py)
 
 ## Compatibility boundary
 

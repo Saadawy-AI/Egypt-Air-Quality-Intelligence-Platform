@@ -2,7 +2,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from kafka_security import with_kafka_security_options  # noqa: E402
+from spark.kafka_security import with_kafka_security_options  # noqa: E402
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col

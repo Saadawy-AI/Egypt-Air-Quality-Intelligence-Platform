@@ -6,14 +6,19 @@ from pathlib import Path
 
 import pytest
 
-SPARK_DIR = Path(__file__).resolve().parents[3] / "spark"
+SPARK_DIR = (
+    Path(__file__).resolve().parents[3]
+    / "04_Big_Data_Processing"
+    / "Shared_Components"
+    / "spark"
+)
 
 
 @pytest.fixture()
 def lake_paths(monkeypatch):
     if str(SPARK_DIR) not in sys.path:
         sys.path.insert(0, str(SPARK_DIR))
-    module = importlib.import_module("lake_paths")
+    module = importlib.import_module("spark.lake_paths")
     importlib.reload(module)
     for key in (
         "LAKE_BASE_URI",

@@ -6,7 +6,7 @@ Versioned dataset/forecast contracts, schemas and publication gates.
 
 - [ml/contracts/](../../ml/contracts/)
 - [ingestion/processors/](../../ingestion/processors/)
-- [spark/silver/](../../spark/silver/)
+- [04_Big_Data_Processing/Silver/spark_silver/](../../04_Big_Data_Processing/Silver/spark_silver/)
 
 ## Compatibility boundary
 

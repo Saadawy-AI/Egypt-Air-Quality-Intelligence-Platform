@@ -5,7 +5,7 @@ The active analytical warehouse is Databricks Serverless + PySpark + Delta Lake 
 ## Current implementation and contracts
 
 - Databricks job definitions: [12_Infrastructure_DevOps/Databricks/jobs](../../12_Infrastructure_DevOps/Databricks/jobs/).
-- Spark transformation code remains in [spark/dwh](../../spark/dwh/) and the Bronze/Silver/Gold packages until their own dependency-safe migrations.
+- Spark transformation code remains in [spark/dwh](../../04_Big_Data_Processing/DWH/spark_dwh/) and the Bronze/Silver/Gold packages until their own dependency-safe migrations.
 - Data contracts and DWH design: [docs/architecture/dwh](../../docs/architecture/dwh/).
 - OLTP is documented separately under [PostgreSQL infrastructure](../../12_Infrastructure_DevOps/PostgreSQL/README.md).
 

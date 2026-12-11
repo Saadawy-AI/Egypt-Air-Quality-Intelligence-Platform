@@ -5,7 +5,7 @@ Shared TLS/SASL configuration. Credentials stay in ignored environment files or 
 ## Current implementation
 
 - [ingestion/config/kafka_security.py](../../ingestion/config/kafka_security.py)
-- [spark/kafka_security.py](../../spark/kafka_security.py)
+- [04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/kafka_security.py](../../04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/kafka_security.py)
 - [docker-compose.yml](../../docker-compose.yml)
 
 ## Compatibility boundary

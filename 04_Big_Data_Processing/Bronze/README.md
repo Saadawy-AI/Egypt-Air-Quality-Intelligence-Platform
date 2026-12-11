@@ -4,7 +4,7 @@ Local/development Bronze streaming. The current cloud Bronze Job uses a dedicate
 
 ## Current implementation
 
-- [spark/bronze/](../../spark/bronze/)
+- [04_Big_Data_Processing/Bronze/spark_bronze/](../../04_Big_Data_Processing/Bronze/spark_bronze/)
 - [infra/databricks/jobs/bronze_serverless_incremental.json](../../12_Infrastructure_DevOps/Databricks/jobs/bronze_serverless_incremental.json)
 - [infra/databricks/jobs/bronze_stream.json](../../12_Infrastructure_DevOps/Databricks/jobs/bronze_stream.json)
 

@@ -20,10 +20,10 @@ os.environ.update(
 )
 
 # Spark Serverless runs on Spark Connect; use the notebook filesystem API.
-from storage import configure_dbutils  # noqa: E402
+from spark.storage import configure_dbutils  # noqa: E402
 
 configure_dbutils(dbutils)
 
-from silver.ingestion import main  # noqa: E402
+from .ingestion import main  # noqa: E402
 
 main()

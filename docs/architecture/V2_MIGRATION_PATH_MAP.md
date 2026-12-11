@@ -17,11 +17,11 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 | `ingestion/sources/`, source clients and adapters | `01_Data_Sources/<provider>/` and `02_Data_Ingestion/Source_Adapters/` | Separate provider metadata/contracts from executable adapters; do not duplicate clients. |
 | Kafka transport configuration and security | `03_Data_Transport/Kafka/` and `03_Data_Transport/Security/` | Broker runtime remains configured through Compose; update mounts and certificates paths. |
 | Event Hubs configuration | `03_Data_Transport/Azure_Event_Hubs/` | Keep secret values out of Git; preserve managed identity and namespace contracts. |
-| `spark/bronze/` | `04_Big_Data_Processing/Bronze/` | Local Docker and Databricks Workspace copies differ; reconcile before syncing. |
-| `spark/silver/` | `04_Big_Data_Processing/Silver/` | Preserve checkpoint names, schemas, deduplication keys, and watermark semantics. |
+| `spark/bronze/` | `04_Big_Data_Processing/Bronze/bronze/` | COMPLETED locally; import namespace preserved. Reconcile local and Workspace copies before syncing. |
+| `spark/silver/` | `04_Big_Data_Processing/Silver/silver/` | COMPLETED locally; preserve checkpoint names, schemas, deduplication keys, and watermark semantics. |
 | Spark Gold jobs / AQI logic | `04_Big_Data_Processing/Gold/` | Map only actual production logic; research-only prototypes remain explicitly labeled. |
-| `spark/dwh/` and warehouse models | `04_Big_Data_Processing/DWH/` | Distinguish production DWH assets from prototypes and PostgreSQL OLTP. |
-| Shared Spark modules | `04_Big_Data_Processing/Shared_Components/` | Update import paths and both local/cloud deployment packages. |
+| `spark/dwh/` and warehouse models | `04_Big_Data_Processing/DWH/dwh/` | COMPLETED locally; distinguish production DWH assets from prototypes and PostgreSQL OLTP. |
+| `spark/*.py` and `spark/jobs/` | `04_Big_Data_Processing/Shared_Components/spark/` and `spark_jobs/` | COMPLETED locally; imports, Docker sources and tests updated. |
 | `airflow/` | `05_Orchestration/Airflow/` | Update DAG discovery, Docker mounts, image build context, and deployment paths. |
 | `data/` runtime assets | `06_Lakehouse_Storage/` | Split Bronze/Silver/Analytics/Forecasts/Contracts; generated data remains external/local, not committed by default. |
 | `ml/` | `07_Machine_Learning/` | Split datasets/contracts, feature engineering, training, evaluation, and inference without mixing research and operational eligibility. |
@@ -68,6 +68,8 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 - [x] Streamlit applications migrated from `streamlit/` to `09_Consumption/Streamlit/`; Dockerfile COPY paths, Compose bind mounts, CI, tests and active navigation updated.
 - [x] Azure Bicep, Docker, Databricks job definitions, Airflow orchestration, PostgreSQL OLTP infrastructure, and monitoring/notifications physically migrated into their approved layers.
 - [x] Ingestion package physically moved to `02_Data_Ingestion/Collectors/ingestion/`; runtime package imports preserved by a temporary compatibility shim.
+- [x] Spark Bronze, Silver, DWH, shared helpers and Spark jobs physically moved into their approved layers; legacy `spark.*` imports preserved by a tested namespace shim.
+- [ ] Machine Learning package migration and dependency/path rewrites.
 - [ ] Remaining runtime subsystem migrations and path rewrites.
 - [ ] Full local Docker and application validation on the migrated layout.
 - [ ] Azure/Databricks validation on the migrated layout.

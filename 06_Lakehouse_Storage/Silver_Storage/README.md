@@ -4,7 +4,7 @@ Validated/normalized Delta outputs in the cloud lakehouse, plus local Silver dev
 
 ## Current implementation
 
-- [spark/silver/](../../spark/silver/)
+- [04_Big_Data_Processing/Silver/spark_silver/](../../04_Big_Data_Processing/Silver/spark_silver/)
 - [Azure Bicep foundation](../../12_Infrastructure_DevOps/Azure/)
 
 ## Compatibility boundary

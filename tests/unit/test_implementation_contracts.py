@@ -88,7 +88,7 @@ def test_operations_telemetry_is_real_and_bounded():
 
 
 def test_silver_retains_new_retrieval_occurrences_when_payload_is_unchanged():
-    silver = read("spark/silver/ingestion.py")
+    silver = read("04_Big_Data_Processing/Silver/silver/ingestion.py")
     assert (
         "source_batch_ref"
         in silver[
@@ -101,7 +101,7 @@ def test_silver_retains_new_retrieval_occurrences_when_payload_is_unchanged():
 
 
 def test_silver_foreach_batch_captures_cloud_paths_for_connect_workers():
-    silver = read("spark/silver/ingestion.py")
+    silver = read("04_Big_Data_Processing/Silver/silver/ingestion.py")
     assert "silver_base_path = SILVER_BASE_PATH" in silver
     assert "quarantine_base_path = QUARANTINE_BASE_PATH" in silver
     assert "publish_notifications = SILVER_PUBLISH_NOTIFICATIONS" in silver

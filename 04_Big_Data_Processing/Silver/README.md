@@ -4,7 +4,7 @@ Local/development Silver and the shared module imported by the current cloud Sil
 
 ## Current implementation
 
-- [spark/silver/](../../spark/silver/)
+- [04_Big_Data_Processing/Silver/spark_silver/](../../04_Big_Data_Processing/Silver/spark_silver/)
 - [infra/databricks/jobs/silver_serverless_incremental.json](../../12_Infrastructure_DevOps/Databricks/jobs/silver_serverless_incremental.json)
 
 ## Compatibility boundary

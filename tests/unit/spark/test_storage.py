@@ -5,13 +5,18 @@ from pathlib import Path
 
 import pytest
 
-SPARK_DIR = Path(__file__).resolve().parents[3] / "spark"
+SPARK_DIR = (
+    Path(__file__).resolve().parents[3]
+    / "04_Big_Data_Processing"
+    / "Shared_Components"
+    / "spark"
+)
 
 
 @pytest.fixture()
 def storage(monkeypatch):
     monkeypatch.syspath_prepend(str(SPARK_DIR))
-    module = importlib.import_module("storage")
+    module = importlib.import_module("spark.storage")
     return importlib.reload(module)
 
 

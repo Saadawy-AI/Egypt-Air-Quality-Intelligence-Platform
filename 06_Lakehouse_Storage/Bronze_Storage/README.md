@@ -5,7 +5,7 @@ Raw/landed Delta and local Bronze development data; runtime files are not commit
 ## Current implementation
 
 - [data/bronze/](../../data/bronze/)
-- [spark/lake_paths.py](../../spark/lake_paths.py)
+- [04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/lake_paths.py](../../04_Big_Data_Processing/Shared_Components/04_Big_Data_Processing/Shared_Components/spark/lake_paths.py)
 - [Azure Bicep foundation](../../12_Infrastructure_DevOps/Azure/)
 
 ## Compatibility boundary

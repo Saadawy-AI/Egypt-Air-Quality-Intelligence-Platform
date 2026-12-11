@@ -5,11 +5,16 @@ from pathlib import Path
 
 import pytest
 
-SPARK_DIR = Path(__file__).resolve().parents[3] / "spark"
+SPARK_DIR = (
+    Path(__file__).resolve().parents[3]
+    / "04_Big_Data_Processing"
+    / "Shared_Components"
+    / "spark"
+)
 if str(SPARK_DIR) not in sys.path:
     sys.path.insert(0, str(SPARK_DIR))
 
-import kafka_security  # noqa: E402
+from spark import kafka_security  # noqa: E402
 
 
 class OptionBuilder:

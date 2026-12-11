@@ -8,9 +8,9 @@ from pyspark.sql.functions import col, current_timestamp, to_date
 
 logging.basicConfig(level=logging.INFO)
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from kafka_security import default_bootstrap_servers, with_kafka_security_options  # noqa: E402
-from lake_paths import checkpoint_path, lake_path, validate_bronze_stream_targets  # noqa: E402
-from storage import join_path  # noqa: E402
+from spark.kafka_security import default_bootstrap_servers, with_kafka_security_options  # noqa: E402
+from spark.lake_paths import checkpoint_path, lake_path, validate_bronze_stream_targets  # noqa: E402
+from spark.storage import join_path  # noqa: E402
 
 logger = logging.getLogger("BronzeIngestion")
 
