@@ -5,7 +5,7 @@ Egyptian geography and official-source intake templates. Catalog registration do
 ## Current implementation
 
 - [data/reference/](../../data/reference/)
-- [data/templates/official_station_reference/](../../data/templates/official_station_reference/)
+- [06_Lakehouse_Storage/Data_Contracts/official_station_reference/](../../06_Lakehouse_Storage/Data_Contracts/official_station_reference/)
 - [ingestion/sources/catalog.json](../../ingestion/sources/catalog.json)
 
 ## Compatibility boundary

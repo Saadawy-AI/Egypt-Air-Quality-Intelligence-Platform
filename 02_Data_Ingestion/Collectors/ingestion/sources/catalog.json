@@ -362,9 +362,9 @@
         "Each delivery must reference the CHMESR authorization record and be checked against the permission scope before loading."
       ],
       "intake_templates": [
-        "data/templates/official_station_reference/release_manifest.template.yaml",
-        "data/templates/official_station_reference/station_inventory.template.csv",
-        "data/templates/official_station_reference/measurements.template.csv"
+        "06_Lakehouse_Storage/Data_Contracts/official_station_reference/release_manifest.template.yaml",
+        "06_Lakehouse_Storage/Data_Contracts/official_station_reference/station_inventory.template.csv",
+        "06_Lakehouse_Storage/Data_Contracts/official_station_reference/measurements.template.csv"
       ],
       "evidence_report": "docs/reports/OFFICIAL_STATION_DATA_INTAKE_CONTRACT_2026-12-10.md"
     },
@@ -397,9 +397,9 @@
         "Map the received release to the existing CHMESR authorization scope and the correct data steward; do not infer permission scope from provider name alone."
       ],
       "intake_templates": [
-        "data/templates/official_station_reference/release_manifest.template.yaml",
-        "data/templates/official_station_reference/station_inventory.template.csv",
-        "data/templates/official_station_reference/measurements.template.csv"
+        "06_Lakehouse_Storage/Data_Contracts/official_station_reference/release_manifest.template.yaml",
+        "06_Lakehouse_Storage/Data_Contracts/official_station_reference/station_inventory.template.csv",
+        "06_Lakehouse_Storage/Data_Contracts/official_station_reference/measurements.template.csv"
       ],
       "evidence_report": "docs/reports/OFFICIAL_STATION_DATA_INTAKE_CONTRACT_2026-12-10.md"
     },

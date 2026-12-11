@@ -110,6 +110,13 @@
 - Left ignored `ml/models/` artifacts in place; no datasets, model files or runtime outputs were moved or deleted.
 - ML unit tests: 207 passed, 1 skipped (requires git-ignored local research artifacts).
 
+## Completed physical migration: Lakehouse intake assets
+
+- Moved the official-station intake templates into `06_Lakehouse_Storage/Data_Contracts/official_station_reference/`.
+- Moved the tracked raw-storage placeholder into `06_Lakehouse_Storage/Bronze_Storage/raw/`.
+- Updated the ingestion source catalog and Egyptian sources guide; validated the catalog JSON.
+- Did not move ignored runtime datasets, logs, references, checkpoints or model artifacts. These require separate dependency, retention and storage-contract validation.
+
 ## Validation evidence after the current physical migrations
 
 | Check | Result | Scope |
