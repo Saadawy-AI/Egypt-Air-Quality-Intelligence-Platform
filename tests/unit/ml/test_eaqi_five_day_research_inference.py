@@ -103,7 +103,7 @@ def test_unknown_pollutant_is_rejected():
         ),
         (
             "data/staging/research/cohort/manifest.json",
-            "data/staging/research/cohort/manifest.json",
+            "06_Lakehouse_Storage/Analytics_Data/staging/research/cohort/manifest.json",
         ),
     ],
 )
