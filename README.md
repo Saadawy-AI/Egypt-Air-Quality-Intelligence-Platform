@@ -119,14 +119,14 @@ The main analytics interface is split into focused pages:
 
 ### Streamlit Community Cloud deployment
 
-The Community Cloud deployment now uses thin launch wrappers that execute the **same canonical Streamlit code** as the local Docker dashboard at `http://127.0.0.1:18501/`. The original page implementations and visual system remain in `09_Consumption/Streamlit`; deployment wrappers and cloud dependency pins are in `streamlit_cloud/`.
+The Community Cloud deployment preserves the original entrypoint path at `cloud_app/streamlit_app.py` for the already-created app URL. It forwards to thin launch wrappers in `streamlit_cloud/`, which execute the **same canonical Streamlit code** as the local Docker dashboard at `http://127.0.0.1:18501/`. The original page implementations and visual system remain in `09_Consumption/Streamlit`.
 
 | Setting | Value |
 |---|---|
 | GitHub repository | Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform |
 | Branch | main |
-| Main file | streamlit_cloud/app.py |
-| Dependencies | streamlit_cloud/requirements.txt |
+| Main file | cloud_app/streamlit_app.py |
+| Dependencies | cloud_app/requirements.txt |
 | Preferred public subdomain | eaqi-egypt.streamlit.app |
 
 The hosted app includes the same governorate ranking landing view and seven pages: Live AQI Monitoring, Five-Day AI Air Quality Forecast, Published AI Forecast, CAMS Global Forecast Explorer, Historical CAMS EAC4 Analysis, Multi-Source Analytics, and Seasonal Air Quality Trends. The separate Platform Operations dashboard is excluded because it runs locally on port 18502 and requires private PostgreSQL/Airflow services. Cloud pages use the validated, versioned data and research model artifacts stored in the repository; Community Cloud does not start the local Docker/Airflow/Databricks services. The custom URL becomes active only after the app is created in Streamlit Community Cloud and the subdomain is accepted.

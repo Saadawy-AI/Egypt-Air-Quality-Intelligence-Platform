@@ -8,7 +8,7 @@ The files here are thin launch wrappers only. They call the canonical applicatio
 
 - Repository: `Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform`
 - Branch: `main`
-- Main file path: `streamlit_cloud/app.py`
+- Main file path for the existing app URL: `cloud_app/streamlit_app.py`
 - Python: `3.11`
 - Secrets: none required for the read-only dashboard
 
