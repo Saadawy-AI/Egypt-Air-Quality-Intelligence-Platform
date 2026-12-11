@@ -396,6 +396,9 @@ services:
         condition: service_healthy
     environment:
       <<: *airflow-env
+      # The shared Airflow anchor overrides the Spark image default; restore
+      # the V2 Spark package roots required by Bronze/Silver Python entrypoints.
+      PYTHONPATH: /opt/spark-apps:/opt/spark-apps/02_Data_Ingestion/Source_Adapters:/opt/spark-apps/03_Data_Transport:/opt/spark-apps/04_Big_Data_Processing/Shared_Components
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       KAFKA_SASL_USERNAME: airquality
       KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:?Set KAFKA_SASL_PASSWORD in the ignored .env file}
@@ -449,6 +452,9 @@ services:
         condition: service_healthy
     environment:
       <<: *airflow-env
+      # The shared Airflow anchor overrides the Spark image default; restore
+      # the V2 Spark package roots required by Bronze/Silver Python entrypoints.
+      PYTHONPATH: /opt/spark-apps:/opt/spark-apps/02_Data_Ingestion/Source_Adapters:/opt/spark-apps/03_Data_Transport:/opt/spark-apps/04_Big_Data_Processing/Shared_Components
       KAFKA_BOOTSTRAP_SERVERS: kafka:29092
       KAFKA_SASL_USERNAME: airquality
       KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:?Set KAFKA_SASL_PASSWORD in the ignored .env file}
