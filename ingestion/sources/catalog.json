@@ -1,0 +1,513 @@
+{
+  "catalog_version": "1.0.0",
+  "effective_date": "2026-12-10",
+  "project": "Egypt Air Quality Intelligence Platform",
+  "geography": {
+    "country_code": "EG",
+    "reporting_timezone": "Africa/Cairo",
+    "target_governorates": 26,
+    "excluded_governorate": "Damietta",
+    "exclusion_reason": "No in-polygon CAMS Global grid-cell centre in the qualified 0.4-degree source grid; not a general statement that other sources lack Damietta data."
+  },
+  "policy": {
+    "adopt_all_sources_for_appropriate_research_or_ingestion_tracks": true,
+    "operational_eligibility_requires_separate_evidence_gate": true,
+    "never_promote_reanalysis_or_model_outputs_to_ground_truth": true,
+    "preserve_provider_and_response_lineage": true,
+    "never_infer_provider_availability_from_local_retrieval_or_ingestion_time": true,
+    "keep_correlated_access_paths_in_same_independence_group": true,
+    "incomplete_or_unavailable_sources_remain_registered": true,
+    "no_imputation_or_source_substitution": true
+  },
+  "sources": [
+    {
+      "source_id": "open_meteo_air_quality",
+      "provider": "Open-Meteo",
+      "product": "Air Quality API",
+      "family": "forecast_model_output",
+      "role": [
+        "current_provider_baseline",
+        "forecast_pollutant_candidate",
+        "research_comparison"
+      ],
+      "ingestion_mode": "live_api",
+      "runtime_status": "runtime_client_enabled",
+      "runtime_source_code": "open_meteo_air_quality",
+      "independence_group": "cams_global_model_family",
+      "variables": [
+        "pm2_5",
+        "pm10",
+        "carbon_monoxide",
+        "nitrogen_dioxide",
+        "sulphur_dioxide",
+        "ozone",
+        "dust",
+        "us_aqi"
+      ],
+      "units": [
+        "provider-declared; normalize explicitly before canonical use"
+      ],
+      "spatial_support": "provider_grid_or_point_request",
+      "evidence_status": "response_http_metadata_capture_implemented; provider run metadata not bound to exact response",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Separate latest-model metadata endpoint is not bound to the exact Air Quality response.",
+        "No response-bound provider run ID and verified provider availability time.",
+        "CAMS Global model lineage is correlated with the direct CAMS Global route; do not count as independent ensemble evidence."
+      ],
+      "existing_code": [
+        "ingestion/open_meteo_air_quality/client.py",
+        "ingestion/common/open_meteo_pipeline.py"
+      ],
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_PIT_READINESS_AUDIT_V9_2026-12-10.md"
+    },
+    {
+      "source_id": "open_meteo_weather",
+      "provider": "Open-Meteo",
+      "product": "Weather Forecast API",
+      "family": "forecast_weather",
+      "role": [
+        "weather_predictor_candidate",
+        "current_weather_baseline"
+      ],
+      "ingestion_mode": "live_api",
+      "runtime_status": "runtime_client_enabled",
+      "runtime_source_code": "open_meteo_weather",
+      "independence_group": "open_meteo_weather_model_family",
+      "variables": [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "wind_speed_10m",
+        "wind_direction_10m",
+        "surface_pressure",
+        "precipitation"
+      ],
+      "units": [
+        "°C",
+        "%",
+        "km/h",
+        "degrees",
+        "hPa",
+        "mm"
+      ],
+      "spatial_support": "provider_grid_or_point_request",
+      "evidence_status": "exact_http_response_metadata_capture_implemented; provider run and availability metadata not supplied/bound",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Weather client does not provide response-bound provider model run identity.",
+        "Provider publication/availability at each forecast origin is unverified."
+      ],
+      "existing_code": [
+        "ingestion/open_meteo_weather/client.py",
+        "ingestion/common/open_meteo_pipeline.py"
+      ],
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_PIT_READINESS_AUDIT_V9_2026-12-10.md"
+    },
+    {
+      "source_id": "openaq_station_observations",
+      "provider": "OpenAQ",
+      "product": "API v3 station observations",
+      "family": "ground_station_observations",
+      "role": [
+        "independent_observation",
+        "local_validation_candidate",
+        "observation_supervised_research_candidate"
+      ],
+      "ingestion_mode": "live_api",
+      "runtime_status": "runtime_client_enabled",
+      "runtime_source_code": "openaq",
+      "independence_group": "openaq_station_network",
+      "variables": [
+        "PM2.5"
+      ],
+      "units": [
+        "sensor-declared; must be checked per sensor"
+      ],
+      "spatial_support": "station_point",
+      "evidence_status": "page-level measurement/sensor/location HTTP response lineage implemented for new fetches; current station and coordinate QA is not approved",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Current Egypt inventory has four locations and twelve sensors; four PM2.5 sensors and no PM10 sensors.",
+        "No station currently passes the complete sensor QA, coordinate provenance, averaging-period and data-owner approval gate.",
+        "Station-point coverage is sparse and cannot be treated as national governorate-area support.",
+        "Provider publication/availability time is not verified."
+      ],
+      "existing_code": [
+        "ingestion/openaq/client.py",
+        "ingestion/openaq/pipeline.py"
+      ],
+      "evidence_report": "docs/reports/OPENAQ_SENSOR_READINESS_LEDGER_V2_2026-12-10.md"
+    },
+    {
+      "source_id": "cams_global_forecast",
+      "provider": "Copernicus Atmosphere Monitoring Service",
+      "product": "CAMS Global Forecast",
+      "family": "forecast_model_output",
+      "role": [
+        "forecast_pollutant_candidate",
+        "research_forecast_emulation",
+        "provider_model_benchmark"
+      ],
+      "ingestion_mode": "archive_import_and_ads_retrieval",
+      "runtime_status": "local_research_archive",
+      "runtime_source_code": null,
+      "independence_group": "cams_global_model_family",
+      "variables": [
+        "PM2.5",
+        "PM10",
+        "2m_temperature",
+        "2m_dewpoint",
+        "10m_u_wind",
+        "10m_v_wind",
+        "surface_pressure"
+      ],
+      "native_resolution": "0.4-degree grid; qualified pilot leads 0, 24 and 48 hours",
+      "spatial_support": "gridded_area_aggregation",
+      "evidence_status": "two bounded historical research cohorts available; response-bound retrieval/availability and run identity not retained in canonical panels",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Qualified source pilot was 26/27 governorates; Damietta lacked in-polygon grid-cell centres.",
+        "Qualified direct CAMS forecast pilot supports leads only through 48 hours; separate five-day source probe reached 120 hours but does not cover the full 5-day Cairo period boundary requirement.",
+        "Canonical panels lack verified provider availability and response-bound run metadata."
+      ],
+      "existing_code": [
+        "scripts/qualify_cams_global_five_day_source.py",
+        "ml/evaluation/forecast_vintage_archive.py"
+      ],
+      "local_artifacts": [
+        "data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1"
+      ],
+      "evidence_report": "docs/reports/EAQI_FIVE_DAY_SOURCE_QUALIFICATION_2026-12-10.md"
+    },
+    {
+      "source_id": "noaa_gfs_forecast",
+      "provider": "NOAA",
+      "product": "Global Forecast System (GFS) 0.25-degree",
+      "family": "forecast_weather",
+      "role": [
+        "weather_predictor_candidate",
+        "research_forecast_emulation"
+      ],
+      "ingestion_mode": "archive_import_and_public_grib_retrieval",
+      "runtime_status": "local_research_archive",
+      "runtime_source_code": null,
+      "independence_group": "noaa_gfs_model_family",
+      "variables": [
+        "forecast meteorological features available in the qualified GFS archive"
+      ],
+      "native_resolution": "0.25-degree grid",
+      "spatial_support": "gridded_area_aggregation",
+      "evidence_status": "local forecast-vintage research archive exists; operational point-in-time eligibility still requires exact product/run/availability audit",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Weather predictors do not replace missing PM2.5 or PM10 labels.",
+        "Each forecast vintage must prove issue/run identity, availability at prediction origin, lead consistency, units and spatial support."
+      ],
+      "existing_code": [
+        "ml/evaluation/noaa_gfs_forecast_vintage.py",
+        "ml/evaluation/noaa_gfs_spatial.py"
+      ],
+      "local_artifacts": [
+        "data/staging/research/noaa_gfs_eac4_emulation_v1"
+      ],
+      "evidence_report": "docs/reports/NOAA_GFS_EAC4_EMULATION_COHORT_READINESS_2026-12-10.md"
+    },
+    {
+      "source_id": "cams_eac4_pm_reanalysis",
+      "provider": "Copernicus Atmosphere Monitoring Service",
+      "product": "CAMS EAC4 global reanalysis — PM2.5 and PM10",
+      "family": "pollutant_reanalysis",
+      "role": [
+        "research_target",
+        "retrospective_modelled_target",
+        "seasonal_regime_analysis"
+      ],
+      "ingestion_mode": "local_archive_import",
+      "runtime_status": "local_research_archive",
+      "runtime_source_code": null,
+      "independence_group": "cams_eac4_reanalysis",
+      "variables": [
+        "PM2.5",
+        "PM10"
+      ],
+      "native_resolution": "3-hourly native product; period aggregations retain explicit interval semantics",
+      "spatial_support": "gridded_area_aggregation",
+      "evidence_status": "multi-season and full-year 2024/2025 local research archives; not independent ground observations",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "research_use": "separate reanalysis-target research only",
+      "blockers": [
+        "Retrospective reanalysis is not a forecast vintage and cannot be used as an operational predictor at a historical forecast origin.",
+        "Modeled CAMS targets are not station ground truth.",
+        "Any research cohort still requires its own task-scoped training approval and leakage-safe split."
+      ],
+      "existing_code": [
+        "ml/evaluation/build_eac4_reanalysis_supervised_dataset.py",
+        "ml/training/train_eac4_reanalysis_research.py"
+      ],
+      "local_artifacts": [
+        "data/staging/research/cams_eac4_full_year_2024",
+        "data/staging/research/cams_eac4_full_year_2025",
+        "data/staging/research/cams_eac4_pm10_full_year_2024",
+        "data/staging/research/cams_eac4_pm10_full_year_2025"
+      ],
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md"
+    },
+    {
+      "source_id": "cams_eac4_auxiliary_reanalysis",
+      "provider": "Copernicus Atmosphere Monitoring Service",
+      "product": "CAMS EAC4 auxiliary single-level, aerosol and model-level gas fields",
+      "family": "reanalysis_covariates",
+      "role": [
+        "research_covariate_discovery",
+        "retrospective_environmental_context"
+      ],
+      "ingestion_mode": "local_archive_import",
+      "runtime_status": "local_research_archive",
+      "runtime_source_code": null,
+      "independence_group": "cams_eac4_reanalysis",
+      "variables": [
+        "PM1",
+        "2m_temperature",
+        "2m_dewpoint",
+        "10m_u_wind",
+        "10m_v_wind",
+        "mean_sea_level_pressure",
+        "dust_AOD",
+        "total_AOD",
+        "CO",
+        "NO2",
+        "NO",
+        "O3",
+        "SO2"
+      ],
+      "spatial_support": "gridded_area_aggregation_or_model_level",
+      "evidence_status": "local 2024/2025 archives exist; model-level-60 gases are mixing ratios, not surface concentrations",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Retrospective values lack forecast-origin availability evidence.",
+        "Model-level-60 gas mixing ratios must not be treated as surface concentrations without a validated physical transformation."
+      ],
+      "existing_code": [
+        "ml/evaluation/build_eac4_research_feature_candidate.py"
+      ],
+      "local_artifacts": [
+        "data/staging/research/cams_eac4_additional_single_level_2024",
+        "data/staging/research/cams_eac4_additional_single_level_2025",
+        "data/staging/research/cams_eac4_additional_trace_gases_level60_2024",
+        "data/staging/research/cams_eac4_additional_trace_gases_level60_2025"
+      ],
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md"
+    },
+    {
+      "source_id": "cams_global_analysis",
+      "provider": "Copernicus Atmosphere Monitoring Service",
+      "product": "CAMS Global Analysis",
+      "family": "analysis_model_output",
+      "role": [
+        "source_parser_diagnostic",
+        "forecast_analysis_comparison"
+      ],
+      "ingestion_mode": "local_archive_import",
+      "runtime_status": "local_research_archive",
+      "runtime_source_code": null,
+      "independence_group": "cams_global_model_family",
+      "variables": [
+        "PM2.5",
+        "PM10",
+        "available meteorological fields"
+      ],
+      "spatial_support": "gridded_area_aggregation",
+      "evidence_status": "single-date diagnostic pilot only",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Analysis product is not a forecast vintage.",
+        "Pilot is too short for model fitting or evaluation."
+      ],
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md"
+    },
+    {
+      "source_id": "chmesr_official_monitoring",
+      "provider": "CHMESR",
+      "product": "Official Egyptian monitoring station data (delivery pending)",
+      "family": "official_station_observations",
+      "role": [
+        "independent_ground_truth_candidate",
+        "national_validation_candidate",
+        "observation_supervised_candidate"
+      ],
+      "ingestion_mode": "approved_partner_file_intake",
+      "runtime_status": "awaiting_data_delivery",
+      "runtime_source_code": null,
+      "independence_group": "egypt_official_monitoring_network",
+      "variables": [
+        "PM2.5",
+        "PM10",
+        "and only additional pollutants actually supplied"
+      ],
+      "spatial_support": "station_point",
+      "authorization_status": "user_confirmed_written_authorization; authorization letter not independently reviewed in workspace",
+      "evidence_status": "no provider dataset received in the project workspace",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "No station inventory, raw measurements, data dictionary, QA/calibration metadata or release manifest has been received.",
+        "Each delivery must reference the CHMESR authorization record and be checked against the permission scope before loading."
+      ],
+      "intake_templates": [
+        "data/templates/official_station_reference/release_manifest.template.yaml",
+        "data/templates/official_station_reference/station_inventory.template.csv",
+        "data/templates/official_station_reference/measurements.template.csv"
+      ],
+      "evidence_report": "docs/reports/OFFICIAL_STATION_DATA_INTAKE_CONTRACT_2026-12-10.md"
+    },
+    {
+      "source_id": "eeaa_official_monitoring",
+      "provider": "EEAA",
+      "product": "Official Egyptian monitoring station data (delivery pending)",
+      "family": "official_station_observations",
+      "role": [
+        "independent_ground_truth_candidate",
+        "national_validation_candidate",
+        "observation_supervised_candidate"
+      ],
+      "ingestion_mode": "approved_partner_file_intake",
+      "runtime_status": "awaiting_data_delivery",
+      "runtime_source_code": null,
+      "independence_group": "egypt_official_monitoring_network",
+      "variables": [
+        "PM2.5",
+        "PM10",
+        "and only additional pollutants actually supplied"
+      ],
+      "spatial_support": "station_point",
+      "authorization_status": "covered_by_user_confirmed_CHMESR_authorization_for_project; no separate EEAA re-authorization requested",
+      "evidence_status": "no provider dataset received in the project workspace",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "No station inventory, raw measurements, data dictionary, QA/calibration metadata or release manifest has been received.",
+        "Map the received release to the existing CHMESR authorization scope and the correct data steward; do not infer permission scope from provider name alone."
+      ],
+      "intake_templates": [
+        "data/templates/official_station_reference/release_manifest.template.yaml",
+        "data/templates/official_station_reference/station_inventory.template.csv",
+        "data/templates/official_station_reference/measurements.template.csv"
+      ],
+      "evidence_report": "docs/reports/OFFICIAL_STATION_DATA_INTAKE_CONTRACT_2026-12-10.md"
+    },
+    {
+      "source_id": "nasa_geos_cf",
+      "provider": "NASA",
+      "product": "GEOS-CF",
+      "family": "forecast_model_output",
+      "role": [
+        "alternative_model_comparison_candidate"
+      ],
+      "ingestion_mode": "public_forecast_api_or_archive",
+      "runtime_status": "candidate_only",
+      "runtime_source_code": null,
+      "independence_group": "nasa_geos_cf",
+      "variables": [
+        "pollutant and meteorological fields where supported"
+      ],
+      "spatial_support": "gridded_area_aggregation",
+      "evidence_status": "five-day horizon qualification found insufficient coverage for the complete project forecast-period boundary requirement",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Current qualified horizon does not cover the required final period boundary for the five-day product.",
+        "Requires a new versioned source qualification and response-bound vintage capture before use."
+      ],
+      "evidence_report": "docs/reports/EAQI_FIVE_DAY_SOURCE_QUALIFICATION_2026-12-10.md"
+    },
+    {
+      "source_id": "ecmwf_aifs_compo",
+      "provider": "ECMWF",
+      "product": "AIFS-COMPO",
+      "family": "forecast_model_output",
+      "role": [
+        "future_alternative_model_candidate"
+      ],
+      "ingestion_mode": "future_machine_readable_feed",
+      "runtime_status": "candidate_only",
+      "runtime_source_code": null,
+      "independence_group": "ecmwf_aifs_compo",
+      "variables": [
+        "composition and meteorological fields where a machine-readable product is made available"
+      ],
+      "spatial_support": "gridded_area_aggregation",
+      "evidence_status": "candidate identified; no machine-readable qualified Egypt cohort is present in this workspace",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "No qualified machine-readable cohort or connector is available in the current workspace.",
+        "Must be qualified for Egypt spatial coverage, PM units, forecast horizon, initialization, response retrieval and provider availability."
+      ],
+      "evidence_report": "docs/reports/EAQI_FIVE_DAY_SOURCE_QUALIFICATION_2026-12-10.md"
+    },
+    {
+      "source_id": "capmas_governorate_geography",
+      "provider": "CAPMAS / official Egyptian geography reference",
+      "product": "Governorate boundaries and reference metadata",
+      "family": "geography_reference",
+      "role": [
+        "spatial_join_dimension",
+        "area_weighted_aggregation_reference"
+      ],
+      "ingestion_mode": "versioned_reference_import",
+      "runtime_status": "reference_only",
+      "runtime_source_code": null,
+      "independence_group": "capmas_geography",
+      "variables": [
+        "governorate codes",
+        "names",
+        "polygon geometry"
+      ],
+      "spatial_support": "polygon",
+      "evidence_status": "reference dimension present; not a pollution predictor or label",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Use only for spatial assignment and aggregation; retain geometry version and source provenance."
+      ],
+      "evidence_report": "docs/reports/ML_SOURCE_REGISTRY_2026-12-10.md"
+    },
+    {
+      "source_id": "eaqi_cross_source_diagnostics",
+      "provider": "EAQI derived analytics",
+      "product": "OpenAQ/CAMS/forecast comparison and diagnostics",
+      "family": "derived_diagnostic",
+      "role": [
+        "quality_control",
+        "source_disagreement_analysis",
+        "monitoring"
+      ],
+      "ingestion_mode": "derived_local_build",
+      "runtime_status": "derived_only",
+      "runtime_source_code": null,
+      "independence_group": "eaqi_derived",
+      "variables": [
+        "source deltas",
+        "spatial matching diagnostics",
+        "period coverage and QA metrics"
+      ],
+      "spatial_support": "mixed_explicitly_labelled",
+      "evidence_status": "derived artifacts exist; not independent labels or raw observations",
+      "operational_predictor_eligible": false,
+      "training_label_eligible": false,
+      "blockers": [
+        "Derived values must retain links to each original source record and transformation.",
+        "Do not feed cross-source diagnostics into model training as ground truth."
+      ],
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md"
+    }
+  ]
+}

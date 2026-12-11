@@ -1,0 +1,53 @@
+{
+  "name": "eaqi-bronze-ingestion",
+  "description": "Bronze: stream Event Hubs Kafka topics into raw Parquet on ADLS Gen2 using Unity Catalog identities.",
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "bronze"
+  },
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 0,
+  "job_clusters": [
+    {
+      "job_cluster_key": "eaqi-bronze",
+      "new_cluster": {
+        "spark_version": "16.4.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 0,
+        "data_security_mode": "SINGLE_USER",
+        "single_user_name": "elsameenm@gmail.com",
+        "spark_conf": {
+          "spark.databricks.cluster.profile": "singleNode",
+          "spark.master": "local[*]",
+          "spark.sql.session.timeZone": "UTC",
+          "spark.sql.adaptive.enabled": "false"
+        },
+        "custom_tags": {
+          "ResourceClass": "SingleNode"
+        },
+        "spark_env_vars": {
+          "KAFKA_BROKER_KIND": "eventhubs",
+          "BRONZE_STORAGE_MODE": "azure",
+          "ADLS_ACCOUNT_NAME": "egypthairqualitylake",
+          "ADLS_AUTH_MODE": "unity_catalog",
+          "CHECKPOINT_BASE_URI": "abfss://checkpoints@egypthairqualitylake.dfs.core.windows.net/eaqi",
+          "BRONZE_BASE_URI": "abfss://bronze@egypthairqualitylake.dfs.core.windows.net/eaqi",
+          "EVENTHUBS_NAMESPACE": "eaqi-eventhubs-uaenorth-01",
+          "DATABRICKS_EVENTHUBS_SERVICE_CREDENTIAL": "eaqi-eventhubs",
+          "MAX_OFFSETS_PER_TRIGGER": "500"
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "bronze_stream",
+      "job_cluster_key": "eaqi-bronze",
+      "spark_python_task": {
+        "python_file": "/Workspace/Shared/eaqi/spark/bronze/ingestion.py",
+        "source": "WORKSPACE",
+        "parameters": []
+      }
+    }
+  ]
+}

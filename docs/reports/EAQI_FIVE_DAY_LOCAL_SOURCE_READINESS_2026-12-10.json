@@ -1,0 +1,749 @@
+{
+  "audit_name": "EAQI five-day local source readiness",
+  "generated_at_cairo": "2026-12-10T22:01:53.928518+02:00",
+  "mode": "read_only_local_files_only",
+  "no_external_api_calls": true,
+  "no_cloud_actions": true,
+  "no_training": true,
+  "source_registry": {
+    "manifest_dataset_count": 109,
+    "source_family_counts": {
+      "CAMS EAC4 Reanalysis": 97,
+      "CAMS Global Analysis": 1,
+      "CAMS Global Forecast": 2,
+      "OpenAQ station observations": 8,
+      "OpenAQ-derived PM2.5 feature snapshot": 1
+    },
+    "manifest_status_counts": {
+      "APPROVED_RESEARCH_TRAINING": 1,
+      "MANIFEST_PRESENT_STATUS_UNSPECIFIED": 88,
+      "RESEARCH_ONLY_NOT_GOLD_NOT_PRODUCTION": 1,
+      "RESEARCH_ONLY_NOT_TRAINING_APPROVED": 1,
+      "RESEARCH_ONLY_RAW_FORECAST_VINTAGE_NOT_GROUND_TRUTH": 2,
+      "RESEARCH_ONLY_READ_ONLY_DERIVATION": 1,
+      "RESEARCH_PATCH_ONLY": 1,
+      "RESEARCH_STAGING_ONLY_NOT_BRONZE_NOT_GOLD_NOT_PRODUCTION": 13,
+      "research_candidate_not_training_approved": 1
+    },
+    "registry_sha256": "51af073dee26d1136cf37338df740fa5d25438a0ecdc2b4e8784e4856c1f9f04"
+  },
+  "existing_open_meteo_coverage_audit": {
+    "retrieved_at_utc": "2026-12-09T00:11:24.398858+00:00",
+    "requested_forecast_days": 7,
+    "governorate_count": 27,
+    "air_quality": {
+      "governorates": 27,
+      "variables": {
+        "pm2_5": {
+          "2026-12-09": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 594,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-10": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-11": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-12": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-13": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 405,
+            "null_hour_rows": 243,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-14": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 0,
+            "null_hour_rows": 648,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-15": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 0,
+            "null_hour_rows": 648,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-16": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 0,
+            "null_hour_rows": 54,
+            "expected_hour_rows_for_27_governorates": 648
+          }
+        },
+        "us_aqi": {
+          "2026-12-09": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 594,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-10": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-11": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-12": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-13": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 432,
+            "null_hour_rows": 216,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-14": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 0,
+            "null_hour_rows": 648,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-15": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 0,
+            "null_hour_rows": 648,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-16": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 0,
+            "null_hour_rows": 54,
+            "expected_hour_rows_for_27_governorates": 648
+          }
+        }
+      }
+    },
+    "weather": {
+      "governorates": 27,
+      "variables": {
+        "temperature_2m": {
+          "2026-12-09": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 594,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-10": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-11": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-12": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-13": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-14": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-15": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-16": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 54,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          }
+        },
+        "relative_humidity_2m": {
+          "2026-12-09": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 594,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-10": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-11": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-12": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-13": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-14": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-15": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-16": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 54,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          }
+        },
+        "wind_speed_10m": {
+          "2026-12-09": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 594,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-10": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-11": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-12": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-13": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-14": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-15": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-16": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 54,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          }
+        },
+        "precipitation": {
+          "2026-12-09": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 594,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-10": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-11": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-12": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-13": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-14": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-15": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 27,
+            "valid_hour_rows": 648,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          },
+          "2026-12-16": {
+            "present_governorates": 27,
+            "governorates_with_24_valid_hours": 0,
+            "valid_hour_rows": 54,
+            "null_hour_rows": 0,
+            "expected_hour_rows_for_27_governorates": 648
+          }
+        }
+      }
+    },
+    "interpretation": "Historical evidence only. It is not a current refresh. Weather completeness does not imply pollutant completeness.",
+    "input_sha256": "afbf651b78e8e7dc022fb7dbcd07d34d5e92fbd550998efa9027c7ab61e95f41"
+  },
+  "current_local_aqi_gold_snapshot": {
+    "generated_at_cairo": "2026-12-10T03:32:52.981168+02:00",
+    "latest_common_model_hour_cairo": "2026-12-10T03:00:00",
+    "earliest_retrieval_cairo": "2026-12-10T03:25:06.781428+02:00",
+    "latest_retrieval_cairo": "2026-12-10T03:25:09.372343+02:00",
+    "series_rows": 1890,
+    "forecast_rows": 1242,
+    "forecast_governorates": 27,
+    "forecast_unique_times_cairo": 46,
+    "first_forecast_event_time_cairo": "2026-12-10T04:00:00",
+    "latest_forecast_event_time_cairo": "2026-12-12T01:00:00",
+    "latest_forecast_event_time_utc_field": "2026-12-11 23:00:00",
+    "source_sha256": "554e5decb5c0aa1a7abccc5a093a862e1fd3274f9d4b3752065c2fca761ec6ec"
+  },
+  "cams_global_forecast_panels": [
+    {
+      "path": "data/processed/ml_multisource_v9/cams_global_forecast_20261110_20261117_v3_forecast_panel.parquet",
+      "present": true,
+      "sha256": "0621f90733ce3d930e8d96cb3c2875b440ce749248eba2ed568fdae8502e4a37",
+      "rows": 1664,
+      "governorates": 26,
+      "pollutant_rows": {
+        "PM25": 832,
+        "PM10": 832
+      },
+      "lead_rows": {
+        "24": 832,
+        "48": 832
+      },
+      "rows_missing_model_run_id": 1664,
+      "rows_missing_retrieved_at": 1664,
+      "rows_missing_available_at": 1664,
+      "availability_verified_rows": 0,
+      "target_semantics": [
+        "forecast_pollutant_output"
+      ],
+      "quality_status": [
+        "research_only_forecast_output"
+      ],
+      "cohorts": [
+        "cams_global_forecast_20261110_20261117_v3"
+      ]
+    },
+    {
+      "path": "data/processed/ml_multisource_v9/cams_global_forecast_20261118_20261125_v1_forecast_panel.parquet",
+      "present": true,
+      "sha256": "5ffb56b9b56c60b470eec6ada31efb386fb2f8d61bd856753187f51b41a3ba53",
+      "rows": 1664,
+      "governorates": 26,
+      "pollutant_rows": {
+        "PM25": 832,
+        "PM10": 832
+      },
+      "lead_rows": {
+        "24": 832,
+        "48": 832
+      },
+      "rows_missing_model_run_id": 1664,
+      "rows_missing_retrieved_at": 1664,
+      "rows_missing_available_at": 1664,
+      "availability_verified_rows": 0,
+      "target_semantics": [
+        "forecast_pollutant_output"
+      ],
+      "quality_status": [
+        "research_only_forecast_output"
+      ],
+      "cohorts": [
+        "cams_global_forecast_20261118_20261125_v1"
+      ]
+    }
+  ],
+  "approved_noaa_gfs_eac4_research_emulation": {
+    "data_snapshot_id": "76e967534c9224ec1f3f71100f165bf480e601ef0b87e501c55a6ce56030681e",
+    "target_semantics": "modeled_reanalysis_value",
+    "operational_forecast_eligible": false,
+    "availability_time_utc_verified": false,
+    "feature_count": 38,
+    "rows": 117936,
+    "governorates": 27,
+    "maximum_forecast_lead_hours": 186,
+    "training_summary_sha256": "aee354d76af74e4073736090a0ea1ed692db5efba2404b60249463d221cfc67a",
+    "test_metrics": {
+      "PM25": {
+        "rows": 9072,
+        "mae": 14.075011697221434,
+        "rmse": 21.60702122222793,
+        "r2": 0.6142534745186741,
+        "bias": -0.8378489099712289
+      },
+      "PM10": {
+        "rows": 9072,
+        "mae": 20.87328939666202,
+        "rmse": 31.79704165560651,
+        "r2": 0.5837896374102689,
+        "bias": -1.6169100539320869
+      }
+    }
+  },
+  "bronze_partition_freshness": {
+    "air_quality": {
+      "partition_count": 11,
+      "earliest_partition": "2026-11-15",
+      "latest_partition": "2026-11-27"
+    },
+    "weather": {
+      "partition_count": 11,
+      "earliest_partition": "2026-11-15",
+      "latest_partition": "2026-11-27"
+    },
+    "openaq_measurements": {
+      "partition_count": 12,
+      "earliest_partition": "2026-11-15",
+      "latest_partition": "2026-12-10"
+    }
+  },
+  "governorate_location_quality": {
+    "governorates": 27,
+    "unique_lookup_coordinates": 27,
+    "duplicate_lookup_coordinates": [],
+    "inside_capmas_polygon_count": 27,
+    "outside_or_unmatched": [],
+    "all_27_inside_capmas_polygons": true,
+    "per_governorate": [
+      {
+        "governorate": "Cairo",
+        "latitude": 30.0444,
+        "longitude": 31.2357,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Giza",
+        "latitude": 30.0131,
+        "longitude": 31.2089,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Alexandria",
+        "latitude": 31.2001,
+        "longitude": 29.9187,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Dakahlia",
+        "latitude": 31.0364,
+        "longitude": 31.3807,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Red Sea",
+        "latitude": 27.2579,
+        "longitude": 33.8116,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Beheira",
+        "latitude": 30.8481,
+        "longitude": 30.3436,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Fayoum",
+        "latitude": 29.3084,
+        "longitude": 30.8428,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Gharbia",
+        "latitude": 30.7865,
+        "longitude": 31.0004,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Ismailia",
+        "latitude": 30.5965,
+        "longitude": 32.2715,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Monufia",
+        "latitude": 30.5972,
+        "longitude": 30.9876,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Minya",
+        "latitude": 28.1099,
+        "longitude": 30.7503,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Qalyubia",
+        "latitude": 30.1792,
+        "longitude": 31.2056,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "New Valley",
+        "latitude": 25.451,
+        "longitude": 30.546,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Suez",
+        "latitude": 29.9668,
+        "longitude": 32.5498,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Aswan",
+        "latitude": 24.0889,
+        "longitude": 32.8998,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Assiut",
+        "latitude": 27.1783,
+        "longitude": 31.1859,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Beni Suef",
+        "latitude": 29.0661,
+        "longitude": 31.0994,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Port Said",
+        "latitude": 31.2653,
+        "longitude": 32.3019,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Damietta",
+        "latitude": 31.4175,
+        "longitude": 31.8144,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Sharkia",
+        "latitude": 30.5877,
+        "longitude": 31.502,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "South Sinai",
+        "latitude": 29.3102,
+        "longitude": 34.1532,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Kafr El Sheikh",
+        "latitude": 31.1107,
+        "longitude": 30.9388,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Matrouh",
+        "latitude": 31.3543,
+        "longitude": 27.2373,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Luxor",
+        "latitude": 25.6872,
+        "longitude": 32.6396,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Qena",
+        "latitude": 26.1551,
+        "longitude": 32.716,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "North Sinai",
+        "latitude": 30.419482,
+        "longitude": 33.645013,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      },
+      {
+        "governorate": "Sohag",
+        "latitude": 26.5591,
+        "longitude": 31.6957,
+        "capmas_match": true,
+        "inside_capmas_polygon": true,
+        "status": "INSIDE_CAPMAS_POLYGON"
+      }
+    ],
+    "capmas_geojson_sha256": "95e1726a93d77b94e84883a95007e985c5eb4d01d680f97386f80183edc746fb"
+  },
+  "release_disposition": {
+    "five_day_operational_forecast_ready": false,
+    "reason_codes": [
+      "existing_open_meteo_air_quality_archive_does_not_prove_five_complete_future_days",
+      "cams_global_forecast_panels_only_include_24h_and_48h_samples",
+      "cams_global_forecast_panels_cover_26_of_27_governorates",
+      "cams_global_forecast_panel_run_and_availability_lineage_is_missing",
+      "noaa_gfs_eac4_emulator_targets_modeled_reanalysis_and_is_pit_blocked",
+      "current_open_meteo_bronze_partitions_are_not_a_fresh_daily_five_day_snapshot"
+    ]
+  }
+}

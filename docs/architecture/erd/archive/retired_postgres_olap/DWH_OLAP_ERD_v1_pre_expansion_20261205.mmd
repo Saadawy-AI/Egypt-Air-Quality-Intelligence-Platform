@@ -1,0 +1,118 @@
+---
+title: Egypt Air Quality Intelligence Platform — OLAP DWH ERD (Reviewed)
+---
+erDiagram
+  DIM_DATE {
+    int date_key PK
+    date calendar_date UK
+  }
+  DIM_TIME {
+    int time_key PK
+    time time_value UK
+  }
+  DIM_GOVERNORATE {
+    int governorate_key PK
+    varchar governorate_code
+    date valid_from
+    date valid_to
+  }
+  DIM_DATA_SOURCE {
+    smallint source_key PK
+    varchar source_code UK
+  }
+  DIM_METRIC {
+    smallint metric_key PK
+    varchar metric_code UK
+    varchar metric_domain
+  }
+  DIM_AQI_STANDARD {
+    smallint aqi_standard_key PK
+    varchar standard_code UK
+  }
+  DIM_AQI_CATEGORY {
+    smallint aqi_category_key PK
+    smallint aqi_standard_key FK
+    varchar category_code
+  }
+  DIM_FORECAST_PERIOD {
+    smallint forecast_period_key PK
+    varchar period_code UK
+  }
+  FACT_AIR_QUALITY_HOURLY {
+    timestamptz observation_hour_utc PK
+    int governorate_key PK,FK
+    smallint source_key PK,FK
+    smallint metric_key PK,FK
+    int date_key FK
+    int time_key FK
+    smallint aqi_category_key FK
+    smallint aqi_standard_key FK
+  }
+  FACT_WEATHER_HOURLY {
+    timestamptz observation_hour_utc PK
+    int governorate_key PK,FK
+    smallint source_key PK,FK
+    smallint metric_key PK,FK
+    int date_key FK
+    int time_key FK
+  }
+  MODEL_REGISTRY {
+    bigint model_key PK
+    smallint target_metric_key FK
+    varchar prediction_domain
+    varchar model_version
+  }
+  MODEL_TRAINING_RUNS {
+    bigint training_run_key PK
+    bigint model_key FK
+    varchar run_identifier UK
+  }
+  MODEL_EVALUATIONS {
+    bigint evaluation_key PK
+    bigint model_key FK
+    smallint metric_key FK
+    int governorate_key FK
+  }
+  FORECAST_RUNS {
+    bigint forecast_run_key PK
+    bigint model_key FK
+    smallint metric_key FK
+    varchar run_identifier UK
+  }
+  FACT_FORECAST_VALUES {
+    bigint forecast_value_key PK
+    bigint forecast_run_key FK
+    smallint metric_key FK
+    int governorate_key FK
+    int forecast_date_key FK
+    smallint forecast_period_key FK
+  }
+  FORECAST_VERIFICATION {
+    bigint verification_key PK
+    bigint forecast_value_key FK,UK
+    smallint actual_source_key FK
+  }
+
+  DIM_DATE ||--o{ FACT_AIR_QUALITY_HOURLY : date_key
+  DIM_TIME ||--o{ FACT_AIR_QUALITY_HOURLY : time_key
+  DIM_GOVERNORATE ||--o{ FACT_AIR_QUALITY_HOURLY : governorate_key
+  DIM_DATA_SOURCE ||--o{ FACT_AIR_QUALITY_HOURLY : source_key
+  DIM_METRIC ||--o{ FACT_AIR_QUALITY_HOURLY : metric_domain_air_quality
+  DIM_AQI_STANDARD ||--o{ DIM_AQI_CATEGORY : defines
+  DIM_AQI_CATEGORY ||--o{ FACT_AIR_QUALITY_HOURLY : category_standard_pair
+  DIM_DATE ||--o{ FACT_WEATHER_HOURLY : date_key
+  DIM_TIME ||--o{ FACT_WEATHER_HOURLY : time_key
+  DIM_GOVERNORATE ||--o{ FACT_WEATHER_HOURLY : governorate_key
+  DIM_DATA_SOURCE ||--o{ FACT_WEATHER_HOURLY : source_key
+  DIM_METRIC ||--o{ FACT_WEATHER_HOURLY : metric_domain_weather
+  DIM_METRIC ||--o{ MODEL_REGISTRY : target_metric
+  MODEL_REGISTRY ||--o{ MODEL_TRAINING_RUNS : model_key
+  MODEL_REGISTRY ||--o{ MODEL_EVALUATIONS : model_metric
+  DIM_GOVERNORATE |o--o{ MODEL_EVALUATIONS : optional_scope
+  MODEL_REGISTRY ||--o{ FORECAST_RUNS : model_metric
+  FORECAST_RUNS ||--o{ FACT_FORECAST_VALUES : forecast_run_metric
+  DIM_GOVERNORATE ||--o{ FACT_FORECAST_VALUES : governorate_key
+  DIM_DATE ||--o{ FACT_FORECAST_VALUES : forecast_date_key
+  DIM_FORECAST_PERIOD ||--o{ FACT_FORECAST_VALUES : forecast_period_key
+  FACT_FORECAST_VALUES ||--o| FORECAST_VERIFICATION : forecast_value_key
+  DIM_DATA_SOURCE |o--o{ FORECAST_VERIFICATION : actual_source_key

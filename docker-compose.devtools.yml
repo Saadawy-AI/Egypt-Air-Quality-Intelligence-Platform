@@ -1,0 +1,41 @@
+name: egypt-air-quality
+
+services:
+  python-runtime:
+    profiles: ["devtools"]
+    image: egypt-air-quality-python-runtime:3.12
+    build:
+      context: .
+      dockerfile: infra/docker/python-runtime.Dockerfile
+    working_dir: /workspace
+    command: ["python", "-c", "import time; time.sleep(10**8)"]
+    environment:
+      PYTHONPATH: /workspace
+      INGESTION_LOG_DIR: /tmp/ingestion-logs
+      RUFF_CACHE_DIR: /tmp/ruff-cache
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    volumes:
+      - ./ingestion:/workspace/ingestion:ro
+      - ./ml:/workspace/ml:ro
+      - ./postgres:/workspace/postgres:ro
+      - ./spark:/workspace/spark:ro
+      - ./control_api:/workspace/control_api:ro
+      - ./monitoring:/workspace/monitoring:ro
+      - ./streamlit:/workspace/streamlit:ro
+      - ./testing:/workspace/testing:ro
+      - ./scripts:/workspace/scripts:ro
+      - ./airflow/dags:/workspace/airflow/dags:ro
+      - ./data/reference:/workspace/data/reference:ro
+      - ./docs:/workspace/docs:ro
+      - ./infra:/workspace/infra:ro
+      - ./pytest.ini:/workspace/pytest.ini:ro
+      - ./ruff.toml:/workspace/ruff.toml:ro
+      - ./docker-compose.yml:/workspace/docker-compose.yml:ro
+      - ./docker-compose.devtools.yml:/workspace/docker-compose.devtools.yml:ro
+      - ./requirements-dev.txt:/workspace/requirements-dev.txt:ro
+    network_mode: none
+    restart: unless-stopped
+    mem_limit: 768m

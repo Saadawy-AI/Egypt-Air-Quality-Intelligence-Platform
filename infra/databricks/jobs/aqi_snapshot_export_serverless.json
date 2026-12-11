@@ -1,0 +1,26 @@
+{
+  "name": "eaqi-governorate-aqi-snapshot-export-once",
+  "description": "Export the validated hourly governorate AQI Delta Gold product to a JSON snapshot for the read-only Streamlit consumer.",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 1800,
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "gold-aqi-snapshot",
+    "compute": "serverless",
+    "reporting_timezone": "Africa/Cairo",
+    "trigger": "manual-one-time"
+  },
+  "tasks": [
+    {
+      "task_key": "export_aqi_snapshot",
+      "notebook_task": {
+        "notebook_path": "/Shared/eaqi/notebooks/export_governorate_aqi_snapshot",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 1800,
+      "max_retries": 1,
+      "min_retry_interval_millis": 60000,
+      "retry_on_timeout": false
+    }
+  ]
+}

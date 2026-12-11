@@ -1,0 +1,45 @@
+{
+  "name": "eaqi-silver-validation",
+  "description": "Silver: validate/clean Bronze, quarantine invalid rows, emit batch notifications.",
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "silver"
+  },
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 0,
+  "job_clusters": [
+    {
+      "job_cluster_key": "eaqi-silver",
+      "new_cluster": {
+        "spark_version": "16.1.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 1,
+        "spark_conf": {
+          "spark.sql.session.timeZone": "UTC",
+          "spark.sql.adaptive.enabled": "false",
+          "spark.sql.shuffle.partitions": "200"
+        },
+        "spark_env_vars": {
+          "KAFKA_BROKER_KIND": "eventhubs",
+          "CHECKPOINT_BASE_URI": "abfss://checkpoints@__STORAGE_ACCOUNT__.dfs.core.windows.net/eaqi",
+          "SILVER_WATERMARK_DELAY": "48 hours",
+          "BRONZE_BASE_URI": "abfss://bronze@__STORAGE_ACCOUNT__.dfs.core.windows.net/eaqi",
+          "SILVER_BASE_URI": "abfss://silver@__STORAGE_ACCOUNT__.dfs.core.windows.net/eaqi",
+          "QUARANTINE_BASE_URI": "abfss://silver@__STORAGE_ACCOUNT__.dfs.core.windows.net/eaqi/quarantine",
+          "EVENTHUBS_NAMESPACE": "__EVENTHUBS_NAMESPACE__",
+          "DATABRICKS_EVENTHUBS_SERVICE_CREDENTIAL": "eaqi-eventhubs"
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "silver_stream",
+      "job_cluster_key": "eaqi-silver",
+      "spark_python_task": {
+        "python_file": "dbfs:/FileStore/eaqi/spark/silver/ingestion.py",
+        "parameters": []
+      }
+    }
+  ]
+}

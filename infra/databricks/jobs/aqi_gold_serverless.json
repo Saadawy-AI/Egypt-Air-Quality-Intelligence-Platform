@@ -1,0 +1,26 @@
+{
+  "name": "eaqi-governorate-aqi-gold-publish-once",
+  "description": "Publish provider-supplied hourly US AQI and pollutant sub-indices for all 27 Egyptian governorates to a separate Databricks Serverless Gold monitoring product.",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "gold-aqi-monitoring",
+    "compute": "serverless",
+    "reporting_timezone": "Africa/Cairo",
+    "trigger": "manual-one-time"
+  },
+  "tasks": [
+    {
+      "task_key": "publish_governorate_aqi_gold",
+      "notebook_task": {
+        "notebook_path": "/Shared/eaqi/notebooks/governorate_aqi_gold_v1",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 3600,
+      "max_retries": 1,
+      "min_retry_interval_millis": 60000,
+      "retry_on_timeout": false
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+contract:
+  name: openaq_source_metadata_history
+  version: "0.1-draft"
+  status: "contract-only; not approved for production writes"
+  source_code: openaq
+  purpose: >
+    Preserve source-scoped, observed metadata changes for monitoring locations
+    and sensors without rewriting historical measurement facts or inventing
+    provider-effective timestamps.
+
+identity:
+  location_natural_key: "source_code + location_id"
+  sensor_natural_key: "source_code + location_id + sensor_id"
+  source_code_required: true
+  location_id_required: true
+  sensor_id_required_for_sensor_entity: true
+  source_namespace: "OpenAQ identifiers are never assumed globally unique outside OpenAQ."
+
+snapshot:
+  append_only: true
+  schema_version_field: snapshot_schema_version
+  observed_at_field: observed_at_utc
+  observed_at_timezone: UTC
+  observed_at_semantics: "Time the ingestion system observed the metadata response."
+  source_effective_from_field: source_effective_from_utc
+  source_effective_to_field: source_effective_to_utc
+  effective_time_policy: >
+    Keep source effective timestamps null unless OpenAQ explicitly supplies
+    authoritative effective-time values. Never copy observed_at_utc into an
+    effective-time field.
+  content_identity:
+    algorithm: SHA256
+    canonicalization: "UTF-8 JSON, sorted object keys, compact separators, ensure_ascii=false, allow_nan=false"
+    identity_fields: [source_code, entity_type, entity_natural_key, attributes]
+    snapshot_id: "opaq-meta-v1-<first_24_hex_chars_of_sha256>"
+    observation_time_excluded_from_content_identity: true
+
+entities:
+  location:
+    entity_type: location
+    attributes:
+      - name
+      - locality
+      - timezone
+      - isMonitor
+      - isMobile
+      - provider
+      - owner
+      - licenses
+      - country
+      - city
+      - coordinates
+      - isAnalysis
+  sensor:
+    entity_type: sensor
+    attributes:
+      - name
+      - parameter
+      - datetimeFirst
+      - datetimeLast
+      - coverage
+      - summary
+
+operational_rules:
+  - "Metadata snapshots are separate from measurement events and fact tables."
+  - "Do not publish metadata snapshots to the existing OpenAQ measurement topic."
+  - "A dedicated transport/storage destination and retention policy must be approved before wiring a publisher."
+  - "A changed metadata payload creates a new content snapshot."
+  - "Repeated observation of unchanged metadata keeps the same snapshot_id but has a distinct observed_at_utc observation."
+  - "Do not infer sensor/location deletion from absence in a paginated API response."
+  - "Do not infer source-effective validity intervals from observation timestamps."
+  - "Preserve provider, owner, license and attribution payloads as source evidence; legal redistribution decisions remain separate."
+
+quality_gates:
+  - source_code_is_openaq
+  - entity_type_is_location_or_sensor
+  - source_scoped_natural_key_is_non_empty
+  - observed_at_utc_is_explicit_utc
+  - attributes_are_canonical_json_serializable
+  - snapshot_sha256_matches_canonical_content
+  - snapshot_id_matches_snapshot_sha256
+  - no_effective_time_is_fabricated
+  - no_measurement_topic_schema_change
+
+implementation_status:
+  builder: "ingestion/utils/source_metadata_snapshot.py"
+  publisher: not_implemented
+  persistent_history_store: not_implemented
+  airflow_orchestration: not_implemented
+  status_note: "Builder is isolated and tested; no production writes or topic changes."

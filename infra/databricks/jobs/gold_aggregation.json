@@ -1,0 +1,43 @@
+{
+  "name": "eaqi-gold-aggregation",
+  "description": "Gold: aggregate Silver batches into hourly analytics products for ML and dashboards.",
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "gold"
+  },
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 0,
+  "job_clusters": [
+    {
+      "job_cluster_key": "eaqi-gold",
+      "new_cluster": {
+        "spark_version": "16.1.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 1,
+        "spark_conf": {
+          "spark.sql.session.timeZone": "UTC",
+          "spark.sql.adaptive.enabled": "false",
+          "spark.sql.shuffle.partitions": "8"
+        },
+        "spark_env_vars": {
+          "KAFKA_BROKER_KIND": "eventhubs",
+          "CHECKPOINT_BASE_URI": "abfss://checkpoints@__STORAGE_ACCOUNT__.dfs.core.windows.net/eaqi",
+          "SILVER_BASE_URI": "abfss://silver@__STORAGE_ACCOUNT__.dfs.core.windows.net/eaqi",
+          "GOLD_BASE_URI": "abfss://gold@__STORAGE_ACCOUNT__.dfs.core.windows.net/eaqi",
+          "EVENTHUBS_NAMESPACE": "__EVENTHUBS_NAMESPACE__",
+          "DATABRICKS_EVENTHUBS_SERVICE_CREDENTIAL": "eaqi-eventhubs"
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "gold_stream",
+      "job_cluster_key": "eaqi-gold",
+      "spark_python_task": {
+        "python_file": "dbfs:/FileStore/eaqi/spark/gold/aggregation.py",
+        "parameters": []
+      }
+    }
+  ]
+}

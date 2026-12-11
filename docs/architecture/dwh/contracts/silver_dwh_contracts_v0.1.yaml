@@ -1,0 +1,10 @@
+# SUPERSEDED — DO NOT USE
+# This initial assistant-generated draft is superseded by the more complete
+# source-profiled contract set at silver_dwh_contracts_v0.2.yaml.
+# The authoritative current draft is v0.2; it remains pre-schema and is not
+# approved for production writes.
+contract_set:
+  name: egypt_air_quality_silver_dwh
+  version: "0.1-superseded"
+  status: "superseded; see silver_dwh_contracts_v0.2.yaml"
+  superseded_by: silver_dwh_contracts_v0.2.yaml

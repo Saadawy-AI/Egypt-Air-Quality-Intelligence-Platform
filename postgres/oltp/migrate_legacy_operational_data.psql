@@ -1,0 +1,62 @@
+\set ON_ERROR_STOP on
+
+-- One-time operational-history migration from the old combined database.
+-- Run as the PostgreSQL superuser from the OLTP container only.
+-- Exports are temporary files inside that container and are removed at the end.
+
+\connect airquality
+\copy (SELECT batch_id,row_count,source_path,processed_at,run_id,status,COALESCE(started_at,processed_at),COALESCE(completed_at,processed_at),input_row_count,inserted_count,updated_count,rejected_count,error_message,checksum,pipeline_name,target_table,retry_count,schema_version,event_time_min,event_time_max FROM public.processed_gold_batches ORDER BY batch_id) TO '/tmp/ops_processed_gold_batches.csv' CSV HEADER
+\copy (SELECT alert_id,window_start,source_code,source_name,governorate_code,governorate_name,metric_code,metric_name,unit,observed_value,baseline_median,baseline_mad,deviation_score,severity,message,created_at,telegram_sent_at,telegram_message_id,suppressed_at,suppression_reason FROM public.anomaly_alerts ORDER BY alert_id) TO '/tmp/ops_anomaly_alerts.csv' CSV HEADER
+\copy (SELECT event_id,service_key,observed_at,state,health_status,cpu_percent,memory_bytes,restart_count,details FROM public.service_status_events ORDER BY event_id) TO '/tmp/ops_service_status_events.csv' CSV HEADER
+\copy (SELECT action_id,requested_at,completed_at,actor,service_key,action,result,request_id,details FROM public.control_action_audit ORDER BY action_id) TO '/tmp/ops_control_action_audit.csv' CSV HEADER
+\copy (SELECT recipient_id,channel,recipient_ref,display_name,is_active,created_at FROM public.notification_recipients ORDER BY recipient_id) TO '/tmp/ops_notification_recipients.csv' CSV HEADER
+\copy (SELECT preference_id,recipient_id,category,min_severity,enabled,cooldown_seconds,updated_at FROM public.notification_preferences ORDER BY preference_id) TO '/tmp/ops_notification_preferences.csv' CSV HEADER
+\copy (SELECT notification_id,event_key,category,severity,title,message,source_component,status,dedupe_key,first_seen_at,last_seen_at,resolved_at,metadata FROM public.notification_events ORDER BY notification_id) TO '/tmp/ops_notification_events.csv' CSV HEADER
+\copy (SELECT delivery_id,notification_id,recipient_id,channel,status,attempt_count,attempted_at,sent_at,external_message_id,last_error FROM public.notification_deliveries ORDER BY delivery_id) TO '/tmp/ops_notification_deliveries.csv' CSV HEADER
+\copy (SELECT attempt_id,delivery_id,attempted_at,outcome,error_type,response_code FROM public.notification_delivery_attempts ORDER BY attempt_id) TO '/tmp/ops_notification_delivery_attempts.csv' CSV HEADER
+
+\connect egypt_air_operations
+SELECT (
+    (SELECT count(*) = 0 FROM public.processed_gold_batches)
+    AND (SELECT count(*) = 0 FROM public.anomaly_alerts)
+    AND (SELECT count(*) = 0 FROM public.service_status_events)
+    AND (SELECT count(*) = 0 FROM public.control_action_audit)
+    AND (SELECT count(*) = 0 FROM public.notification_recipients)
+    AND (SELECT count(*) = 0 FROM public.notification_preferences)
+    AND (SELECT count(*) = 0 FROM public.notification_events)
+    AND (SELECT count(*) = 0 FROM public.notification_deliveries)
+    AND (SELECT count(*) = 0 FROM public.notification_delivery_attempts)
+) AS target_empty \gset
+
+\if :target_empty
+BEGIN;
+SET LOCAL ROLE operations_app;
+
+\copy public.processed_gold_batches(batch_id,row_count,source_path,processed_at,run_id,status,started_at,completed_at,input_row_count,inserted_count,updated_count,rejected_count,error_message,checksum,pipeline_name,target_table,retry_count,schema_version,event_time_min,event_time_max) FROM '/tmp/ops_processed_gold_batches.csv' CSV HEADER
+\copy public.anomaly_alerts(alert_id,window_start,source_code,source_name,governorate_code,governorate_name,metric_code,metric_name,unit,observed_value,baseline_median,baseline_mad,deviation_score,severity,message,created_at,telegram_sent_at,telegram_message_id,suppressed_at,suppression_reason) FROM '/tmp/ops_anomaly_alerts.csv' CSV HEADER
+\copy public.service_status_events(event_id,service_key,observed_at,state,health_status,cpu_percent,memory_bytes,restart_count,details) FROM '/tmp/ops_service_status_events.csv' CSV HEADER
+\copy public.control_action_audit(action_id,requested_at,completed_at,actor,service_key,action,result,request_id,details) FROM '/tmp/ops_control_action_audit.csv' CSV HEADER
+\copy public.notification_recipients(recipient_id,channel,recipient_ref,display_name,is_active,created_at) FROM '/tmp/ops_notification_recipients.csv' CSV HEADER
+\copy public.notification_preferences(preference_id,recipient_id,category,min_severity,enabled,cooldown_seconds,updated_at) FROM '/tmp/ops_notification_preferences.csv' CSV HEADER
+\copy public.notification_events(notification_id,event_key,category,severity,title,message,source_component,status,dedupe_key,first_seen_at,last_seen_at,resolved_at,metadata) FROM '/tmp/ops_notification_events.csv' CSV HEADER
+\copy public.notification_deliveries(delivery_id,notification_id,recipient_id,channel,status,attempt_count,attempted_at,sent_at,external_message_id,last_error) FROM '/tmp/ops_notification_deliveries.csv' CSV HEADER
+\copy public.notification_delivery_attempts(attempt_id,delivery_id,attempted_at,outcome,error_type,response_code) FROM '/tmp/ops_notification_delivery_attempts.csv' CSV HEADER
+
+SELECT setval(pg_get_serial_sequence('public.anomaly_alerts','alert_id'), GREATEST(COALESCE((SELECT max(alert_id) FROM public.anomaly_alerts),1),1), (SELECT count(*)>0 FROM public.anomaly_alerts));
+SELECT setval(pg_get_serial_sequence('public.service_status_events','event_id'), GREATEST(COALESCE((SELECT max(event_id) FROM public.service_status_events),1),1), (SELECT count(*)>0 FROM public.service_status_events));
+SELECT setval(pg_get_serial_sequence('public.control_action_audit','action_id'), GREATEST(COALESCE((SELECT max(action_id) FROM public.control_action_audit),1),1), (SELECT count(*)>0 FROM public.control_action_audit));
+SELECT setval(pg_get_serial_sequence('public.notification_recipients','recipient_id'), GREATEST(COALESCE((SELECT max(recipient_id) FROM public.notification_recipients),1),1), (SELECT count(*)>0 FROM public.notification_recipients));
+SELECT setval(pg_get_serial_sequence('public.notification_preferences','preference_id'), GREATEST(COALESCE((SELECT max(preference_id) FROM public.notification_preferences),1),1), (SELECT count(*)>0 FROM public.notification_preferences));
+SELECT setval(pg_get_serial_sequence('public.notification_events','notification_id'), GREATEST(COALESCE((SELECT max(notification_id) FROM public.notification_events),1),1), (SELECT count(*)>0 FROM public.notification_events));
+SELECT setval(pg_get_serial_sequence('public.notification_deliveries','delivery_id'), GREATEST(COALESCE((SELECT max(delivery_id) FROM public.notification_deliveries),1),1), (SELECT count(*)>0 FROM public.notification_deliveries));
+SELECT setval(pg_get_serial_sequence('public.notification_delivery_attempts','attempt_id'), GREATEST(COALESCE((SELECT max(attempt_id) FROM public.notification_delivery_attempts),1),1), (SELECT count(*)>0 FROM public.notification_delivery_attempts));
+COMMIT;
+
+\echo 'Operational history imported successfully.'
+\else
+\echo 'Refusing import: target operational tables are not empty.'
+\quit
+\endif
+
+\connect airquality
+\! rm -f /tmp/ops_processed_gold_batches.csv /tmp/ops_anomaly_alerts.csv /tmp/ops_service_status_events.csv /tmp/ops_control_action_audit.csv /tmp/ops_notification_recipients.csv /tmp/ops_notification_preferences.csv /tmp/ops_notification_events.csv /tmp/ops_notification_deliveries.csv /tmp/ops_notification_delivery_attempts.csv

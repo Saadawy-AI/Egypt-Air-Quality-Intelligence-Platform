@@ -1,0 +1,38 @@
+# Isolated clean-room bootstrap for a new OLTP operations database only.
+# DWH persistence and metadata are managed by Databricks + Delta Lake + Unity Catalog.
+# It uses new named volumes and private networks; it never mounts current DB volumes.
+# Do not run until the owner approves the fresh database build window.
+name: egypt-air-quality
+
+services:
+  postgres-oltp-fresh:
+    image: postgres:16
+    env_file:
+      - .env.oltp
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in the ignored project .env}
+    volumes:
+      - oltp_fresh_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+      - ./postgres/oltp/schema.sql:/opt/bootstrap/schema.sql:ro
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: "no"
+    networks:
+      - oltp_fresh_private
+
+
+volumes:
+  oltp_fresh_data:
+    name: eaqi_oltp_fresh_data
+    external: true
+
+networks:
+  oltp_fresh_private:
+    name: eaqi_oltp_fresh_private
+    external: true

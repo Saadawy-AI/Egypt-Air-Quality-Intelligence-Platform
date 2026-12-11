@@ -1,0 +1,86 @@
+# EAQI Available and Ready Source Selection — 2026-12-10
+
+**Decision:** Use the existing, scoped NOAA GFS → CAMS EAC4 five-day research emulator as the primary local prototype. Retain other available sources in distinct supporting tracks. Do not wait for CHMESR/EEAA delivery or future NASA/ECMWF candidates before continuing local research.
+
+## 1. Primary source selection for the agreed five-day PM product
+
+Selected cohort:
+- Predictor source: NOAA GFS 0.25° archived forecast weather.
+- Target source: CAMS EAC4 modeled-reanalysis PM2.5 and PM10.
+- Frozen derived snapshot: `b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2`.
+- 81,120 rows, 26 governorates, 104 historical weekly forecast origins, 37 features.
+- Five Cairo-local days, three periods (morning, midday, evening/night), two separate pollutants.
+- Damietta is excluded for this qualified model cohort.
+- A separate owner approval exists for this exact derived manifest; the manifest, Parquet cohort, model bundle and both model-file hashes were rechecked by the selection builder.
+
+The PM2.5 and PM10 CatBoost artifacts are already trained. On the historical held-out split (6,240 rows per pollutant), they beat the seasonal-governorate baseline on both MAE and RMSE:
+
+| Target | Model MAE | Baseline MAE | Model RMSE | Baseline RMSE | R² |
+|---|---:|---:|---:|---:|---:|
+| PM2.5 | 12.84 | 13.71 | 19.71 | 21.57 | 0.673 |
+| PM10 | 18.70 | 20.53 | 28.46 | 31.49 | 0.659 |
+
+All errors are in µg/m³. These scores measure emulation of CAMS EAC4 modeled reanalysis, not accuracy against independent Egyptian station measurements. The 104 origins are weekly historical cycles, not a continuous daily training history.
+
+**Decision:** Keep this trained model pair as the primary research prototype. Do not retrain it on the blocked multi-source panels.
+
+## 2. Other available sources kept in separate tracks
+
+| Source track | Available assets | Use now | Restriction |
+|---|---|---|---|
+| CAMS Global Forecast | Two separate 1,664-row cohorts, 26 governorates, 24h/48h model outputs | Research benchmark against direct model output | Not ground truth; canonical response-vintage/availability evidence is incomplete; keep cohorts separate |
+| CAMS EAC4 reanalysis | PM targets, weather, single-level and trace-gas panels | Retrospective seasonal/model research and covariate discovery | Reanalysis is retrospective; target values are modeled, not observed |
+| OpenAQ | 20,116 PM2.5 station-panel rows plus 1,022 Bronze measurements | Station inventory, QA and local diagnostic reference | No PM10 ground-label inventory; zero rows currently pass the complete label-approval gate |
+| Open-Meteo AQ | 1,258,572 Bronze panel rows | Current provider baseline and future ingestion | Existing archive rows are not PIT-qualified: provider-run identity/availability is not bound to each historical response |
+| Open-Meteo Weather | 974,010 Bronze panel rows | Weather baseline and future ingestion | Existing archive rows are not PIT-qualified for historical model training |
+| CAPMAS | 27 governorate geography records | Spatial reference and aggregation | Not a pollutant predictor or target |
+| Derived diagnostics | OpenAQ/CAMS comparisons and feature snapshots | QA and source-disagreement analysis | Never use as independent target labels |
+
+The source selection manifest verifies all 19 registered Parquet panels against their recorded SHA-256 values and row counts. The panel row total (6,588,038) is non-additive because source panels overlap and represent different grains.
+
+## 3. Sources not included in the active set
+
+- CHMESR and EEAA: keep registered for approved partner-file intake; no actual station inventory or measurement release is present in the workspace yet.
+- NASA GEOS-CF: do not use until its horizon and Egypt coverage meet the complete product contract.
+- ECMWF AIFS-COMPO: do not use until a machine-readable Egypt cohort is present and qualified.
+- CAMS Global Analysis: diagnostic only, not a forecast-vintage feature source.
+
+No separate EEAA authorization is requested. The project retains the user's stated CHMESR authorization basis; release-specific scope mapping and data QA remain necessary when files arrive.
+
+## 4. Why this does not become an operational five-day forecast today
+
+The five-day model accepts the trained 37-column NOAA GFS feature contract. The verified historical GFS dataset is suitable for the approved research experiment, but its original provider publication/availability at historical forecast origins is not verified. Current Open-Meteo Weather data cannot simply be substituted into a NOAA GFS-trained model: that would change the feature source and require a new source-specific training/evaluation design. The latest Air Quality source qualification also did not show a complete five-day PM2.5/PM10 period grid across the product geography.
+
+Therefore:
+- No live five-day PM forecast is claimed or generated by this source-selection step.
+- No PM values are filled, interpolated or carried forward.
+- The existing 130-row daily AQI artifact remains a historical research smoke test, not a current forecast or official Egyptian AQI.
+- Operational point-in-time readiness remains blocked; the latest multi-source audit has 0 PIT-ready rows.
+
+## 5. Build and verification
+
+Created:
+- `scripts/build_available_source_selection.py`
+- `data/processed/available_sources_v1/available_source_selection_manifest.json`
+
+The build verified:
+- All 19 panel Parquet files exist.
+- Each recorded SHA-256 matches the actual file bytes.
+- Each recorded Parquet row count matches the file metadata.
+- The 81,120-row five-day cohort matches its approved manifest.
+- The training approval and model bundle reference the same snapshot and manifest hash.
+- Both PM model artifacts match their SHA-256 values and clear the historical two-metric baseline gate.
+
+This is a local data-selection and integrity check. It does not re-ingest provider data, publish to Kafka/Event Hubs, run Airflow/Databricks, start paid cloud compute, fit or tune a model, deploy a service, write a registry/Forecast Gold snapshot, or modify Git history.
+
+## 6. Next engineering action
+
+Proceed with the selected NOAA-GFS-compatible feature ingestion path and validate an actual current five-day feature batch before running inference. Keep Open-Meteo weather and Air Quality as separate baselines until a separately trained and evaluated source-specific model is approved. Add OpenAQ/official station data only after their QA and release evidence passes.
+
+## Final verification update
+
+- Selection builder completed and emitted the versioned JSON manifest with 19 checksum-verified panels and 6,588,038 non-additive panel rows.
+- Primary cohort integrity verified: 81,120 rows; 26 governorates; 104 weekly historical origins; separate PM2.5/PM10 model artifacts hash-verified.
+- Focused selection, five-day inference, CAMS research-model, PIT audit and daily-AQI tests: 16 passed.
+- Full repository unit suite after this addition: **656 passed, 13 skipped**, one non-blocking Joblib Windows physical-core warning.
+- Ruff and compile checks passed for the new selection builder and its tests; `git diff --check` passed with existing line-ending normalization warnings only.

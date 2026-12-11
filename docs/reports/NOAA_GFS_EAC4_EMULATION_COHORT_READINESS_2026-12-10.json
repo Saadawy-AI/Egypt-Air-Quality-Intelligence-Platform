@@ -1,0 +1,51 @@
+{
+  "audit": "noaa_gfs_eac4_emulation_cohort_integrity",
+  "manifest_path": "data\\staging\\research\\noaa_gfs_eac4_emulation_v1\\manifest.json",
+  "manifest_sha256": "87964b1228b06abd5fad1526f7edd51f6869dae15809ac003f8c0b071051d97d",
+  "data_snapshot_id": "76e967534c9224ec1f3f71100f165bf480e601ef0b87e501c55a6ce56030681e",
+  "status": "READY_FOR_OWNER_APPROVAL_REVIEW",
+  "blockers": [],
+  "warnings": [],
+  "summary": {
+    "ncss_subset_records": 4368,
+    "unique_ncss_hashes": 4368,
+    "issue_cycles": 104,
+    "issue_cycles_with_21_leads": true,
+    "distinct_model_generation_descriptions": 1,
+    "feature_rows": 58968,
+    "target_rows": 117936,
+    "rows_by_pollutant": {
+      "PM10": 58968,
+      "PM25": 58968
+    },
+    "rows_by_split": {
+      "test": 18144,
+      "train": 81648,
+      "validation": 18144
+    },
+    "issue_cycles_by_split": {
+      "test": 16,
+      "train": 72,
+      "validation": 16
+    },
+    "governorates": 27,
+    "period_slots": 2184,
+    "feature_count": 38,
+    "all_features_finite": true,
+    "forecast_lead_hours": [
+      9,
+      186
+    ],
+    "selected_issue_hour_counts": {
+      "00": 103,
+      "18": 1
+    },
+    "spatial_coverage_min": 0.9999999999999953,
+    "spatial_coverage_max": 1.000000000000008,
+    "training_approved": false,
+    "operational_forecast_eligible": false,
+    "point_in_time_features_verified": false
+  },
+  "training_task": "noaa_gfs_eac4_emulation_research",
+  "next_action": "Review this exact manifest hash and source semantics, then approve the separate research-emulation task. No existing EAC4 approval is reused."
+}

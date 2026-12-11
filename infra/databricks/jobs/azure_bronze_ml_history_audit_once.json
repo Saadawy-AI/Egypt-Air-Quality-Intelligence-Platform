@@ -1,0 +1,24 @@
+{
+  "name": "eaqi-azure-bronze-ml-history-audit-once",
+  "description": "Read-only profile of existing ADLS Gen2 Bronze records to establish historical ML target and lineage feasibility. No lake writes.",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "bronze-audit",
+    "compute": "serverless",
+    "trigger": "manual-one-time",
+    "purpose": "ml-historical-source-readiness"
+  },
+  "tasks": [
+    {
+      "task_key": "audit_azure_bronze_history",
+      "notebook_task": {
+        "notebook_path": "/Shared/eaqi/notebooks/audit_azure_bronze_ml_readiness",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 3600,
+      "max_retries": 0
+    }
+  ]
+}

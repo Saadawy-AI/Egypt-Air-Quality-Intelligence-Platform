@@ -1,0 +1,60 @@
+{
+  "generated_at_utc": "2026-12-09T22:21:56.903663+00:00",
+  "pm25_observation_variants": 20116,
+  "pm25_unique_event_identities": 20105,
+  "pm25_sensors": 3,
+  "pm25_locations": 3,
+  "pm25_governorate_labels_in_raw_source": 18224,
+  "pm25_temporal_profiles": 3,
+  "pm25_exact_lag_pairs": {
+    "1h": 19962,
+    "24h": 19316,
+    "48h": 18991,
+    "168h": 18140
+  },
+  "spatially_qualified_pm25_variants": 13749,
+  "cams_period_matches": 9767,
+  "spatially_qualified_pm25_without_cams_match": 3982,
+  "weather": {
+    "existing_artifact_present": true,
+    "historical_point_in_time_approved": false,
+    "legacy_weather_rows": 602,
+    "exact_sensor_timestamp_overlaps_with_v2": 602,
+    "weather_features": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "dew_point_2m",
+      "precipitation",
+      "surface_pressure",
+      "wind_speed_10m",
+      "wind_direction_10m",
+      "cloud_cover"
+    ],
+    "caveat": "Provider/model run vintage and per-response availability are not proven; exact-time alignment alone is not point-in-time eligibility."
+  },
+  "ml_readiness": {
+    "openaq_observation_supervised": {
+      "status": "not_training_approved",
+      "reason": "Only three PM2.5 sensors across distinct, non-contiguous periods; one location has unresolved coordinate-axis conflict; no nationwide representativeness."
+    },
+    "cams_eac4_reanalysis_supervised": {
+      "status": "research_candidate_only",
+      "reason": "Modeled reanalysis targets, not ground truth; separate semantic track."
+    },
+    "cross_source_calibration": {
+      "status": "exploratory_only",
+      "reason": "Station point vs governorate-area-weighted CAMS period means; spatial supports differ."
+    },
+    "operational_forecasting": {
+      "status": "not_eligible",
+      "reason": "Historical per-response forecast vintage and availability-at-origin evidence is insufficient."
+    },
+    "weather_predictors": {
+      "status": "exploratory_only_not_pit",
+      "reason": "Historical weather artifact lacks proven per-response provider/model initialization and availability time."
+    },
+    "training_performed": false,
+    "model_registered": false,
+    "production_inference_scheduled": false
+  }
+}

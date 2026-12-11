@@ -1,0 +1,12 @@
+{
+  "name": "eaqi-cams-hourly-to-monthly-silver-v2",
+  "description": "PySpark CAMS hourly to monthly Silver Delta pipeline, Serverless only.",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 7200,
+  "tags": {"project":"egypt-air-quality","layer":"silver-analytics","compute":"serverless","source":"cams-global-hourly"},
+  "tasks": [{
+    "task_key":"cams_raw_to_silver_pyspark",
+    "notebook_task":{"notebook_path":"/Shared/eaqi/notebooks/cams_raw_to_silver_pyspark","source":"WORKSPACE"},
+    "timeout_seconds":7200
+  }]
+}

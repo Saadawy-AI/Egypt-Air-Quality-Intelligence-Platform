@@ -1,0 +1,65 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "uaenorth"
+    },
+    "nameSuffix": {
+      "value": "replace-me"
+    },
+    "deployStorage": {
+      "value": false
+    },
+    "deployEventHubs": {
+      "value": false
+    },
+    "deployMonitoring": {
+      "value": false
+    },
+    "deployPostgres": {
+      "value": false
+    },
+    "deployDatabricks": {
+      "value": false
+    },
+    "deployContainerApps": {
+      "value": false
+    },
+    "databricksSku": {
+      "value": "premium"
+    },
+    "eventHubsKafkaSku": {
+      "value": "Premium"
+    },
+    "pgOltpAdminLogin": {
+      "value": "eaqi_oltp_admin"
+    },
+    "pgSkuName": {
+      "value": "Standard_B1ms"
+    },
+    "pgSkuTier": {
+      "value": "Burstable"
+    },
+    "pgStorageSizeGB": {
+      "value": 32
+    },
+    "pgBackupRetentionDays": {
+      "value": 7
+    },
+    "pgHighAvailability": {
+      "value": "Disabled"
+    },
+    "tags": {
+      "value": {
+        "project": "Egypt-Air-Quality-Intelligence-Platform",
+        "environment": "non-production",
+        "managedBy": "bicep",
+        "dataClassification": "telemetry"
+      }
+    },
+    "allowPublicNetworkAccess": {
+      "value": false
+    }
+  }
+}

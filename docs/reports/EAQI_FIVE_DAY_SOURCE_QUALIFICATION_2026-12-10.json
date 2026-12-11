@@ -1,0 +1,462 @@
+{
+  "audit_name": "EAQI Five-Day Source Qualification",
+  "generated_at_utc": "2026-12-10T20:32:26.221147+00:00",
+  "scope": {
+    "country": "Egypt",
+    "governorates_in_product_scope": 26,
+    "excluded_governorates": [
+      "Damietta"
+    ],
+    "exclusion_basis": "No CAMS Global 0.4-degree grid-cell centre lies inside the CAPMAS 2017 Damietta polygon.",
+    "spatial_substitution": false,
+    "periods_cairo": {
+      "morning": "06:00-12:00",
+      "midday": "12:00-18:00",
+      "evening_night": "18:00-06:00 next day"
+    },
+    "future_calendar_days_requested": 5
+  },
+  "cams_global_ads": {
+    "status": "FORECAST_SOURCE_STRUCTURALLY_QUALIFIED_26_GOVERNORATES",
+    "dataset": "cams-global-atmospheric-composition-forecasts",
+    "target_semantics": "forecast_pollutant_output",
+    "ground_truth": false,
+    "governorates_covered": 26,
+    "governorates_total": 27,
+    "governorates_excluded": [
+      "Damietta"
+    ],
+    "grid_resolution_degrees": 0.4,
+    "forecast_horizon_hours": 120,
+    "forecast_surface_frequency": "hourly",
+    "runs": [
+      {
+        "cycle_utc": "00:00",
+        "forecast_reference_time_utc": "2026-12-01T00:00:00",
+        "lead_hours_count": 121,
+        "valid_time_start_utc": "2026-12-01T00:00:00",
+        "valid_time_end_utc": "2026-12-06T00:00:00",
+        "grid_shape_lat_lon": [
+          27,
+          33
+        ],
+        "pm2p5_stats": {
+          "unit_native": "kg m**-3",
+          "unit_reported": "ug m-3",
+          "finite_values": 107811,
+          "missing_values": 0,
+          "negative_values": 0,
+          "min_ug_m3": 1.2104424129688596,
+          "median_ug_m3": 12.134884208592212,
+          "p99_ug_m3": 132.0838734386598,
+          "max_ug_m3": 323.4346763747453
+        },
+        "pm10_stats": {
+          "unit_native": "kg m**-3",
+          "unit_reported": "ug m-3",
+          "finite_values": 107811,
+          "missing_values": 0,
+          "negative_values": 0,
+          "min_ug_m3": 1.8527610556873242,
+          "median_ug_m3": 43.66470562899849,
+          "p99_ug_m3": 739.8915045087028,
+          "max_ug_m3": 2067.0345293183345
+        },
+        "complete_future_cairo_dates": 3
+      },
+      {
+        "cycle_utc": "12:00",
+        "forecast_reference_time_utc": "2026-12-01T12:00:00",
+        "lead_hours_count": 121,
+        "valid_time_start_utc": "2026-12-01T12:00:00",
+        "valid_time_end_utc": "2026-12-06T12:00:00",
+        "grid_shape_lat_lon": [
+          27,
+          33
+        ],
+        "pm2p5_stats": {
+          "unit_native": "kg m**-3",
+          "unit_reported": "ug m-3",
+          "finite_values": 107811,
+          "missing_values": 0,
+          "negative_values": 0,
+          "min_ug_m3": 0.9048879423545486,
+          "median_ug_m3": 10.82412914854558,
+          "p99_ug_m3": 121.4036700503129,
+          "max_ug_m3": 287.7648057619808
+        },
+        "pm10_stats": {
+          "unit_native": "kg m**-3",
+          "unit_reported": "ug m-3",
+          "finite_values": 107811,
+          "missing_values": 0,
+          "negative_values": 0,
+          "min_ug_m3": 1.4227952149781231,
+          "median_ug_m3": 36.76741044955634,
+          "p99_ug_m3": 698.9071266616514,
+          "max_ug_m3": 1904.1539189856849
+        },
+        "complete_future_cairo_dates": 4
+      }
+    ],
+    "availability_evidence": {
+      "source": "ECMWF CAMS Global documentation",
+      "00_utc_cycle_guaranteed_available_by_utc": "10:00",
+      "12_utc_cycle_guaranteed_available_by_utc": "22:00",
+      "status": "documented_schedule_only_not_run_response_bound",
+      "actual_provider_availability_verified": false,
+      "ads_non_time_critical_service_caveat": true
+    },
+    "artifacts": [
+      {
+        "file": "cams_global_2026-12-01_0000_h000_h120.zip",
+        "expected_sha256": "a6c2eebaf9f5018ff0919916f040c7f04d875f181d26eab3f69fd48f7fa865f8",
+        "actual_sha256": "a6c2eebaf9f5018ff0919916f040c7f04d875f181d26eab3f69fd48f7fa865f8",
+        "verified": true,
+        "bytes": 1943391
+      },
+      {
+        "file": "cams_global_2026-12-01_0000_h000_h120.nc",
+        "expected_sha256": "849d42a2e30ed849f0cc76520e14d7b07c632c69114e01a154c69540cf6dfc4e",
+        "actual_sha256": "849d42a2e30ed849f0cc76520e14d7b07c632c69114e01a154c69540cf6dfc4e",
+        "verified": true,
+        "bytes": 1942971
+      },
+      {
+        "file": "cams_global_2026-12-01_1200_h000_h120.zip",
+        "expected_sha256": "d08bb069e05f1206c3e1fce31a4d3343eb51e740222ecda8de855541579c2e6a",
+        "actual_sha256": "d08bb069e05f1206c3e1fce31a4d3343eb51e740222ecda8de855541579c2e6a",
+        "verified": true,
+        "bytes": 1944585
+      },
+      {
+        "file": "cams_global_2026-12-01_1200_h000_h120.nc",
+        "expected_sha256": "71fff7665a9915684b5032deaa315be33d858f5f54cd80fbc2bac3c0bb23d59a",
+        "actual_sha256": "71fff7665a9915684b5032deaa315be33d858f5f54cd80fbc2bac3c0bb23d59a",
+        "verified": true,
+        "bytes": 1944165
+      }
+    ],
+    "manifest_sha256": "d340bbd0e6910f700e5608fcf955ea6ea787f8243a12689f8a622c9ddd56a8c7",
+    "retrieved_at_utc": "2026-12-10T20:29:57.669569Z",
+    "operational_pit_eligible": false,
+    "blocking_reasons": [
+      "The tested ADS retrieval is an archived historical run, not proof of availability at its original forecast origin.",
+      "The documented 00/12 UTC availability schedule is not an exact response-bound publication timestamp.",
+      "CAMS pollutant values are model forecast output, not independent station observations."
+    ]
+  },
+  "open_meteo_air_quality": {
+    "status": "CURRENT_RESPONSE_QUALIFIED_FOR_PARTIAL_HORIZON",
+    "source_domain_requested": "cams_global",
+    "http_status": 200,
+    "retrieved_at_utc": "2026-12-10T20:23:45.710534Z",
+    "governorates": 26,
+    "pollutants": [
+      "pm2_5",
+      "pm10"
+    ],
+    "time_axis_hours": 168,
+    "valid_forecast_hours_per_pollutant_and_governorate": 121,
+    "valid_lead_range_hours": [
+      0,
+      120
+    ],
+    "complete_future_cairo_dates": [
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13"
+    ],
+    "complete_future_cairo_date_count": 3,
+    "period_coverage_by_day": [
+      {
+        "date_cairo": "2026-12-11",
+        "pm25_complete_governorates_by_period": {
+          "morning": 26,
+          "midday": 26,
+          "evening_night": 26
+        },
+        "pm10_complete_governorates_by_period": {
+          "morning": 26,
+          "midday": 26,
+          "evening_night": 26
+        },
+        "full_day_pm25_complete": true,
+        "full_day_pm10_complete": true
+      },
+      {
+        "date_cairo": "2026-12-12",
+        "pm25_complete_governorates_by_period": {
+          "morning": 26,
+          "midday": 26,
+          "evening_night": 26
+        },
+        "pm10_complete_governorates_by_period": {
+          "morning": 26,
+          "midday": 26,
+          "evening_night": 26
+        },
+        "full_day_pm25_complete": true,
+        "full_day_pm10_complete": true
+      },
+      {
+        "date_cairo": "2026-12-13",
+        "pm25_complete_governorates_by_period": {
+          "morning": 26,
+          "midday": 26,
+          "evening_night": 26
+        },
+        "pm10_complete_governorates_by_period": {
+          "morning": 26,
+          "midday": 26,
+          "evening_night": 26
+        },
+        "full_day_pm25_complete": true,
+        "full_day_pm10_complete": true
+      },
+      {
+        "date_cairo": "2026-12-14",
+        "pm25_complete_governorates_by_period": {
+          "morning": 26,
+          "midday": 26,
+          "evening_night": 0
+        },
+        "pm10_complete_governorates_by_period": {
+          "morning": 26,
+          "midday": 26,
+          "evening_night": 0
+        },
+        "full_day_pm25_complete": false,
+        "full_day_pm10_complete": false
+      },
+      {
+        "date_cairo": "2026-12-15",
+        "pm25_complete_governorates_by_period": {
+          "morning": 0,
+          "midday": 0,
+          "evening_night": 0
+        },
+        "pm10_complete_governorates_by_period": {
+          "morning": 0,
+          "midday": 0,
+          "evening_night": 0
+        },
+        "full_day_pm25_complete": false,
+        "full_day_pm10_complete": false
+      }
+    ],
+    "raw_response_bytes": 133906,
+    "raw_response_sha256": "22807c05720ef5e660ac0308c2f6dd0a445a0f42dd7942338538d1e812e3a7af",
+    "raw_response_sha256_verified": true,
+    "provider_model_metadata_status": "retrieved_unbound",
+    "latest_run_initialisation_reported_utc": "2026-12-10T00:00:00+00:00",
+    "latest_run_availability_reported_utc": "2026-12-10T09:41:24+00:00",
+    "metadata_binding_status": "SEPARATE_METADATA_ENDPOINT_NOT_BOUND_TO_AIR_QUALITY_RESPONSE",
+    "operational_pit_eligible": false,
+    "limitations": [
+      "The API returned 168 timestamps, but valid PM values exist for only 121 hourly leads (0..120).",
+      "The separate latest-model metadata endpoint is not bound to the exact air-quality response.",
+      "Only three of the five requested future Cairo dates have all three periods complete in this captured response.",
+      "The API payload is a CAMS Global forecast mirror, not an independent pollution model or station observation."
+    ]
+  },
+  "open_meteo_weather": {
+    "status": "CURRENT_WEATHER_PREDICTOR_COVERAGE_QUALIFIED",
+    "http_status": 200,
+    "retrieved_at_utc": "2026-12-10T20:27:03.996071Z",
+    "governorates": 26,
+    "variables": [
+      "temperature_2m",
+      "relative_humidity_2m",
+      "wind_speed_10m",
+      "wind_direction_10m",
+      "surface_pressure",
+      "precipitation"
+    ],
+    "time_axis_hours": 168,
+    "all_168_hours_complete_for_all_variables_and_governorates": true,
+    "complete_future_cairo_dates_by_variable": {
+      "temperature_2m": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15"
+      ],
+      "relative_humidity_2m": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15"
+      ],
+      "wind_speed_10m": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15"
+      ],
+      "wind_direction_10m": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15"
+      ],
+      "surface_pressure": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15"
+      ],
+      "precipitation": [
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15"
+      ]
+    },
+    "period_coverage_by_day": [
+      {
+        "date_cairo": "2026-12-11",
+        "full_day_complete_by_variable": {
+          "temperature_2m": true,
+          "relative_humidity_2m": true,
+          "wind_speed_10m": true,
+          "wind_direction_10m": true,
+          "surface_pressure": true,
+          "precipitation": true
+        }
+      },
+      {
+        "date_cairo": "2026-12-12",
+        "full_day_complete_by_variable": {
+          "temperature_2m": true,
+          "relative_humidity_2m": true,
+          "wind_speed_10m": true,
+          "wind_direction_10m": true,
+          "surface_pressure": true,
+          "precipitation": true
+        }
+      },
+      {
+        "date_cairo": "2026-12-13",
+        "full_day_complete_by_variable": {
+          "temperature_2m": true,
+          "relative_humidity_2m": true,
+          "wind_speed_10m": true,
+          "wind_direction_10m": true,
+          "surface_pressure": true,
+          "precipitation": true
+        }
+      },
+      {
+        "date_cairo": "2026-12-14",
+        "full_day_complete_by_variable": {
+          "temperature_2m": true,
+          "relative_humidity_2m": true,
+          "wind_speed_10m": true,
+          "wind_direction_10m": true,
+          "surface_pressure": true,
+          "precipitation": true
+        }
+      },
+      {
+        "date_cairo": "2026-12-15",
+        "full_day_complete_by_variable": {
+          "temperature_2m": true,
+          "relative_humidity_2m": true,
+          "wind_speed_10m": true,
+          "wind_direction_10m": true,
+          "surface_pressure": true,
+          "precipitation": true
+        }
+      }
+    ],
+    "raw_response_sha256": "8a93099bf570b1f3f317df8c33cc7a34c6b7dbc6c19003fb781e4fc597bfad15",
+    "raw_response_sha256_verified": true,
+    "target_semantics": "forecast_weather_output",
+    "pollution_label_eligible": false,
+    "operational_pit_eligible": false,
+    "limitations": [
+      "Complete weather coverage does not extend or fill the PM2.5/PM10 forecast horizon.",
+      "The response does not include a provider-bound model run ID or provider availability timestamp."
+    ]
+  },
+  "openaq_station_observations": {
+    "status": "REFERENCE_ONLY_NO_TRAINING_LABELS_APPROVED",
+    "evidence_report": "docs/reports/OPENAQ_SENSOR_READINESS_LEDGER_V2_2026-12-10.md",
+    "locations": 4,
+    "sensors": 12,
+    "pm25_sensors": 4,
+    "pm10_sensors": 0,
+    "pm25_sensors_with_observations": 3,
+    "sensor_quality_approved": 0,
+    "calibration_evidence_present": 0,
+    "independent_owner_approval": 0,
+    "provider_availability_verified": 0,
+    "candidate_labels_promoted": 0,
+    "national_governorate_support": false,
+    "blocking_reasons": [
+      "No PM10 sensors in the audited inventory.",
+      "No PM sensor passed QA/calibration/owner approval.",
+      "Station-point measurements concentrated around Cairo cannot be promoted silently to governorate-area truth."
+    ]
+  },
+  "chmesr_eeaa_station_data": {
+    "status": "AUTHORIZATION_USER_CONFIRMED_DATA_NOT_RECEIVED",
+    "evidence_report": "docs/reports/OFFICIAL_STATION_DATA_INTAKE_CONTRACT_2026-12-10.md",
+    "written_chmesr_permission": "user_confirmed",
+    "separate_eeaa_permission": "not_required_under_user_confirmed_chmesr_authorization_basis",
+    "raw_station_dataset_received": false,
+    "provider_data_dictionary_received": false,
+    "qa_calibration_package_reviewed": false,
+    "eligible_training_labels": false,
+    "eligible_operational_labels": false
+  },
+  "cams_eac4_reanalysis": {
+    "status": "HISTORICAL_REANALYSIS_RESEARCH_ONLY",
+    "operational_forecast_predictor_eligible": false,
+    "ground_truth": false,
+    "policy": "Keep separate from CAMS Global forecast vintages."
+  },
+  "nasa_geos_cf": {
+    "status": "EXTERNAL_CANDIDATE_NOT_DOWNLOADED_OR_TESTED",
+    "documented_pollutants": [
+      "PM2.5",
+      "PM10"
+    ],
+    "forecast_horizon_days": 5,
+    "research_product": true,
+    "horizon_extends_cams_global": false,
+    "potential_role": "Independent model-output comparator, not station truth.",
+    "source_url": "https://gmao.gsfc.nasa.gov/gmao-products/geos-cf/faq_geos-cf/"
+  },
+  "overall_decision": {
+    "source_qualification_step": "COMPLETED_WITH_FINDINGS",
+    "cams_global_26_governorate_scope": "ACCEPTED_FOR_RESEARCH_AND_FORECAST_INPUT_EVALUATION",
+    "weather_source": "ACCEPTED_AS_OPTIONAL_PREDICTOR_CANDIDATE",
+    "five_complete_future_cairo_dates_of_pm25_pm10": "NOT_SUPPORTED_BY_CURRENT_QUALIFIED_RESPONSES",
+    "maximum_complete_future_cairo_dates_in_current_live_sample": 3,
+    "station_supervised_training_readiness": false,
+    "historical_pit_training_readiness": false,
+    "operational_release_readiness": false,
+    "no_imputation_or_spatial_substitution": true,
+    "no_training_or_deployment": true
+  },
+  "source_evidence_files": {
+    "cams_manifest": "data\\staging\\research\\cams_global_forecast_source_qualification_20261201_v1\\qualification_manifest.json",
+    "open_meteo_air_quality_raw": "data\\staging\\research\\open_meteo_air_quality_source_qualification_20261210\\open_meteo_air_quality_7day_response.json",
+    "open_meteo_air_quality_audit": "data\\staging\\research\\open_meteo_air_quality_source_qualification_20261210\\open_meteo_air_quality_qualification.json",
+    "open_meteo_air_quality_periods": "data\\staging\\research\\open_meteo_air_quality_source_qualification_20261210\\open_meteo_air_quality_period_coverage.json",
+    "open_meteo_weather_raw": "data\\staging\\research\\open_meteo_weather_source_qualification_20261210\\open_meteo_weather_7day_response.json",
+    "open_meteo_weather_audit": "data\\staging\\research\\open_meteo_weather_source_qualification_20261210\\open_meteo_weather_qualification.json",
+    "open_meteo_weather_periods": "data\\staging\\research\\open_meteo_weather_source_qualification_20261210\\open_meteo_weather_period_coverage.json",
+    "openaq_ledger": "docs\\reports\\OPENAQ_SENSOR_READINESS_LEDGER_V2_2026-12-10.md",
+    "official_station_intake_contract": "docs\\reports\\OFFICIAL_STATION_DATA_INTAKE_CONTRACT_2026-12-10.md",
+    "multi_source_pit_audit": "docs\\reports\\ML_MULTI_SOURCE_PIT_READINESS_AUDIT_V9_2026-12-10.md"
+  }
+}

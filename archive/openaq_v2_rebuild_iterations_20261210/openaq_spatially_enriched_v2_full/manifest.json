@@ -1,0 +1,18 @@
+{
+  "generated_at_utc": "2026-12-09T22:21:07.820371+00:00",
+  "input_observation_variants": 20440,
+  "validated_governorate_rows": 14073,
+  "new_candidate_assignments": 2199,
+  "rows_quarantined_for_spatial_conflict_or_ambiguity": 6367,
+  "unresolved_governorate_rows": 6367,
+  "pm25_spatially_qualified_rows": 13749,
+  "qualified_exploratory_cams_matches": 9767,
+  "matched_sensors": 1,
+  "spatially_excluded_location_ids": [
+    352828
+  ],
+  "source_dataset_modified": false,
+  "training_approval": false,
+  "pit_eligible": false,
+  "interpretation": "OpenAQ point measurements and governorate-area-weighted CAMS EAC4 period means are not spatially equivalent and CAMS EAC4 is modeled reanalysis, not ground truth."
+}

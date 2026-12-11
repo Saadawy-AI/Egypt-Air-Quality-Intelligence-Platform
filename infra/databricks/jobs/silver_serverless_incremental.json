@@ -1,0 +1,26 @@
+{
+  "name": "eaqi-silver-serverless-incremental",
+  "description": "Incremental Bronze-to-Silver transformation on Databricks Serverless using Spark Structured Streaming AvailableNow. Writes validated records and quarantine batches to ADLS Gen2. Triggered only by the Airflow DAG eaqi_databricks_data_pipeline (task run_silver_available_now); no Databricks-side schedule (audit EAQI-020).",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "silver",
+    "compute": "serverless",
+    "mode": "available-now-incremental",
+    "trigger": "airflow"
+  },
+  "tasks": [
+    {
+      "task_key": "silver_available_now",
+      "notebook_task": {
+        "notebook_path": "/Shared/eaqi/notebooks/silver_available_now",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 3600,
+      "max_retries": 1,
+      "min_retry_interval_millis": 60000,
+      "retry_on_timeout": false
+    }
+  ]
+}

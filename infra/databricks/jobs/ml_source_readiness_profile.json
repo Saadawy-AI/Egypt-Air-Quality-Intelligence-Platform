@@ -1,0 +1,23 @@
+{
+  "name": "eaqi-ml-source-readiness-profile-once",
+  "description": "Read-only PySpark profile of Silver AQI, weather, and OpenAQ datasets for the approved governorate AQI forecasting target. No writes to lake layers.",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 1800,
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "ml-readiness",
+    "compute": "serverless",
+    "trigger": "manual-one-time"
+  },
+  "tasks": [
+    {
+      "task_key": "profile_silver_sources",
+      "notebook_task": {
+        "notebook_path": "/Shared/eaqi/notebooks/ml_source_readiness_profile",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 1800,
+      "max_retries": 0
+    }
+  ]
+}

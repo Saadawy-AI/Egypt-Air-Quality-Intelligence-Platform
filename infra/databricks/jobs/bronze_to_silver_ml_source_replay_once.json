@@ -1,0 +1,24 @@
+{
+  "name": "eaqi-bronze-to-silver-ml-source-replay-once",
+  "description": "Versioned, lineage-preserving batch replay of existing Azure Bronze source records into an isolated Silver ML source staging namespace. Does not touch canonical Silver streams, checkpoints, Gold, or model artifacts.",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "silver",
+    "compute": "serverless",
+    "mode": "controlled-batch-replay",
+    "purpose": "ml-source-readiness"
+  },
+  "tasks": [
+    {
+      "task_key": "bronze_to_silver_ml_source_replay",
+      "notebook_task": {
+        "notebook_path": "/Shared/eaqi/notebooks/bronze_to_silver_ml_source_replay",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 3600,
+      "max_retries": 0
+    }
+  ]
+}

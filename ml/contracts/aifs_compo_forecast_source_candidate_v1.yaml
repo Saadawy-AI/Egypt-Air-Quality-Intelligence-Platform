@@ -1,0 +1,111 @@
+contract:
+  name: eaqi_aifs_compo_forecast_candidate
+  version: "1.0"
+  status: "external_candidate_unreleased_machine_readable_data"
+  source_family: "ECMWF_AIFS_COMPO"
+  target_semantics: "forecast_pollutant_output"
+  purpose: >
+    Define fail-closed intake requirements for a potential longer-range
+    global PM2.5/PM10 forecast source. This contract does not certify that
+    machine-readable AIFS-COMPO data are currently available.
+  official_source:
+    announcement_date: "2026-10-16"
+    announcement_url: "https://www.ecmwf.int/en/about/media-centre/news/2026/aifs-compo-ai-atmospheric-composition-forecasting"
+    preprint_url: "https://arxiv.org/abs/2604.03300"
+    current_data_access_status: "underlying_forecast_data_not_yet_publicly_released"
+    chart_access_status: "charts_announced"
+    charts_are_not_training_data: true
+  published_model_characteristics:
+    forecast_horizon_days: 10
+    pollutants:
+      - "PM2.5"
+      - "PM10"
+    pollutant_vertical_semantics: "surface"
+    global_coverage: true
+    grid_resolution_km_approx: 80
+    temporal_resolution_hours_in_technical_preprint: 3
+    temporal_resolution_confirmation_required_from_released_files: true
+    10_day_pm_field_coverage_confirmation_required: true
+    experimental_system: true
+  expected_product_scope:
+    country: "Egypt"
+    governorate_count: 26
+    excluded_governorates:
+      - "Damietta"
+    spatial_crosswalk: "CAPMAS_2017_Gov_Code"
+    no_outside_polygon_cell_substitution: true
+    pollutants:
+      - "PM25"
+      - "PM10"
+    periods_cairo:
+      morning: "06:00-12:00"
+      midday: "12:00-18:00"
+      evening_night: "18:00-06:00_next_day"
+    complete_future_calendar_dates_required: 5
+  required_raw_lineage:
+    - "provider_dataset_id"
+    - "provider_model_name"
+    - "provider_model_version"
+    - "forecast_run_id"
+    - "forecast_initialization_time_utc"
+    - "provider_available_at_utc"
+    - "provider_availability_evidence"
+    - "retrieved_at_utc"
+    - "response_received_at_utc"
+    - "raw_file_sha256"
+    - "raw_file_bytes"
+    - "native_units"
+    - "forecast_lead"
+    - "valid_time_utc"
+    - "spatial_grid_definition"
+    - "variable_level_definition"
+    - "request_payload_or_file_reference"
+  point_in_time:
+    operational_predictor_requires:
+      - "forecast_initialization_time_utc <= prediction_origin_utc"
+      - "provider_available_at_utc <= prediction_origin_utc"
+      - "provider_availability_evidence == verified"
+      - "forecast_run_id_bound_to_exact_file"
+      - "raw_file_sha256_verified"
+    historical_backtest_rule: >
+      Never infer historical provider availability from file retrieval time,
+      website chart publication time, current model metadata, or model issue
+      date alone. Every training row must retain the exact forecast vintage.
+  five_day_period_coverage:
+    minimum_lead_hours_from_12_utc_initialization: 136
+    minimum_lead_hours_from_00_utc_initialization: 148
+    reason: >
+      Covers five future Cairo calendar dates through the end of the final
+      18:00-06:00 overnight period. The exact required leads must be
+      recalculated from each actual issue time and timezone-aware valid times.
+    coverage_must_be_verified_for_both_pollutants: true
+    no_nulls_in_required_periods: true
+    no_extrapolation_beyond_released_leads: true
+  required_quality_gates:
+    - "machine_readable_data_released_by_ECMWF"
+    - "PM2.5_surface_field_present"
+    - "PM10_surface_field_present"
+    - "both_pollutants_cover_required_final_valid_time"
+    - "native_temporal_cadence_verified"
+    - "units_and_conversion_verified"
+    - "model_version_and_run_identity_verified"
+    - "response_bound_availability_verified"
+    - "file_hash_and_manifest_verified"
+    - "27_CAPMAS_codes_crosswalked"
+    - "26_supported_governorates_verified"
+    - "Cairo_period_coverage_complete"
+    - "model_update_and_revision_policy_documented"
+    - "data_terms_and_attribution_approved"
+  prohibited_actions:
+    - "scrape_or_digitize_chart_images_as_training_data"
+    - "infer_missing_pm_values_from_weather"
+    - "extend_shorter_forecasts_using_persistence_or_extrapolation"
+    - "treat_aifs_compo_forecasts_as_station_observations"
+    - "claim_Egypt_specific_accuracy_without_independent_validation"
+    - "promote_source_to_operational_without_a_separate_release_approval"
+  promotion:
+    research_qualification_required: true
+    independent_station_validation_required_for_skill_claims: true
+    production_approval_required: true
+    current_operational_eligible: false
+    current_training_eligible: false

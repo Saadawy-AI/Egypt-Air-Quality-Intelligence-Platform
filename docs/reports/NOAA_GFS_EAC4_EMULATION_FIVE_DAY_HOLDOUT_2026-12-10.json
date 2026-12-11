@@ -1,0 +1,409 @@
+{
+  "evaluation_name": "NOAA GFS to CAMS EAC4 five-local-day holdout slice",
+  "generated_at_cairo": "2026-12-10T21:28:52.741604+02:00",
+  "data_snapshot_id": "76e967534c9224ec1f3f71100f165bf480e601ef0b87e501c55a6ce56030681e",
+  "target_semantics": "modeled_reanalysis_value",
+  "research_only": true,
+  "training_or_tuning_performed": false,
+  "holdout_slice_consumed": true,
+  "maximum_forecast_lead_hours_included": 138,
+  "selection_rule": "Rows on forecast local days 1..5, derived from period_start_date minus forecast_origin_utc calendar date, and forecast lead <= 138h. 138h includes the day-five evening/night feature anchor in Cairo standard time.",
+  "pollutants": {
+    "PM25": {
+      "rows": 6480,
+      "weekly_issue_cycles": 16,
+      "dates_per_cycle": 80,
+      "periods": [
+        "evening_night",
+        "midday",
+        "morning"
+      ],
+      "forecast_day_offsets": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "lead_hours_min": 27.0,
+      "lead_hours_max": 138.0,
+      "overall": {
+        "model": {
+          "rows": 6480,
+          "mae": 13.652206366473965,
+          "rmse": 20.751907162110065,
+          "r2": 0.6309203225288367,
+          "bias": -0.3619081969121414
+        },
+        "seasonal_governorate_baseline": {
+          "rows": 6480,
+          "mae": 13.49842696857606,
+          "rmse": 21.271313448810034,
+          "r2": 0.6122134737396743,
+          "bias": -0.344108745720557
+        },
+        "mae_gain_pct_vs_baseline": -1.139239396234086,
+        "rmse_gain_pct_vs_baseline": 2.4418157719782245,
+        "both_metrics_gate_passed": false
+      },
+      "by_forecast_day": {
+        "1": {
+          "model": {
+            "rows": 1296,
+            "mae": 11.483774402877762,
+            "rmse": 15.957377442087406,
+            "r2": 0.6121437600968177,
+            "bias": 0.886093116012685
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 12.508371052966321,
+            "rmse": 18.74608236627466,
+            "r2": 0.46473507042461515,
+            "bias": 1.353610314533923
+          },
+          "mae_gain_pct_vs_baseline": 8.19128762450311,
+          "rmse_gain_pct_vs_baseline": 14.876201169393683,
+          "both_metrics_gate_passed": true
+        },
+        "2": {
+          "model": {
+            "rows": 1296,
+            "mae": 11.876597337058804,
+            "rmse": 16.180926488860962,
+            "r2": 0.6945095792137779,
+            "bias": 1.9515963731836257
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 11.555308052845628,
+            "rmse": 16.198064143997286,
+            "r2": 0.6938621302616421,
+            "bias": 2.011955408878529
+          },
+          "mae_gain_pct_vs_baseline": -2.78044758948728,
+          "rmse_gain_pct_vs_baseline": 0.10580063755751161,
+          "both_metrics_gate_passed": false
+        },
+        "3": {
+          "model": {
+            "rows": 1296,
+            "mae": 14.062694528852733,
+            "rmse": 21.71358953341535,
+            "r2": 0.5964899714481944,
+            "bias": -0.7234004955566226
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 13.444010596991662,
+            "rmse": 20.61708197068416,
+            "r2": 0.6362144197599577,
+            "bias": -0.23903820313083185
+          },
+          "mae_gain_pct_vs_baseline": -4.601929814005892,
+          "rmse_gain_pct_vs_baseline": -5.318442077740857,
+          "both_metrics_gate_passed": false
+        },
+        "4": {
+          "model": {
+            "rows": 1296,
+            "mae": 14.216176198223565,
+            "rmse": 21.088749538173293,
+            "r2": 0.665689092658865,
+            "bias": 1.2107185118922108
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 13.45049943371907,
+            "rmse": 21.604136510232472,
+            "r2": 0.6491490037813585,
+            "bias": 0.14325632208743258
+          },
+          "mae_gain_pct_vs_baseline": -5.692552668973901,
+          "rmse_gain_pct_vs_baseline": 2.385593943155627,
+          "both_metrics_gate_passed": false
+        },
+        "5": {
+          "model": {
+            "rows": 1296,
+            "mae": 16.62178936535696,
+            "rmse": 26.842739240762366,
+            "r2": 0.5971036389585183,
+            "bias": -5.134548490092605
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 16.533945706357613,
+            "rmse": 27.509056867743748,
+            "r2": 0.5768531794413051,
+            "bias": -4.9903275709718375
+          },
+          "mae_gain_pct_vs_baseline": -0.5312927752361583,
+          "rmse_gain_pct_vs_baseline": 2.4221754681916585,
+          "both_metrics_gate_passed": false
+        }
+      },
+      "by_period": {
+        "evening_night": {
+          "model": {
+            "rows": 2160,
+            "mae": 14.921564382610995,
+            "rmse": 22.945941534274493,
+            "r2": 0.6732544853451805,
+            "bias": -0.8146144464540817
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 2160,
+            "mae": 14.78640678745789,
+            "rmse": 23.709107770340097,
+            "r2": 0.6511583831402491,
+            "bias": 0.16505235322608006
+          },
+          "mae_gain_pct_vs_baseline": -0.9140665281016631,
+          "rmse_gain_pct_vs_baseline": 3.2188737065015967,
+          "both_metrics_gate_passed": false
+        },
+        "midday": {
+          "model": {
+            "rows": 2160,
+            "mae": 9.410390168700001,
+            "rmse": 12.493466252306959,
+            "r2": 0.22269351088520384,
+            "bias": 1.2166479577243803
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 2160,
+            "mae": 9.169101672667226,
+            "rmse": 12.818922359665795,
+            "r2": 0.18166819323075833,
+            "bias": 0.9387680665560524
+          },
+          "mae_gain_pct_vs_baseline": -2.6315391043382954,
+          "rmse_gain_pct_vs_baseline": 2.538872599641212,
+          "both_metrics_gate_passed": false
+        },
+        "morning": {
+          "model": {
+            "rows": 2160,
+            "mae": 16.624664548110903,
+            "rmse": 24.684448964938007,
+            "r2": 0.5272517117881508,
+            "bias": -1.4877581020067223
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 2160,
+            "mae": 16.53977244560306,
+            "rmse": 25.11891251196674,
+            "r2": 0.5104638613570915,
+            "bias": -2.136146656943803
+          },
+          "mae_gain_pct_vs_baseline": -0.5132604017802659,
+          "rmse_gain_pct_vs_baseline": 1.7296272154367922,
+          "both_metrics_gate_passed": false
+        }
+      }
+    },
+    "PM10": {
+      "rows": 6480,
+      "weekly_issue_cycles": 16,
+      "dates_per_cycle": 80,
+      "periods": [
+        "evening_night",
+        "midday",
+        "morning"
+      ],
+      "forecast_day_offsets": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "lead_hours_min": 27.0,
+      "lead_hours_max": 138.0,
+      "overall": {
+        "model": {
+          "rows": 6480,
+          "mae": 20.229709208697237,
+          "rmse": 30.647677678169828,
+          "r2": 0.5976943329084403,
+          "bias": -0.7769588486856063
+        },
+        "seasonal_governorate_baseline": {
+          "rows": 6480,
+          "mae": 20.140803891835997,
+          "rmse": 30.98640298223855,
+          "r2": 0.5887524378033855,
+          "bias": 0.086160326040446
+        },
+        "mae_gain_pct_vs_baseline": -0.44141890928830985,
+        "rmse_gain_pct_vs_baseline": 1.0931417378870287,
+        "both_metrics_gate_passed": false
+      },
+      "by_forecast_day": {
+        "1": {
+          "model": {
+            "rows": 1296,
+            "mae": 16.99587502212328,
+            "rmse": 23.598544680163688,
+            "r2": 0.5977819189941842,
+            "bias": 0.8347072853637554
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 19.026597369202428,
+            "rmse": 28.037710225701325,
+            "r2": 0.4322250421798475,
+            "bias": 1.9432223026072548
+          },
+          "mae_gain_pct_vs_baseline": 10.673071530730951,
+          "rmse_gain_pct_vs_baseline": 15.832839093501965,
+          "both_metrics_gate_passed": true
+        },
+        "2": {
+          "model": {
+            "rows": 1296,
+            "mae": 17.427814708851,
+            "rmse": 23.809536432042872,
+            "r2": 0.6699685706610676,
+            "bias": 2.9348978678726896
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 17.27898230820007,
+            "rmse": 24.06623775872539,
+            "r2": 0.6628137732075996,
+            "bias": 3.5722438704011354
+          },
+          "mae_gain_pct_vs_baseline": -0.8613493433597463,
+          "rmse_gain_pct_vs_baseline": 1.0666450205306734,
+          "both_metrics_gate_passed": false
+        },
+        "3": {
+          "model": {
+            "rows": 1296,
+            "mae": 20.562459141399586,
+            "rmse": 31.466897797900184,
+            "r2": 0.5719771620463563,
+            "bias": -0.7459193755951067
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 19.832322785520372,
+            "rmse": 29.83939846867755,
+            "r2": 0.6151077105213018,
+            "bias": 0.5915275994700164
+          },
+          "mae_gain_pct_vs_baseline": -3.6815473597086084,
+          "rmse_gain_pct_vs_baseline": -5.454196172657506,
+          "both_metrics_gate_passed": false
+        },
+        "4": {
+          "model": {
+            "rows": 1296,
+            "mae": 21.3367424893173,
+            "rmse": 31.619522348328395,
+            "r2": 0.6232072858702664,
+            "bias": 1.1912780688526792
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 20.114117803141408,
+            "rmse": 31.355735189303896,
+            "r2": 0.6294678791261816,
+            "bias": 1.0431794165151247
+          },
+          "mae_gain_pct_vs_baseline": -6.078440516963375,
+          "rmse_gain_pct_vs_baseline": -0.8412724416504274,
+          "both_metrics_gate_passed": false
+        },
+        "5": {
+          "model": {
+            "rows": 1296,
+            "mae": 24.825654681795033,
+            "rmse": 39.782603592959475,
+            "r2": 0.5524604115634408,
+            "bias": -8.099758089922048
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 1296,
+            "mae": 24.451999193115704,
+            "rmse": 39.52109593741358,
+            "r2": 0.5583248024257208,
+            "bias": -6.719371558791302
+          },
+          "mae_gain_pct_vs_baseline": -1.5281183584552442,
+          "rmse_gain_pct_vs_baseline": -0.6616913052209566,
+          "both_metrics_gate_passed": false
+        }
+      },
+      "by_period": {
+        "evening_night": {
+          "model": {
+            "rows": 2160,
+            "mae": 22.022741681925186,
+            "rmse": 34.21756172044879,
+            "r2": 0.634937829103572,
+            "bias": -1.7989972793362212
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 2160,
+            "mae": 21.85563698280099,
+            "rmse": 34.244098862948,
+            "r2": 0.6343713677327032,
+            "bias": 0.9299115101941997
+          },
+          "mae_gain_pct_vs_baseline": -0.7645839801223637,
+          "rmse_gain_pct_vs_baseline": 0.07749405994129208,
+          "both_metrics_gate_passed": false
+        },
+        "midday": {
+          "model": {
+            "rows": 2160,
+            "mae": 14.713833712123416,
+            "rmse": 19.435684932641596,
+            "r2": 0.3157014187942404,
+            "bias": 2.087465360335082
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 2160,
+            "mae": 14.908655339002275,
+            "rmse": 20.583445195514468,
+            "r2": 0.23249347915593033,
+            "bias": 1.9828835467456842
+          },
+          "mae_gain_pct_vs_baseline": 1.3067686015196134,
+          "rmse_gain_pct_vs_baseline": 5.576132916383654,
+          "both_metrics_gate_passed": true
+        },
+        "morning": {
+          "model": {
+            "rows": 2160,
+            "mae": 23.952552232043118,
+            "rmse": 35.626578032437145,
+            "r2": 0.5108819582129269,
+            "bias": -2.6193446270556797
+          },
+          "seasonal_governorate_baseline": {
+            "rows": 2160,
+            "mae": 23.658119353704723,
+            "rmse": 35.83482923471161,
+            "r2": 0.5051470754451575,
+            "bias": -2.6543140788185458
+          },
+          "mae_gain_pct_vs_baseline": -1.244532052342901,
+          "rmse_gain_pct_vs_baseline": 0.5811418854837023,
+          "both_metrics_gate_passed": false
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Targets are CAMS EAC4 modeled-reanalysis values, not station observations.",
+    "GFS provider publication/availability at historical issue time remains unverified.",
+    "The input cohort uses 16 weekly held-out issue cycles, not daily issue cycles.",
+    "The 5-day slice is now evaluated and must not be reused as a tuning set.",
+    "A positive RMSE gain alone is insufficient when MAE does not improve under the predeclared both-metrics gate."
+  ],
+  "decision": "SEASONAL_BASELINE_REMAINS_PREFERRED_UNDER_BOTH_METRICS_GATE"
+}

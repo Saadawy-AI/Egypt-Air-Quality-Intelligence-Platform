@@ -1,0 +1,136 @@
+{
+  "dataset_name": "Egypt Administrative Boundaries - Governorates (Admin Level 1)",
+  "source": "CAPMAS-provided boundary layer hosted on ArcGIS FeatureServer",
+  "service_name": "egy_bnd_admin1_govcapmas_2017",
+  "layer_id": 0,
+  "service_item_id": "3a1757dccece4c96b817f1f31dc74d3e",
+  "service_item_owner": "karim.elmasri_UNWFP",
+  "service_access": "public",
+  "service_copyright_text": "",
+  "license_info": null,
+  "terms_of_use": null,
+  "source_url": "https://services3.arcgis.com/t6lYS2Pmd8iVx1fy/ArcGIS/rest/services/egy_bnd_admin1_govcapmas_2017/FeatureServer/0",
+  "query_url": "https://services3.arcgis.com/t6lYS2Pmd8iVx1fy/ArcGIS/rest/services/egy_bnd_admin1_govcapmas_2017/FeatureServer/0/query?where=1%3D1&outFields=%2A&returnGeometry=true&outSR=4326&f=geojson",
+  "retrieved_on": "2026-12-06",
+  "source_vintage": 2017,
+  "feature_count": 27,
+  "geometry_types": [
+    "MultiPolygon",
+    "Polygon"
+  ],
+  "output_spatial_reference": "EPSG:4326",
+  "sha256": "f1f3b7a0d531ec22397dbaa44bd56f85c579371359e702199d9993fb30c8d68f",
+  "file_bytes": 16733531,
+  "license_status": "Service and item are public, but copyrightText, licenseInfo and termsOfUse are empty/null. Public access does not establish a redistribution license; confirm terms before public redistribution.",
+  "usage_policy": "Use as a dated geographic QA reference only until a current official boundary release is confirmed.",
+  "governorate_code_name_pairs": [
+    {
+      "code": "01",
+      "name": "Cairo"
+    },
+    {
+      "code": "02",
+      "name": "Alexandria"
+    },
+    {
+      "code": "03",
+      "name": "Port Said"
+    },
+    {
+      "code": "04",
+      "name": "Suez"
+    },
+    {
+      "code": "11",
+      "name": "Damietta"
+    },
+    {
+      "code": "12",
+      "name": "Dakahlia "
+    },
+    {
+      "code": "13",
+      "name": "Sharqia "
+    },
+    {
+      "code": "14",
+      "name": "Qalyubia "
+    },
+    {
+      "code": "15",
+      "name": "Kafr El Sheikh"
+    },
+    {
+      "code": "16",
+      "name": "Gharbia "
+    },
+    {
+      "code": "17",
+      "name": "Monufia "
+    },
+    {
+      "code": "18",
+      "name": "Beheira "
+    },
+    {
+      "code": "19",
+      "name": "Ismailia"
+    },
+    {
+      "code": "21",
+      "name": "Giza"
+    },
+    {
+      "code": "22",
+      "name": "Beni Suef"
+    },
+    {
+      "code": "23",
+      "name": "Fayoum"
+    },
+    {
+      "code": "24",
+      "name": "Minya"
+    },
+    {
+      "code": "25",
+      "name": "Assiut"
+    },
+    {
+      "code": "26",
+      "name": "Sohag"
+    },
+    {
+      "code": "27",
+      "name": "Qena"
+    },
+    {
+      "code": "28",
+      "name": "Aswan"
+    },
+    {
+      "code": "29",
+      "name": "Luxor"
+    },
+    {
+      "code": "31",
+      "name": "Red Sea"
+    },
+    {
+      "code": "32",
+      "name": "New Valley"
+    },
+    {
+      "code": "33",
+      "name": "Matrouh"
+    },
+    {
+      "code": "34",
+      "name": "North Sinia"
+    },
+    {
+      "code": "35",
+      "name": "South Sinia"
+    }
+  ]
+}

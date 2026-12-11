@@ -1,0 +1,97 @@
+{
+  "review_date": "2026-12-10",
+  "status": "RESEARCH_DATASET_VALIDATED_OPERATIONAL_DATASET_BLOCKED",
+  "dataset": {
+    "snapshot_id": "b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2",
+    "rows": 81120,
+    "governorates": 26,
+    "origins": 104,
+    "rows_per_origin": 780,
+    "pollutants": {
+      "PM25": 40560,
+      "PM10": 40560
+    },
+    "periods": {
+      "evening_night": 27040,
+      "midday": 27040,
+      "morning": 27040
+    },
+    "rows_by_split": {
+      "test": 12480,
+      "train": 56160,
+      "validation": 12480
+    },
+    "origins_by_split": {
+      "test": 16,
+      "train": 72,
+      "validation": 16
+    },
+    "lead_range_hours": [
+      9.0,
+      138.0
+    ]
+  },
+  "integrity": {
+    "parquet_sha256": "0489ac55209c6cd03259300913801801a1a12eaf405f884d8e78ebffc942d36a",
+    "manifest_sha256": "80c99f7bb1f5cd0a6c9e4a2b336824d001604e7a937fd3448160edb21bf70755",
+    "profile_sha256": "da29864dadc8e0b5bddee300049bacea5334af8304624fde6e97c9e417792365",
+    "parquet_metadata_rows": 81120,
+    "unique_forecast_grain": true,
+    "complete_grid_each_origin": true,
+    "all_features_and_targets_finite": true,
+    "nonnegative_targets": true,
+    "no_missing_samples_or_imputation": true,
+    "excluded_governorate": "Damietta (11)"
+  },
+  "semantics_and_eligibility": {
+    "feature_source": "NOAA GFS 0.25 forecast archive",
+    "target_source": "CAMS EAC4 reanalysis",
+    "target_semantics": "modeled_reanalysis_value_not_ground_observation",
+    "forecast_availability_verified_rows": 0,
+    "availability_null_rows": 81120,
+    "point_in_time_eligible_rows": 0,
+    "operationally_eligible_rows": 0,
+    "training_approved": false,
+    "operational_forecast_eligible": false
+  },
+  "databricks_readonly_audit": {
+    "cli_version": "1.30.0",
+    "profile": "EAQI-READONLY",
+    "warehouse_id": "48eb615fc76472fa",
+    "warehouse_started_for_sql_then_stopped": true,
+    "read_only_sql_statements_succeeded": 9,
+    "jobs_run": 0,
+    "clusters_started": 0,
+    "writes_or_schema_changes": 0,
+    "findings": {
+      "registered_concentration_metrics": [
+        "PM25 only"
+      ],
+      "monthly_pm25_rows": 324,
+      "monthly_governorates": 27,
+      "monthly_period_keys": 12,
+      "monthly_date_key_range": [
+        "20251201",
+        "20261101"
+      ],
+      "pm25_eac4_3hourly_rows": 6696,
+      "pm25_eac4_3hourly_governorates": 27,
+      "pm25_eac4_3hourly_window_codes": [
+        "P00_08",
+        "P08_16",
+        "P16_24"
+      ],
+      "pm10_concentration_columns_found": false,
+      "forecast_view": "AQI subindices, not raw concentration",
+      "forecast_view_rows": 1242,
+      "forecast_hours_per_governorate": 46,
+      "forecast_governorates": 27,
+      "forecast_valid_time_range_utc": [
+        "2026-12-10T02:00:00Z",
+        "2026-12-11T23:00:00Z"
+      ],
+      "response_bound_run_rows": 0
+    }
+  },
+  "decision": "Step 2 is complete as a reproducible, hash-verified five-day research/emulation dataset. It cannot be promoted to an operational training dataset: Databricks has no PM10 concentration target, its PM2.5 period table has incompatible 8-hour windows and is a reanalysis product, and the available 46-hour forecast view contains AQI subindices with unbound provider-run metadata. The local cohort has no verified provider-availability timestamps and uses CAMS EAC4 modelled reanalysis targets."
+}

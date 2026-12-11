@@ -1,0 +1,2 @@
+# Runtime decoder for operational NOAA GFS GRIB2 ingestion.
+eccodes==2.50.1

@@ -1,0 +1,108 @@
+contract:
+  name: egypt_air_quality_source_metric_crosswalk
+  version: "0.1-draft"
+  status: "source-profiled; mappings are conditional on stated quality gates"
+  rules:
+    - "Preserve original source metric code, value, and unit for every fact."
+    - "Only apply identity conversions when source unit exactly matches the declared input unit."
+    - "Never infer a unit from a metric name."
+    - "Do not map a particle-count metric to a mass-concentration metric."
+    - "Do not merge model output with physical observations."
+    - "Store unit conversion rule/version with each converted record."
+  source_mappings:
+    openaq:
+      source_type: ground_observation
+      provider_metadata_required: [provider_name, owner_name, location_id, sensor_id, timezone, is_monitor, license_name, license_attribution]
+      mappings:
+        - {source_metric: pm25, metric_code: PM25, input_unit: "µg/m³", canonical_unit: "µg/m³", conversion: identity, status: approved_for_source_unit}
+        - {source_metric: pm1, metric_code: PM1, input_unit: "µg/m³", canonical_unit: "µg/m³", conversion: identity, status: approved_for_source_unit}
+        - {source_metric: temperature, metric_code: TEMP, input_unit: c, canonical_unit: "°C", conversion: identity, status: approved_for_source_unit}
+        - {source_metric: relativehumidity, metric_code: RH, input_unit: "%", canonical_unit: "%", conversion: identity, status: approved_for_source_unit}
+        - {source_metric: um003, metric_code: null, input_unit: "particles/cm³", canonical_unit: null, conversion: none, status: quarantine_unmapped, reason: "Provider particle-size/count definition and analytical meaning must be validated; do not coerce to PM1/PM2.5 mass concentration."}
+      observations:
+        - "Current local Silver contains 20,429 OpenAQ rows from 3 location IDs and 7 sensor IDs."
+        - "Current pollutant distribution: pm25=20,105; pm1=81; temperature=81; relativehumidity=81; um003=81."
+        - "All 20,429 sampled/current timestamp strings carry an explicit timezone offset."
+        - "Two AirNow locations are isMonitor=true; one AirGradient location is isMonitor=false."
+        - "2,189 rows have no source governorate label; all three current location points now resolve by point-in-polygon against CAPMAS_ADMIN1_2017. Preserve the source label as null and record the derived governorate key, assignment method and boundary version."
+        - "6,366 rows from location 352828 are labelled Cairo by the provider but fall inside Alexandria in the CAPMAS 2017 polygon layer; preserve the source label and set a DWH source_label_conflict flag."
+    open_meteo_air_quality:
+      source_type: model_output
+      configured_domain: cams_global
+      mappings:
+        - {source_metric: pm2_5, metric_code: PM25, input_unit: "µg/m³", canonical_unit: "µg/m³", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: pm10, metric_code: PM10, input_unit: "µg/m³", canonical_unit: "µg/m³", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: carbon_monoxide, metric_code: CO, input_unit: "µg/m³", canonical_unit: "µg/m³", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: nitrogen_dioxide, metric_code: NO2, input_unit: "µg/m³", canonical_unit: "µg/m³", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: sulphur_dioxide, metric_code: SO2, input_unit: "µg/m³", canonical_unit: "µg/m³", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: ozone, metric_code: O3, input_unit: "µg/m³", canonical_unit: "µg/m³", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: dust, metric_code: DUST, input_unit: "µg/m³", canonical_unit: "µg/m³", conversion: identity, status: approved_for_provider_unit, note: "Keep DUST distinct from PM10."}
+        - {source_metric: uv_index, metric_code: UV_INDEX, input_unit: index, canonical_unit: index, conversion: identity, status: approved_for_provider_unit}
+      unresolved:
+        - "Provider documentation describes CAMS global temporal resolution as 3-hourly, while current Silver event_time observations are spaced hourly. Verify whether the API interpolates/resamples or whether a different domain/configuration produced the stored rows."
+        - "Current normalized records do not retain model run/version, issue time, API grid-cell center, elevation, generation time, timezone offset, or hourly_units."
+        - "Current Silver has 7,129 model rows, 27 governorate labels, and 265 distinct timestamps; one 73-hour gap exists in the distinct timestamp sequence."
+    open_meteo_weather:
+      source_type: model_output
+      mappings:
+        - {source_metric: temperature_2m, metric_code: TEMP, input_unit: "°C", canonical_unit: "°C", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: relative_humidity_2m, metric_code: RH, input_unit: "%", canonical_unit: "%", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: wind_speed_10m, metric_code: WIND_SPEED, input_unit: "km/h", canonical_unit: "km/h", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: wind_direction_10m, metric_code: WIND_DIRECTION, input_unit: "°", canonical_unit: "degree", conversion: identity, aggregation: circular_avg, status: approved_for_provider_unit}
+        - {source_metric: surface_pressure, metric_code: SURFACE_PRESSURE, input_unit: "hPa", canonical_unit: "hPa", conversion: identity, status: approved_for_provider_unit}
+        - {source_metric: precipitation, metric_code: PRECIPITATION, input_unit: "mm", canonical_unit: "mm", conversion: identity, aggregation: sum, status: approved_for_provider_unit, note: "Hourly amount over the preceding hour, not an instantaneous level."}
+      unresolved:
+        - "Current normalized records do not retain selected model/provider version, API grid-cell center, elevation, generation time, timezone offset, or hourly_units."
+        - "Current client uses the default Open-Meteo model selection; persist model/source provenance if the provider response exposes it."
+live_api_contract_2026_12_06:
+  open_meteo_air_quality:
+    http_status: 200
+    request_domain: cams_global
+    request_timezone: Africa/Cairo
+    forecast_days: 2
+    response_time_count: 48
+    response_interval_hours: [1]
+    response_model_field: null
+    response_timezone: Africa/Cairo
+    response_utc_offset_seconds_at_fetch: 7200
+    requested_location: {latitude: 30.0444, longitude: 31.2357}
+    returned_grid_center: {latitude: 30.0, longitude: 31.199997, elevation_m: 22.0}
+    returned_metrics: [pm10, pm2_5, carbon_monoxide, nitrogen_dioxide, sulphur_dioxide, ozone, dust, uv_index, us_aqi, us_aqi_pm2_5, us_aqi_pm10, us_aqi_nitrogen_dioxide, us_aqi_carbon_monoxide, us_aqi_ozone, us_aqi_sulphur_dioxide]
+    additional_metric_mappings:
+      - {source_metric: us_aqi, metric_code: AQI, input_unit: USAQI, canonical_unit: AQI, conversion: identity}
+      - {source_metric: us_aqi_pm2_5, metric_code: AQI_PM25, input_unit: USAQI, canonical_unit: AQI, conversion: identity}
+      - {source_metric: us_aqi_pm10, metric_code: AQI_PM10, input_unit: USAQI, canonical_unit: AQI, conversion: identity}
+      - {source_metric: us_aqi_nitrogen_dioxide, metric_code: AQI_NO2, input_unit: USAQI, canonical_unit: AQI, conversion: identity}
+      - {source_metric: us_aqi_carbon_monoxide, metric_code: AQI_CO, input_unit: USAQI, canonical_unit: AQI, conversion: identity}
+      - {source_metric: us_aqi_ozone, metric_code: AQI_O3, input_unit: USAQI, canonical_unit: AQI, conversion: identity}
+      - {source_metric: us_aqi_sulphur_dioxide, metric_code: AQI_SO2, input_unit: USAQI, canonical_unit: AQI, conversion: identity}
+    unit_notes:
+      uv_index: "API hourly_units returned an empty string; treat as dimensionless index only by explicit provider contract."
+      concentration_fields: "API returned μg/m³; preserve exact source unit token and normalize to the project's canonical µg/m³ unit."
+    provenance_gaps:
+      - "The response model field is null; model run/version and issue timestamp are not exposed in the observed response."
+      - "The returned grid-cell center differs from the requested governorate centroid; the current wrapper stores the request centroid instead."
+      - "Current Silver contains none of the us_aqi* fields although the live API currently returns them."
+  open_meteo_weather:
+    http_status: 200
+    request_timezone: Africa/Cairo
+    forecast_days: 2
+    response_time_count: 48
+    response_interval_hours: [1]
+    response_model_field: null
+    response_timezone: Africa/Cairo
+    response_utc_offset_seconds_at_fetch: 7200
+    requested_location: {latitude: 30.0444, longitude: 31.2357}
+    returned_grid_center: {latitude: 30.02866, longitude: 31.219194, elevation_m: 22.0}
+    returned_metrics: [temperature_2m, relative_humidity_2m, wind_speed_10m, wind_direction_10m, surface_pressure, precipitation]
+    unit_notes:
+      temperature_2m: "°C"
+      relative_humidity_2m: "%"
+      wind_speed_10m: "km/h"
+      wind_direction_10m: "°; use circular aggregation."
+      surface_pressure: "hPa"
+      precipitation: "mm; interval amount, not instantaneous level."
+    provenance_gaps:
+      - "The response model field is null; provider model/run identity is not exposed in the observed response."
+      - "The returned grid-cell center differs from the requested governorate centroid; the current wrapper stores the request centroid instead."
+

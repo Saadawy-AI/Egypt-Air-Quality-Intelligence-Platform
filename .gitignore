@@ -1,0 +1,87 @@
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+
+# Python environments, bytecode and test tooling
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Runtime logs and generated data
+logs/
+airflow/logs/
+airflow/logs-local/
+data/logs/
+data/bronze/
+data/silver/
+data/quarantine/
+data/gold/
+data/checkpoints/
+data/kafka-certs/
+data/staging/
+data/ivy2/
+spark/checkpoints/
+ml/models/
+*.log
+
+# Local databases, recovery archives and temporary test artifacts
+/backups/
+data/_permission_test/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+
+# Platform build outputs
+.pio/
+build/
+dist/
+tracked_files.txt
+pytest_out.txt
+# Local consumer snapshot exported from Databricks Delta Gold.
+data/analytics/
+
+# Local source/reference datasets and audit-only artifacts (never commit generated data)
+data/processed/
+data/reference/
+diagnostics/
+_p0_remediation_backup_*/
+*_preimplementation_*.txt
+*_preimplementation_*.patch
+/_*.txt
+/_*.log
+/hs_err_pid*.log
+/replay_pid*.log
+
+# Local-only maintenance diagnostics and temporary audit helpers
+/archive/diagnostics_20261209/
+/archive/maintenance_logs_20261209/
+/archive/maintenance_workspace_20261209/
+/scripts/devtools/
+
+# CatBoost local experiment logs
+catboost_info/
+
+# Local cloud credentials and infrastructure state
+.databrickscfg
+.azure/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.pem
+*.pfx
+*.p12
+*.key
+
+# Reproducible OpenAQ research data exports (manifests remain versioned)
+/archive/openaq_v2_rebuild_iterations_20261210/**/*.parquet
+/archive/openaq_v2_rebuild_iterations_20261210/**/*.csv

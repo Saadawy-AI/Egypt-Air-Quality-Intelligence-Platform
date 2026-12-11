@@ -1,0 +1,12 @@
+# Silver
+
+Local/development Silver and the shared module imported by the current cloud Silver notebook. Preserve checkpoint and deduplication-key compatibility.
+
+## Current implementation
+
+- [spark/silver/](../../spark/silver/)
+- [infra/databricks/jobs/silver_serverless_incremental.json](../../infra/databricks/jobs/silver_serverless_incremental.json)
+
+## Compatibility boundary
+
+The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.

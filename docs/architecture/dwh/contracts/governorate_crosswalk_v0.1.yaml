@@ -1,0 +1,68 @@
+contract:
+  name: egypt_governorate_crosswalk
+  version: "0.1-draft"
+  status: "verified CAPMAS 2017 reference used for CAMS grid-cell mapping"
+  canonical_key_policy:
+    key: capmas_2017_code
+    format: "two-digit CAPMAS_ADMIN1_2017 string"
+    rationale: "The active monthly Star Schema uses the CAPMAS Admin Level 1 2017 code; always retain the code-system qualifier and boundary vintage."
+  external_code_policy:
+    rule: "Every external numeric code must be qualified by authority, dataset, release/version, and effective date."
+    verified_code_system: CAPMAS_ADMIN1_2017
+    verified_source_file: data/reference/geography/capmas_governorates_2017.geojson
+    verification_result: "27 of 27 CAPMAS_ADMIN1_2017 codes match the 2017 boundary layer; no database seed file is used."
+    note: "CAPMAS code assignments can differ by statistical product/release; preserve code_system and source_reference."
+  geometry_policy:
+    authoritative_polygon_file: data/reference/geography/capmas_governorates_2017.geojson
+    status: "available; CAPMAS-provided Admin Level 1 boundary snapshot, 2017 vintage, EPSG:4326"
+    rule: "Use point-in-polygon for station governorate assignment, preserve source labels separately, and record boundary vintage/method. Confirm a newer official boundary release before production sign-off."
+  name_aliases:
+    Sharkia: EG-GOV-SHARQIA
+    Sharqia: EG-GOV-SHARQIA
+  boundary_name_aliases:
+    "North Sinia": EG-GOV-NORTH_SINAI
+    "South Sinia": EG-GOV-SOUTH_SINAI
+  governorates:
+    - {id: EG-GOV-CAIRO, name_en: Cairo, name_ar: "القاهرة", ingestion_aliases: [Cairo], capmas_2017_code: "01"}
+    - {id: EG-GOV-ALEXANDRIA, name_en: Alexandria, name_ar: "الإسكندرية", ingestion_aliases: [Alexandria], capmas_2017_code: "02"}
+    - {id: EG-GOV-PORT_SAID, name_en: Port Said, name_ar: "بورسعيد", ingestion_aliases: ["Port Said"], capmas_2017_code: "03"}
+    - {id: EG-GOV-SUEZ, name_en: Suez, name_ar: "السويس", ingestion_aliases: [Suez], capmas_2017_code: "04"}
+    - {id: EG-GOV-DAMIETTA, name_en: Damietta, name_ar: "دمياط", ingestion_aliases: [Damietta], capmas_2017_code: "11"}
+    - {id: EG-GOV-DAKAHLIA, name_en: Dakahlia, name_ar: "الدقهلية", ingestion_aliases: [Dakahlia], capmas_2017_code: "12"}
+    - {id: EG-GOV-SHARQIA, name_en: Sharqia, name_ar: "الشرقية", ingestion_aliases: [Sharkia, Sharqia], capmas_2017_code: "13"}
+    - {id: EG-GOV-QALYUBIA, name_en: Qalyubia, name_ar: "القليوبية", ingestion_aliases: [Qalyubia], capmas_2017_code: "14"}
+    - {id: EG-GOV-KAFR_EL_SHEIKH, name_en: Kafr El Sheikh, name_ar: "كفر الشيخ", ingestion_aliases: ["Kafr El Sheikh"], capmas_2017_code: "15"}
+    - {id: EG-GOV-GHARBIA, name_en: Gharbia, name_ar: "الغربية", ingestion_aliases: [Gharbia], capmas_2017_code: "16"}
+    - {id: EG-GOV-MONUFIA, name_en: Monufia, name_ar: "المنوفية", ingestion_aliases: [Monufia], capmas_2017_code: "17"}
+    - {id: EG-GOV-BEHEIRA, name_en: Beheira, name_ar: "البحيرة", ingestion_aliases: [Beheira], capmas_2017_code: "18"}
+    - {id: EG-GOV-ISMAILIA, name_en: Ismailia, name_ar: "الإسماعيلية", ingestion_aliases: [Ismailia], capmas_2017_code: "19"}
+    - {id: EG-GOV-GIZA, name_en: Giza, name_ar: "الجيزة", ingestion_aliases: [Giza], capmas_2017_code: "21"}
+    - {id: EG-GOV-BENI_SUEF, name_en: Beni Suef, name_ar: "بني سويف", ingestion_aliases: ["Beni Suef"], capmas_2017_code: "22"}
+    - {id: EG-GOV-FAYOUM, name_en: Fayoum, name_ar: "الفيوم", ingestion_aliases: [Fayoum], capmas_2017_code: "23"}
+    - {id: EG-GOV-MINYA, name_en: Minya, name_ar: "المنيا", ingestion_aliases: [Minya], capmas_2017_code: "24"}
+    - {id: EG-GOV-ASSIUT, name_en: Assiut, name_ar: "أسيوط", ingestion_aliases: [Assiut], capmas_2017_code: "25"}
+    - {id: EG-GOV-SOHAG, name_en: Sohag, name_ar: "سوهاج", ingestion_aliases: [Sohag], capmas_2017_code: "26"}
+    - {id: EG-GOV-QENA, name_en: Qena, name_ar: "قنا", ingestion_aliases: [Qena], capmas_2017_code: "27"}
+    - {id: EG-GOV-ASWAN, name_en: Aswan, name_ar: "أسوان", ingestion_aliases: [Aswan], capmas_2017_code: "28"}
+    - {id: EG-GOV-LUXOR, name_en: Luxor, name_ar: "الأقصر", ingestion_aliases: [Luxor], capmas_2017_code: "29"}
+    - {id: EG-GOV-RED_SEA, name_en: Red Sea, name_ar: "البحر الأحمر", ingestion_aliases: ["Red Sea"], capmas_2017_code: "31"}
+    - {id: EG-GOV-NEW_VALLEY, name_en: New Valley, name_ar: "الوادي الجديد", ingestion_aliases: ["New Valley"], capmas_2017_code: "32"}
+    - {id: EG-GOV-MATROUH, name_en: Matrouh, name_ar: "مطروح", ingestion_aliases: [Matrouh], capmas_2017_code: "33"}
+    - {id: EG-GOV-NORTH_SINAI, name_en: North Sinai, name_ar: "شمال سيناء", ingestion_aliases: ["North Sinai"], capmas_2017_code: "34"}
+    - {id: EG-GOV-SOUTH_SINAI, name_en: South Sinai, name_ar: "جنوب سيناء", ingestion_aliases: ["South Sinai"], capmas_2017_code: "35"}
+
+  external_code_evidence:
+    - dataset: "CAPMAS Labor Force Survey metadata, catalog 665, question 125"
+      example_codes: {Cairo: "01", Alexandria: "02", Suez: "03", "Port Said": "04"}
+      source: "https://www.censusinfo.capmas.gov.eg/metadata-en-v4.2/index.php/catalog/665/download/1964#page=7"
+    - dataset: "CAPMAS Annual Bulletin of Marriage and Divorce Statistics 2016, GOV_CODE"
+      example_codes: {Cairo: "1", Alexandria: "2", "Port Said": "3", Suez: "4"}
+      source: "https://metadata.capmas.gov.eg/en/index.php/catalog/259/variable/F5/V243?name=GOV_CODE"
+    - note: "These are dataset-specific code systems. Retain authority, product, release and effective date; do not treat the numeric code alone as a universal governorate key."
+
+    - dataset: "CAPMAS Admin Level 1 Governorate Boundaries, 2017"
+      code_system: CAPMAS_ADMIN1_2017
+      source: "https://services3.arcgis.com/t6lYS2Pmd8iVx1fy/ArcGIS/rest/services/egy_bnd_admin1_govcapmas_2017/FeatureServer/0"
+      local_snapshot: "data/reference/geography/capmas_governorates_2017.geojson"
+      result: "All 27 code strings in this crosswalk match the corresponding CAPMAS 2017 boundary feature codes."
+      caveat: "The ArcGIS layer metadata did not expose an explicit redistribution license; confirm terms before public redistribution."

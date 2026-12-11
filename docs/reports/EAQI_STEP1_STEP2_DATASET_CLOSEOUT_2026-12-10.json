@@ -1,0 +1,203 @@
+{
+  "report_version": "1.0",
+  "date": "2026-12-10",
+  "timezone": "Africa/Cairo",
+  "step_1_source_qualification": {
+    "status": "CLOSED_WITH_FINDINGS",
+    "product_scope": {
+      "governorates": 26,
+      "excluded_governorate": {
+        "name": "Damietta",
+        "capmas_code": "11"
+      },
+      "pollutants": ["PM25", "PM10"],
+      "periods": {
+        "morning": "06:00-12:00",
+        "midday": "12:00-18:00",
+        "evening_night": "18:00-06:00 next local date"
+      },
+      "timezone": "Africa/Cairo",
+      "future_dates": 5,
+      "required_forecast_lead_hours": {
+        "12Z_issue": 136,
+        "00Z_issue": 148
+      }
+    },
+    "sources": [
+      {
+        "name": "CAMS Global ADS",
+        "status": "STRUCTURALLY_QUALIFIED_26_GOV",
+        "allowed_role": "research_forecast_output_candidate",
+        "forecast_lead_max_hours": 120,
+        "horizon_complete_for_product": false,
+        "notes": "Two historical runs tested; 0.4 degree; both pollutants finite across tested leads; no Damietta grid-cell centre inside its polygon."
+      },
+      {
+        "name": "Open-Meteo Air Quality CAMS Global",
+        "status": "LIVE_RESPONSE_PARTIALLY_QUALIFIED",
+        "allowed_role": "current_forecast_mirror_only",
+        "governorates": 26,
+        "valid_hourly_values_per_pollutant_per_governorate": 121,
+        "hours_returned": 168,
+        "complete_future_cairo_dates": 3,
+        "response_sha256": "22807c05720ef5e660ac0308c2f6dd0a445a0f42dd7942338538d1e812e3a7af",
+        "run_metadata_response_bound": false
+      },
+      {
+        "name": "Open-Meteo Weather",
+        "status": "FIVE_DATE_WEATHER_COVERAGE_VERIFIED",
+        "allowed_role": "optional_predictors_only",
+        "governorates": 26,
+        "hours": 168,
+        "complete_future_cairo_dates": 5,
+        "response_sha256": "8a93099bf570b1f3f317df8c33cc7a34c6b7dbc6c19003fb781e4fc597bfad15",
+        "can_substitute_for_pm": false
+      },
+      {
+        "name": "CAMS EAC4",
+        "status": "RESEARCH_ONLY",
+        "allowed_role": "retrospective_modeled_reanalysis_labels",
+        "ground_truth": false,
+        "operational_forecast": false
+      },
+      {
+        "name": "NOAA GFS archive",
+        "status": "RESEARCH_EMULATION_PREDICTOR_ONLY",
+        "historical_issue_cycles": 104,
+        "provider_availability_verified": false,
+        "point_in_time_eligible": false
+      },
+      {
+        "name": "OpenAQ",
+        "status": "NOT_TRAINING_QUALIFIED",
+        "locations": 4,
+        "sensors": 12,
+        "pm25_sensors": 4,
+        "pm10_sensors": 0,
+        "sensors_passing_all_readiness_gates": 0,
+        "national_governorate_truth": false
+      },
+      {
+        "name": "CHMESR_EEAA",
+        "status": "PERMISSION_RECORDED_DATA_PACKAGE_NOT_PRESENT",
+        "user_confirmed_permission": true,
+        "data_files_present": false,
+        "qa_calibration_package_present": false
+      },
+      {
+        "name": "NASA GEOS-CF",
+        "status": "UNQUALIFIED_CANDIDATE",
+        "egypt_extraction_tested": false
+      },
+      {
+        "name": "ECMWF AIFS-COMPO",
+        "status": "UNQUALIFIED_FUTURE_CANDIDATE",
+        "machine_readable_pm_data_qualified": false,
+        "pm_specific_ten_day_skill_established": false
+      }
+    ],
+    "five_day_pm_source_available": false,
+    "station_label_dataset_qualified": false,
+    "multi_source_pit_panels_audited": 19,
+    "multi_source_pit_ready_rows": 0
+  },
+  "step_2_dataset": {
+    "operational_dataset_status": "BLOCKED",
+    "research_candidate_status": "BUILT_AND_VALIDATED",
+    "dataset_name": "EAQI_NOAA_GFS_to_CAMS_EAC4_5day_26governorate_research_v1",
+    "dataset_directory": "data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1",
+    "builder_script": "scripts/build_eaqi_five_day_26gov_research_dataset.py",
+    "data_snapshot_id": "b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2",
+    "parquet_sha256": "0489ac55209c6cd03259300913801801a1a12eaf405f884d8e78ebffc942d36a",
+    "manifest_sha256": "80c99f7bb1f5cd0a6c9e4a2b336824d001604e7a937fd3448160edb21bf70755",
+    "rows": 81120,
+    "governorates": 26,
+    "forecast_origins": 104,
+    "rows_per_origin": 780,
+    "features": 37,
+    "forecast_lead_hours_min": 9,
+    "forecast_lead_hours_max": 138,
+    "rows_by_pollutant": {
+      "PM25": 40560,
+      "PM10": 40560
+    },
+    "rows_by_period": {
+      "morning": 27040,
+      "midday": 27040,
+      "evening_night": 27040
+    },
+    "rows_by_split": {
+      "train": 56160,
+      "validation": 12480,
+      "test": 12480
+    },
+    "forecast_origins_by_split": {
+      "train": 72,
+      "validation": 16,
+      "test": 16
+    },
+    "quality_checks": {
+      "origin_grid_complete": true,
+      "duplicate_grain_rows": 0,
+      "targets_finite_nonnegative": true,
+      "features_finite": true,
+      "minimum_target_coverage_ratio": 1.0,
+      "minimum_spatial_coverage_ratio": 0.9999999999999953,
+      "native_target_missing_samples": 0,
+      "forecast_lead_matches_valid_minus_initialization": true,
+      "damietta_rows_excluded": true,
+      "damietta_one_hot_feature_excluded": true,
+      "missing_values_imputed": false
+    },
+    "operational_eligibility": {
+      "rows_with_null_forecast_availability_time": 81120,
+      "availability_verified_rows": 0,
+      "point_in_time_eligible_rows": 0,
+      "operationally_eligible_rows": 0,
+      "training_approved": false,
+      "operational_forecast_eligible": false
+    },
+    "target_semantics": "CAMS EAC4 modeled reanalysis values, not station observations",
+    "feature_source": "Archived NOAA GFS forecasts; provider publication/availability at historical issue time unverified",
+    "parent_research_approval_inherited": false
+  },
+  "existing_model_five_day_holdout": {
+    "training_or_refit_performed": false,
+    "PM25": {
+      "rows": 6240,
+      "model_mae_ug_m3": 13.707974745838811,
+      "baseline_mae_ug_m3": 13.535390506795913,
+      "model_rmse_ug_m3": 20.899164178407737,
+      "baseline_rmse_ug_m3": 21.42168864240796,
+      "beats_both_metrics": false
+    },
+    "PM10": {
+      "rows": 6240,
+      "model_mae_ug_m3": 20.329788145167782,
+      "baseline_mae_ug_m3": 20.23404884568917,
+      "model_rmse_ug_m3": 30.887713887476313,
+      "baseline_rmse_ug_m3": 31.229307059186937,
+      "beats_both_metrics": false
+    },
+    "decision": "SEASONAL_BASELINE_REMAINS_PREFERRED_UNDER_BOTH_METRICS_RULE"
+  },
+  "closeout": {
+    "step_1": "CLOSED_WITH_FINDINGS",
+    "step_2_operational_dataset": "BLOCKED",
+    "step_2_research_candidate": "BUILT_AND_HASH_VERIFIED",
+    "next_required_gates": [
+      "Five-day-or-longer PM2.5/PM10 source with exact response-bound run and availability provenance",
+      "Quality-controlled measured station targets with station inventory and calibration/QA evidence",
+      "Row-level point-in-time feature admissibility checks",
+      "Separate release approval scoped to the exact operational dataset manifest and hashes"
+    ],
+    "actions_not_performed": [
+      "No new API ingestion or external data request",
+      "No Azure, Databricks, paid-cloud, or Airflow execution",
+      "No model training or tuning",
+      "No model registry or ML Gold publication",
+      "No deployment or scheduled inference",
+      "No Git staging, commit, or push"
+    ]
+  }
+}

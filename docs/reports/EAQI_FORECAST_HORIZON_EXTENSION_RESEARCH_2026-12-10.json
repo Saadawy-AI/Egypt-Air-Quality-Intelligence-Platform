@@ -1,0 +1,183 @@
+{
+  "audit_name": "EAQI forecast horizon extension research",
+  "generated_date": "2026-12-10",
+  "mode": "external_documentation_research_only",
+  "external_provider_api_calls": false,
+  "new_source_data_downloaded": false,
+  "training_or_deployment": false,
+  "product_requirement": {
+    "governorates": 26,
+    "excluded_governorates": [
+      "Damietta"
+    ],
+    "pollutants": [
+      "PM2.5",
+      "PM10"
+    ],
+    "periods_cairo": {
+      "morning": "06:00-12:00",
+      "midday": "12:00-18:00",
+      "evening_night": "18:00-06:00 next day"
+    },
+    "complete_future_cairo_dates": 5
+  },
+  "horizon_math": {
+    "minimum_lead_hours_from_12_utc_cycle": 136,
+    "minimum_lead_hours_from_00_utc_cycle": 148,
+    "documented_cam_global_nominal_availability_delay_hours": 10,
+    "minimum_hours_after_availability_from_12_utc_cycle": 126,
+    "minimum_hours_after_availability_from_00_utc_cycle": 138,
+    "current_cam_global_horizon_hours": 120,
+    "conclusion": "After the nominal 10-hour publication delay, only 110 hours remain in the 120-hour CAMS run. The five-day Cairo period contract needs 126 hours after a 12 UTC run becomes available or 138 hours after a 00 UTC run becomes available; deficits are 16 and 28 hours respectively.",
+    "remaining_cam_global_horizon_after_nominal_availability_delay_hours": 110,
+    "post_publication_horizon_deficit_hours_from_12_utc_cycle": 16,
+    "post_publication_horizon_deficit_hours_from_00_utc_cycle": 28
+  },
+  "candidates": [
+    {
+      "source": "ECMWF AIFS-COMPO",
+      "status": "PRIORITY_CANDIDATE_BUT_MACHINE_READABLE_DATA_NOT_YET_PUBLIC",
+      "announced_horizon_days": 10,
+      "pm25_surface": true,
+      "pm10_surface": true,
+      "global": true,
+      "technical_preprint_grid_km_approx": 80,
+      "technical_preprint_temporal_resolution_hours": 3,
+      "10_day_pm_field_coverage_verified": false,
+      "raw_forecast_data_publicly_available": false,
+      "charts_available": true,
+      "next_gate": "Wait for underlying machine-readable forecast release, then qualify raw files, issue/run identity, actual availability, both PM fields, exact temporal coverage and CAPMAS support.",
+      "operational_eligible": false,
+      "training_eligible": false,
+      "references": [
+        "https://www.ecmwf.int/en/about/media-centre/news/2026/aifs-compo-ai-atmospheric-composition-forecasting",
+        "https://arxiv.org/abs/2604.03300"
+      ],
+      "pm_10_day_skill_established": false,
+      "preprint_10_day_case_study_species": "ozone",
+      "pm_evaluation_regions": [
+        "North America",
+        "Europe",
+        "China"
+      ],
+      "pm_evaluation_note": "Preprint reports lower RMSE in four of six PM regional/pollutant cases; PM10 remains more challenging at longer leads; no Egypt-specific evaluation.",
+      "upstream_lineage": [
+        "CAMS EAC4 reanalysis",
+        "CAMS operational analysis",
+        "CAMS operational forecasts"
+      ],
+      "independent_of_cams_upstream": false
+    },
+    {
+      "source": "Monash TRACE Global Air Pollution Forecasting",
+      "status": "DAILY_MEAN_CANDIDATE_ONLY_AUTHENTICATED_ACCESS_REQUIRED",
+      "forecast_dates_per_issue": 5,
+      "lead_days_current_product": [
+        0,
+        4
+      ],
+      "grid_resolution_degrees": 0.1,
+      "temporal_grain": "daily UTC mean",
+      "fields": [
+        "PM2.5",
+        "PM10",
+        "NO2",
+        "O3"
+      ],
+      "uncertainty_band": "standard_deviation",
+      "requires_bearer_token": true,
+      "supports_three_intraday_periods": false,
+      "operational_eligible": false,
+      "training_eligible": false,
+      "references": [
+        "https://www.trace-climatehealth.org/"
+      ]
+    },
+    {
+      "source": "NASA GEOS-CF",
+      "status": "QUALIFIED_DOCUMENTATION_CANDIDATE_BUT_NO_HORIZON_EXTENSION",
+      "horizon_days": 5,
+      "temporal_products": [
+        "hourly average",
+        "hourly instantaneous"
+      ],
+      "fields": [
+        "near-surface PM2.5",
+        "near-surface PM10"
+      ],
+      "research_product": true,
+      "operational_eligible": false,
+      "references": [
+        "https://gmao.gsfc.nasa.gov/gmao-products/geos-cf/faq_geos-cf/"
+      ]
+    },
+    {
+      "source": "Google Air Quality API",
+      "status": "REJECTED_HORIZON",
+      "forecast_hours": 96,
+      "temporal_grain": "hourly",
+      "references": [
+        "https://developers.google.com/maps/documentation/air-quality/forecast"
+      ]
+    },
+    {
+      "source": "Tomorrow.io Air Quality",
+      "status": "REJECTED_HORIZON",
+      "pm_field_max_forecast_hours": 100,
+      "premium_layer": true,
+      "references": [
+        "https://docs.tomorrow.io/reference/data-layers-air"
+      ]
+    },
+    {
+      "source": "Weatherbit Air Quality",
+      "status": "REJECTED_HORIZON",
+      "forecast_hours": 72,
+      "temporal_grain": "hourly",
+      "references": [
+        "https://cdn.weatherbit.io/api/airquality-forecast"
+      ]
+    },
+    {
+      "source": "Foreca Air Quality",
+      "status": "REJECTED_HORIZON",
+      "hourly_forecast_hours": 85,
+      "daily_forecast_days": 4,
+      "references": [
+        "https://business.foreca.com/weather-api/air-quality-api"
+      ]
+    },
+    {
+      "source": "Xweather Air Quality",
+      "status": "REJECTED_HORIZON",
+      "forecast_days": 4,
+      "temporal_grain": "hourly and daily",
+      "references": [
+        "https://www.xweather.com/docs/weather-api/endpoints/airquality-forecasts"
+      ]
+    },
+    {
+      "source": "OpenWeather Air Pollution",
+      "status": "REJECTED_HORIZON",
+      "forecast_days": 4,
+      "temporal_grain": "hourly",
+      "references": [
+        "https://openweathermap.org/api/air-pollution"
+      ]
+    }
+  ],
+  "overall_decision": {
+    "best_long_range_candidate": "ECMWF AIFS-COMPO",
+    "usable_now_for_5_complete_future_dates_and_three_periods": false,
+    "aifs_compo_requires_release_before_qualification": true,
+    "monash_requires_separate_daily_mean_product_decision": true,
+    "no_chart_digitization": true,
+    "no_forecast_extrapolation": true,
+    "no_weather_substitution_for_pm": true,
+    "no_model_training_or_production_promotion": true
+  },
+  "local_artifacts": {
+    "research_report": "docs/reports/EAQI_FORECAST_HORIZON_EXTENSION_RESEARCH_2026-12-10.md",
+    "candidate_contract": "ml/contracts/aifs_compo_forecast_source_candidate_v1.yaml"
+  }
+}

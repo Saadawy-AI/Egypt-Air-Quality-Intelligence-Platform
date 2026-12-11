@@ -1,0 +1,284 @@
+contract:
+  name: eaqi_gold_active_phase_contract
+  version: "4.0"
+  status: "published_monthly_analytics_and_hourly_aqi_monitoring"
+  approved_at: "2026-12-08"
+  reporting_timezone: "Africa/Cairo"
+
+  scope:
+    active_domains: [monthly_analytics, aqi_monitoring]
+    parked_domains: [ml, hourly_pollutant_concentration_analytics]
+    monthly_analytics:
+      business_output: "Rank Egyptian governorates by PM2.5 average over the latest 12 complete Cairo-calendar months."
+      reporting_grain: monthly
+      excluded_grains: [hourly, subhourly]
+      exclude_current_incomplete_month: true
+    aqi_monitoring:
+      business_output: "Publish provider-supplied US AQI and six pollutant sub-indices for all 27 governorates, including the latest common model hour and hourly forecast."
+      reporting_grain: hourly
+      forecast_horizon: "Up to 48 hours after the latest common model hour."
+      current_snapshot_requires: "One complete common event hour across all 27 governorates."
+
+  time_contract:
+    reporting_timezone: "Africa/Cairo"
+    iana_timezone_required: true
+    fixed_utc_offset_allowed: false
+    canonical_event_time_storage: UTC
+    user_facing_time: "Africa/Cairo"
+    business_date_derivation: "Convert the canonical UTC instant to Africa/Cairo before deriving local date/month."
+    open_meteo_request_timezone: UTC
+    open_meteo_request_timezone_reason: "Avoid ambiguous naive local hourly timestamps across Cairo daylight-saving transitions; project instants to Cairo at the reporting boundary."
+    daylight_saving: "Use IANA timezone rules; Cairo local days may contain 23, 24, or 25 hourly instants."
+
+  compute:
+    platform: azure_databricks
+    compute_type: serverless
+    transformations: pyspark_dataframe_api
+    sql_interface: "Spark SQL for downstream queries where useful; not the transformation engine."
+    classic_compute: false
+    sql_warehouse: false
+    standalone_hive_metastore: false
+    catalog: unity_catalog
+
+  storage:
+    account: egypthairqualitylake
+    filesystem: gold
+    monthly_analytics_root: "eaqi/analytics/governorate_pollution_monthly/v1"
+    aqi_monitoring_root: "eaqi/monitoring/aqi/v1"
+    format: Delta
+    publish_policy: "Complete idempotent Delta snapshots; manifests are written after validation and read-after-write checks."
+
+  unity_catalog:
+    catalog_name: eaqi_databricks_workspace
+    schema_name: default
+    monthly_analytics_tables:
+      - eaqi_dim_date
+      - eaqi_dim_governorate
+      - eaqi_dim_metric
+      - eaqi_dim_data_source
+      - eaqi_fact_governorate_air_quality_monthly
+      - eaqi_vw_governorate_pollution_ranking_12m
+    aqi_monitoring_tables:
+      - eaqi_dim_aqi_time
+      - eaqi_dim_aqi_standard
+      - eaqi_dim_aqi_category
+      - eaqi_fact_governorate_aqi_hourly
+      - eaqi_vw_governorate_aqi_current
+      - eaqi_vw_governorate_aqi_forecast_48h
+
+  monthly_analytics:
+    modeling: dimensional_star_schema
+    dimensions: [dim_date, dim_governorate, dim_metric, dim_data_source]
+    fact:
+      name: fact_governorate_air_quality_monthly
+      grain: "month x governorate x metric x source"
+      measures:
+        - sum_daily_average_value
+        - average_value
+        - min_value
+        - max_value
+        - valid_day_count
+        - expected_day_count
+        - temporal_coverage_pct
+        - grid_cell_count
+        - expected_grid_cell_count
+        - spatial_coverage_pct
+    ranking:
+      dataset: vw_governorate_pollution_ranking_12m
+      measure: pm25_average_12m_ugm3
+      formula: "SUM(sum_daily_average_value) / SUM(valid_day_count)"
+      window: "12 latest complete Cairo calendar months"
+      function: "PySpark Window + rank()"
+      persist_in_fact: false
+    source_preparation:
+      current_input: "Preserved hourly CAMS JSON.GZ batches and CAPMAS-derived cell/governorate mapping in the Databricks workspace stage."
+      performed_in_databricks: "Raw hourly array expansion, UTC instant parsing, Cairo-local calendar grouping, hourly completeness checks, daily cell means, CAPMAS spatial assignment, latitude-band area weighting, and monthly governorate aggregation."
+      daily_reporting_calendar: "Africa/Cairo; expected hours per day are derived from IANA timezone rules (23, 24, or 25)."
+      daily_cell_eligibility: "At least 95% of expected hourly instants for that Cairo-local day."
+    transformations:
+      - "Read hourly CAMS source batches with Spark; no Pandas or PostgreSQL DWH transformations."
+      - "Preserve source instants as UTC, then project to Africa/Cairo before deriving the daily business date."
+      - "Build per-cell daily means only when the local-day hourly completeness threshold is met."
+      - "Daily governorate PM2.5 is an area-weighted mean of valid CAMS grid cells assigned by CAPMAS polygon."
+      - "Grid-cell area weight is proportional to sin(latitude_north)-sin(latitude_south), with latitude in radians."
+      - "The 12-month average is day-weighted using SUM(sum_daily_average_value)/SUM(valid_day_count)."
+    quality_gates:
+      monthly_temporal_coverage_pct_minimum: 95
+      monthly_spatial_coverage_pct_minimum: 95
+      required_complete_months: 12
+      required_governorates: 27
+      required_fact_rows: 324
+      rank_ties: RANK
+    source_semantics:
+      open_meteo_cams_global:
+        source_type: model_output
+        pollutant: PM2.5
+        canonical_unit: "μg/m³"
+        spatial_resolution_km: 45
+        caveat: "Atmospheric model output; not ground observation or regulatory-certified station data."
+        temporal_semantics: "Hourly source instants are grouped into Cairo-local days before monthly Gold aggregation."
+        retrieved_grid_cells: 565
+        monthly_fact_rows: 324
+        minimum_monthly_temporal_coverage_pct: 96.7742
+        minimum_monthly_spatial_coverage_pct: 100.0
+        validation: "All 27 governorates x 12 months; all rows pass the 95% temporal and spatial eligibility thresholds."
+      openaq:
+        source_type: ground_observation
+        active_in_this_fact: false
+        note: "OpenAQ station observations are not mixed with CAMS model output in this monthly fact."
+
+  aqi_monitoring:
+    modeling: "Separate hourly monitoring Star Schema; not mixed with monthly PM2.5 concentration analytics."
+    source:
+      provider: Open-Meteo
+      model: CAMS Global
+      domain: cams_global
+      source_type: model_output
+      caveat: "Model-derived estimates; not ground monitoring station observations or regulatory-certified measurements."
+      metadata_binding_caveat: "The provider's latest global model metadata is not bound to every individual hourly response."
+    standard:
+      code: US_EPA_AQI
+      name: "United States AQI"
+      index_unit: "AQI points"
+      category_bands:
+        - {code: GOOD, min: 0, max: 50}
+        - {code: MODERATE, min: 51, max: 100}
+        - {code: USG, min: 101, max: 150}
+        - {code: UNHEALTHY, min: 151, max: 200}
+        - {code: VERY_UNHEALTHY, min: 201, max: 300}
+        - {code: HAZARDOUS, min: 301, max: null}
+    metrics:
+      overall: us_aqi
+      subindices:
+        - us_aqi_pm2_5
+        - us_aqi_pm10
+        - us_aqi_nitrogen_dioxide
+        - us_aqi_carbon_monoxide
+        - us_aqi_ozone
+        - us_aqi_sulphur_dioxide
+      calculation: "Use the provider-supplied US AQI and sub-indices; do not recompute from instantaneous concentrations."
+    dimensions:
+      - dim_aqi_time
+      - dim_aqi_standard
+      - dim_aqi_category
+      - dim_governorate
+      - dim_data_source
+    fact:
+      name: fact_governorate_aqi_hourly
+      grain: "event_time_utc x governorate x source x AQI standard"
+      measures:
+        - overall_aqi
+        - aqi_pm25
+        - aqi_pm10
+        - aqi_no2
+        - aqi_co
+        - aqi_o3
+        - aqi_so2
+        - dominant_pollutant_subindex
+        - valid_subindex_count
+      quality_fields:
+        - is_complete
+        - quality_status
+        - quality_flags
+        - is_forecast
+    consumer_views:
+      current: "vw_governorate_aqi_current; exactly one common complete model hour for all 27 governorates."
+      forecast: "vw_governorate_aqi_forecast_48h; hourly rows after the current common model hour, up to 48 hours."
+      national_aggregate: "Not published; an arithmetic average of governorate AQI indices is not a valid national AQI."
+    quality_gates:
+      required_governorates: 27
+      current_snapshot_rows: 27
+      current_snapshot_requires_all_six_subindices: true
+      missing_values_are_zero: false
+      duplicate_grain_allowed: false
+      silver_ingestion_date_lookback_cairo_days: 3
+      maximum_source_retrieval_age_minutes: 180
+      source_freshness_age_basis: oldest_of_27_governorate_latest_retrievals
+      event_time_window_hours: {history: 24, forecast: 48}
+
+  implementation:
+    source_ingestion:
+      airflow_dag_id: eaqi_databricks_data_pipeline
+      task_id: publish_fresh_sources_to_eventhubs
+      execution_mode: manual_task_test
+      last_execution_status: success
+      openaq_valid_records: 7
+      openaq_rejected_records: 0
+      openaq_sent_records: 7
+      open_meteo_valid_records: 2592
+      open_meteo_rejected_records: 0
+      open_meteo_sent_records: 2592
+      bronze_job_id: 958782656785206
+      bronze_last_successful_job_run_id: 520255731820365
+      bronze_last_successful_task_run_id: 1094244216012393
+      silver_job_id: 68058165618266
+      silver_last_successful_job_run_id: 310190988594555
+      silver_last_successful_task_run_id: 80583423466536
+      bronze_offset_validation_job_id: 345265117783588
+      bronze_offset_validation_run_id: 895486777002824
+      bronze_offset_validation_task_run_id: 706018029475927
+      bronze_offset_validation_rows: 7790
+      bronze_offset_validation_duplicate_kafka_positions: 0
+      silver_source_audit_job_id: 247352014003216
+      silver_source_audit_run_id: 917913350079520
+      silver_source_audit_task_run_id: 110609415525027
+      silver_air_quality_rows: 2426
+      silver_air_quality_governorates: 27
+
+    monthly_publisher_source: "scripts/publish_governorate_monthly_gold.py"
+    monthly_publisher_notebook: "/Shared/eaqi/notebooks/governorate_monthly_analytics_v1"
+    monthly_publisher_job_id: 823616020007830
+    monthly_publisher_last_successful_job_run_id: 432116614694167
+    monthly_publisher_last_successful_task_run_id: 786253091090702
+    monthly_gold_delta_status: published
+    monthly_fact_rows: 324
+    monthly_dimension_rows:
+      dim_date: 12
+      dim_governorate: 27
+      dim_metric: 1
+      dim_data_source: 1
+    monthly_ranking_rows: 27
+
+    aqi_publisher_source: "scripts/publish_governorate_aqi_gold.py"
+    aqi_publisher_notebook: "/Shared/eaqi/notebooks/governorate_aqi_gold_v1"
+    aqi_publisher_job_id: 1002054200749385
+    aqi_publisher_last_successful_job_run_id: 196223990956427
+    aqi_publisher_last_successful_task_run_id: 564801312882334
+    aqi_source_retrieval_age_minutes: 21.06
+    aqi_latest_common_model_hour_cairo: "2026-12-08T22:00:00"
+    aqi_gold_delta_status: published
+    aqi_fact_rows: 1296
+    aqi_time_dimension_rows: 48
+    aqi_standard_dimension_rows: 1
+    aqi_category_dimension_rows: 6
+    aqi_current_snapshot_rows: 27
+    aqi_forecast_rows: 729
+
+  streamlit_snapshots:
+    monthly_analytics:
+      export_notebook: "/Shared/eaqi/notebooks/export_governorate_ranking_snapshot"
+      export_job_id: 15471607376558
+      local_path: "data/analytics/ranking_snapshot.json"
+      refresh_script: "scripts/refresh_governorate_analytics_snapshot.py"
+      last_successful_job_run_id: 997240013522749
+      last_successful_task_run_id: 950029810186226
+      validation: "27 ranking rows, 324 fact rows, validation_status=passed"
+    aqi_monitoring:
+      export_notebook: "/Shared/eaqi/notebooks/export_governorate_aqi_snapshot"
+      export_job_id: 720727514352538
+      last_successful_job_run_id: 608261662363390
+      last_successful_task_run_id: 1013156527151027
+      local_path: "data/analytics/aqi_snapshot.json"
+      refresh_script: "scripts/refresh_aqi_snapshot.py"
+      validation: "27 current rows, 27 unique governorates, 1,296 hourly rows, all current rows complete, oldest-of-27 source retrieval age 22.05 minutes at export, retrieval spread 0.22 minutes, validation_status=passed"
+
+  ml:
+    status: parked
+    publish_to_gold: false
+    permitted_work: "None in the active phase until explicitly resumed."
+
+  compatibility:
+    postgres_olap: "Removed. PostgreSQL remains for operational OLTP and separate Airflow metadata only."
+    legacy_hourly_gold: "General hourly pollutant-concentration Gold was removed; the new AQI monitoring product is a separate approved domain."
+    source_timestamps: "Canonical event instants remain UTC in Bronze/Silver; all business date derivation, schedules, logs and user-facing timestamps use Africa/Cairo."
+    checkpoints: "Preserve existing checkpoints."

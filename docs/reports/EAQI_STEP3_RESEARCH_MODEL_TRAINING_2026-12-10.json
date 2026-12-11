@@ -1,0 +1,882 @@
+{
+  "date": "2026-12-10",
+  "status": "TRAINED_RESEARCH_ONLY_NOT_OPERATIONAL",
+  "product_scope": {
+    "governorates": 26,
+    "excluded_governorate": "Damietta",
+    "future_cairo_local_dates": 5,
+    "periods": [
+      "morning 06:00-12:00",
+      "midday 12:00-18:00",
+      "evening_night 18:00-06:00 next day"
+    ],
+    "pollutants": [
+      "PM25",
+      "PM10"
+    ],
+    "rows_per_complete_forecast_batch": 780
+  },
+  "dataset": {
+    "snapshot_id": "b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2",
+    "rows": 81120,
+    "origins": 104,
+    "rows_per_pollutant": 40560,
+    "train_rows_per_pollutant": 28080,
+    "validation_rows_per_pollutant": 6240,
+    "test_rows_per_pollutant": 6240,
+    "split_origins": {
+      "train": 72,
+      "validation": 16,
+      "test": 16
+    },
+    "target_source": "CAMS EAC4 modeled reanalysis",
+    "feature_source": "NOAA GFS 0.25-degree archived forecasts"
+  },
+  "training": {
+    "candidate_models": [
+      "ExtraTreesRegressor",
+      "HistGradientBoostingRegressor",
+      "CatBoostRegressor",
+      "XGBRegressor"
+    ],
+    "selection_rule": "lowest validation RMSE, then lowest validation MAE",
+    "final_fit": "train + validation only",
+    "test_tuning": "not used to select this run's models",
+    "models": {
+      "PM25": {
+        "selected_candidate": "catboost",
+        "model_sha256": "48f4ed722abc50bc2c647512bfd801a07cf38a42fc53d3876ee0581cb2b350f1",
+        "validation_candidates": {
+          "extra_trees": {
+            "rows": 6240,
+            "mae": 11.826239553982969,
+            "rmse": 17.41916839514805,
+            "r2": 0.3067439837006416,
+            "bias": 2.0703503291769842,
+            "mean_actual": 36.057972290651854,
+            "mean_prediction": 38.12832261982884
+          },
+          "hist_gradient_boosting": {
+            "rows": 6240,
+            "mae": 12.420277425433305,
+            "rmse": 17.901778122393132,
+            "r2": 0.2677975930052131,
+            "bias": 2.005964809462339,
+            "mean_actual": 36.057972290651854,
+            "mean_prediction": 38.063937100114195
+          },
+          "catboost": {
+            "rows": 6240,
+            "mae": 11.502279568674748,
+            "rmse": 16.83980970935464,
+            "r2": 0.3520922552726329,
+            "bias": 1.9260858583622653,
+            "mean_actual": 36.057972290651854,
+            "mean_prediction": 37.984058149014125
+          },
+          "xgboost": {
+            "rows": 6240,
+            "mae": 11.573787166778985,
+            "rmse": 17.000448931496326,
+            "r2": 0.33967218428187096,
+            "bias": 1.7854167261964875,
+            "mean_actual": 36.057972290651854,
+            "mean_prediction": 37.84338901684834
+          }
+        },
+        "validation_seasonal_baseline": {
+          "rows": 6240,
+          "mae": 11.798231894151733,
+          "rmse": 17.650474862517925,
+          "r2": 0.28821046263574923,
+          "bias": 1.5486585393804726,
+          "mean_actual": 36.057972290651854,
+          "mean_prediction": 37.60663083003234
+        },
+        "test_model": {
+          "rows": 6240,
+          "mae": 12.843515512138518,
+          "rmse": 19.705515685913234,
+          "r2": 0.6730174149486152,
+          "bias": -0.8275372769477722,
+          "mean_actual": 42.72383432181768,
+          "mean_prediction": 41.896297044869904
+        },
+        "test_seasonal_baseline": {
+          "rows": 6240,
+          "mae": 13.710101871732537,
+          "rmse": 21.567861869976678,
+          "r2": 0.608291315333036,
+          "bias": -0.48038618268213473,
+          "mean_actual": 42.72383432181768,
+          "mean_prediction": 42.243448139135545
+        },
+        "test_mae_improvement_percent": 6.32,
+        "test_rmse_improvement_percent": 8.63,
+        "test_both_metrics_gate_passed": true,
+        "stratified_test_metrics": {
+          "governorate": [
+            {
+              "governorate": "Alexandria",
+              "rows": 240,
+              "model_mae": 9.633816284343112,
+              "baseline_mae": 10.616081751700227,
+              "model_rmse": 12.77195353249477,
+              "baseline_rmse": 14.694929927684804,
+              "model_bias": 3.217560047237702
+            },
+            {
+              "governorate": "Assiut",
+              "rows": 240,
+              "model_mae": 9.922964191771113,
+              "baseline_mae": 10.35452211723726,
+              "model_rmse": 12.797913128584128,
+              "baseline_rmse": 13.15691667872632,
+              "model_bias": -1.6957919440583746
+            },
+            {
+              "governorate": "Aswan",
+              "rows": 240,
+              "model_mae": 11.733895560265239,
+              "baseline_mae": 11.939174788394276,
+              "model_rmse": 15.266773153767197,
+              "baseline_rmse": 16.15546315504879,
+              "model_bias": -5.45389219864735
+            },
+            {
+              "governorate": "Beheira ",
+              "rows": 240,
+              "model_mae": 11.608449225231595,
+              "baseline_mae": 12.962283027914054,
+              "model_rmse": 16.82205572722859,
+              "baseline_rmse": 18.39075973748929,
+              "model_bias": 0.27174524256602045
+            },
+            {
+              "governorate": "Beni Suef",
+              "rows": 240,
+              "model_mae": 10.051674998893919,
+              "baseline_mae": 10.165318377096074,
+              "model_rmse": 13.714707077030942,
+              "baseline_rmse": 14.293240738187299,
+              "model_bias": -2.6416472317970707
+            },
+            {
+              "governorate": "Cairo",
+              "rows": 240,
+              "model_mae": 24.730506551750757,
+              "baseline_mae": 28.098085363034563,
+              "model_rmse": 36.80810065238835,
+              "baseline_rmse": 42.97508345223557,
+              "model_bias": -4.422150332611265
+            },
+            {
+              "governorate": "Dakahlia ",
+              "rows": 240,
+              "model_mae": 16.76569030038656,
+              "baseline_mae": 18.49521031978697,
+              "model_rmse": 25.111965757493838,
+              "baseline_rmse": 27.352577648574226,
+              "model_bias": -2.457046492845343
+            },
+            {
+              "governorate": "Fayoum",
+              "rows": 240,
+              "model_mae": 13.490956162434006,
+              "baseline_mae": 14.727438613036968,
+              "model_rmse": 20.393271337771655,
+              "baseline_rmse": 21.882252260992857,
+              "model_bias": -3.518016012157927
+            },
+            {
+              "governorate": "Gharbia ",
+              "rows": 240,
+              "model_mae": 19.546230649445583,
+              "baseline_mae": 22.175480619982114,
+              "model_rmse": 30.296346286641292,
+              "baseline_rmse": 33.88285108667329,
+              "model_bias": -2.599269215548198
+            },
+            {
+              "governorate": "Giza",
+              "rows": 240,
+              "model_mae": 10.42962367051808,
+              "baseline_mae": 11.228798640830519,
+              "model_rmse": 13.330205807785187,
+              "baseline_rmse": 14.58590228850364,
+              "model_bias": 0.20753659935725957
+            },
+            {
+              "governorate": "Ismailia",
+              "rows": 240,
+              "model_mae": 11.740574090613176,
+              "baseline_mae": 11.928379011894018,
+              "model_rmse": 15.823523779624095,
+              "baseline_rmse": 16.21746199911555,
+              "model_bias": 0.22396745528740022
+            },
+            {
+              "governorate": "Kafr El Sheikh",
+              "rows": 240,
+              "model_mae": 11.91437526792324,
+              "baseline_mae": 13.04485428679388,
+              "model_rmse": 16.706537030290843,
+              "baseline_rmse": 18.086418794348386,
+              "model_bias": 1.4179946574761957
+            },
+            {
+              "governorate": "Luxor",
+              "rows": 240,
+              "model_mae": 10.176998561622149,
+              "baseline_mae": 9.800350092899794,
+              "model_rmse": 12.78542701485536,
+              "baseline_rmse": 12.825525785139375,
+              "model_bias": -1.876934319306286
+            },
+            {
+              "governorate": "Matrouh",
+              "rows": 240,
+              "model_mae": 10.836442477816197,
+              "baseline_mae": 11.521366960387418,
+              "model_rmse": 14.60012621614034,
+              "baseline_rmse": 15.195887494236587,
+              "model_bias": 4.8405476236204965
+            },
+            {
+              "governorate": "Minya",
+              "rows": 240,
+              "model_mae": 10.047330320687085,
+              "baseline_mae": 11.141959658957509,
+              "model_rmse": 12.82713350148079,
+              "baseline_rmse": 13.948951161636455,
+              "model_bias": -0.3904640469683868
+            },
+            {
+              "governorate": "Monufia ",
+              "rows": 240,
+              "model_mae": 17.090919722570085,
+              "baseline_mae": 20.013977098731274,
+              "model_rmse": 26.706062557357036,
+              "baseline_rmse": 30.09080446963636,
+              "model_bias": -2.8032970799410046
+            },
+            {
+              "governorate": "New Valley",
+              "rows": 240,
+              "model_mae": 11.18437659584681,
+              "baseline_mae": 13.588109027772214,
+              "model_rmse": 15.17630802179346,
+              "baseline_rmse": 18.05504092192098,
+              "model_bias": -1.434502296141946
+            },
+            {
+              "governorate": "North Sinia",
+              "rows": 240,
+              "model_mae": 10.279626037253154,
+              "baseline_mae": 9.877330350415694,
+              "model_rmse": 14.06792797520406,
+              "baseline_rmse": 13.778871331775921,
+              "model_bias": 2.9522587435143266
+            },
+            {
+              "governorate": "Port Said",
+              "rows": 240,
+              "model_mae": 11.542416217518689,
+              "baseline_mae": 10.850169765911879,
+              "model_rmse": 15.091350653154693,
+              "baseline_rmse": 15.174676637954105,
+              "model_bias": 2.00743578294648
+            },
+            {
+              "governorate": "Qalyubia ",
+              "rows": 240,
+              "model_mae": 25.170985673461086,
+              "baseline_mae": 27.22914183224715,
+              "model_rmse": 38.680465643637,
+              "baseline_rmse": 42.27065937351574,
+              "model_bias": -3.8783189927697563
+            },
+            {
+              "governorate": "Qena",
+              "rows": 240,
+              "model_mae": 9.516468502147184,
+              "baseline_mae": 9.4501905330553,
+              "model_rmse": 12.080847535239064,
+              "baseline_rmse": 12.3520589646062,
+              "model_bias": -0.8734198269019772
+            },
+            {
+              "governorate": "Red Sea",
+              "rows": 240,
+              "model_mae": 7.333865677771145,
+              "baseline_mae": 7.613272686615239,
+              "model_rmse": 9.392380458333259,
+              "baseline_rmse": 10.056124357825588,
+              "model_bias": -0.8134056411993765
+            },
+            {
+              "governorate": "Sharqia ",
+              "rows": 240,
+              "model_mae": 20.69097029873619,
+              "baseline_mae": 22.16769128759162,
+              "model_rmse": 30.619129466901295,
+              "baseline_rmse": 34.02802532380788,
+              "model_bias": -2.878680883358726
+            },
+            {
+              "governorate": "Sohag",
+              "rows": 240,
+              "model_mae": 10.363904010152275,
+              "baseline_mae": 10.232506663482893,
+              "model_rmse": 13.36671939103833,
+              "baseline_rmse": 13.074291184853939,
+              "model_bias": -3.1511066231667044
+            },
+            {
+              "governorate": "South Sinia",
+              "rows": 240,
+              "model_mae": 8.303710903587232,
+              "baseline_mae": 7.566874411248114,
+              "model_rmse": 10.650926971263841,
+              "baseline_rmse": 9.643044945391763,
+              "model_bias": 3.5032594247295887
+            },
+            {
+              "governorate": "Suez",
+              "rows": 240,
+              "model_mae": 9.824631362855863,
+              "baseline_mae": 9.674081378028962,
+              "model_rmse": 12.969360323927278,
+              "baseline_rmse": 13.16290501396934,
+              "model_bias": 0.7296683600421514
+            }
+          ],
+          "period": [
+            {
+              "period": "evening_night",
+              "rows": 2080,
+              "model_mae": 13.735562283485905,
+              "baseline_mae": 14.873165876505814,
+              "model_rmse": 21.599100517776527,
+              "baseline_rmse": 24.045621827768098,
+              "model_bias": -1.4542391579346805
+            },
+            {
+              "period": "midday",
+              "rows": 2080,
+              "model_mae": 8.71362326160587,
+              "baseline_mae": 9.40672872168505,
+              "model_rmse": 11.777803308451242,
+              "baseline_rmse": 13.072605005087194,
+              "model_bias": 0.07575556899472236
+            },
+            {
+              "period": "morning",
+              "rows": 2080,
+              "model_mae": 16.08136099132378,
+              "baseline_mae": 16.85041101700675,
+              "model_rmse": 23.65764678478691,
+              "baseline_rmse": 25.425048008295153,
+              "model_bias": -1.1041282419033573
+            }
+          ],
+          "target_day": [
+            {
+              "target_day": "1",
+              "rows": 1248,
+              "model_mae": 10.886561437007575,
+              "baseline_mae": 12.495914323030084,
+              "model_rmse": 15.02588143312443,
+              "baseline_rmse": 18.36790534733659,
+              "model_bias": 1.2956499765312122
+            },
+            {
+              "target_day": "2",
+              "rows": 1248,
+              "model_mae": 11.092078577959645,
+              "baseline_mae": 11.623451495545142,
+              "model_rmse": 15.163762770578744,
+              "baseline_rmse": 16.39829804969001,
+              "model_bias": 1.469036140261869
+            },
+            {
+              "target_day": "3",
+              "rows": 1248,
+              "model_mae": 13.360880633828293,
+              "baseline_mae": 13.692190857731807,
+              "model_rmse": 20.91278982591825,
+              "baseline_rmse": 20.84927371830806,
+              "model_bias": -1.4207987977399708
+            },
+            {
+              "target_day": "4",
+              "rows": 1248,
+              "model_mae": 13.061678431227998,
+              "baseline_mae": 13.825699494919022,
+              "model_rmse": 19.783062142758403,
+              "baseline_rmse": 22.079571358802134,
+              "model_bias": 0.2861061266555476
+            },
+            {
+              "target_day": "5",
+              "rows": 1248,
+              "model_mae": 15.81637848066909,
+              "baseline_mae": 16.913253187436634,
+              "model_rmse": 25.63407111613153,
+              "baseline_rmse": 28.237909208498767,
+              "model_bias": -5.767679830447519
+            }
+          ]
+        }
+      },
+      "PM10": {
+        "selected_candidate": "catboost",
+        "model_sha256": "c2f981b84a74e6c314edad6580314171a33696d79af31bf4baace4b2720f4df6",
+        "validation_candidates": {
+          "extra_trees": {
+            "rows": 6240,
+            "mae": 18.598535304145294,
+            "rmse": 28.44432425416615,
+            "r2": 0.37447517363814586,
+            "bias": 1.780169932314195,
+            "mean_actual": 56.77163206349461,
+            "mean_prediction": 58.5518019958088
+          },
+          "hist_gradient_boosting": {
+            "rows": 6240,
+            "mae": 18.964461645585054,
+            "rmse": 28.4850636597585,
+            "r2": 0.3726820736319991,
+            "bias": 1.369212562416831,
+            "mean_actual": 56.77163206349461,
+            "mean_prediction": 58.14084462591145
+          },
+          "catboost": {
+            "rows": 6240,
+            "mae": 17.53516019355859,
+            "rmse": 26.931331014023602,
+            "r2": 0.43925043521532914,
+            "bias": 0.845130292864967,
+            "mean_actual": 56.77163206349461,
+            "mean_prediction": 57.61676235635959
+          },
+          "xgboost": {
+            "rows": 6240,
+            "mae": 18.02636151980762,
+            "rmse": 27.63958480984329,
+            "r2": 0.40936886173344633,
+            "bias": 0.7287634610071895,
+            "mean_actual": 56.77163206349461,
+            "mean_prediction": 57.5003955245018
+          }
+        },
+        "validation_seasonal_baseline": {
+          "rows": 6240,
+          "mae": 18.80038138430101,
+          "rmse": 30.075640371363416,
+          "r2": 0.3006685240250899,
+          "bias": -0.16634513939193063,
+          "mean_actual": 56.77163206349461,
+          "mean_prediction": 56.605286924102685
+        },
+        "test_model": {
+          "rows": 6240,
+          "mae": 18.703156329488568,
+          "rmse": 28.463190062250593,
+          "r2": 0.6586685496891413,
+          "bias": -1.6206933630139393,
+          "mean_actual": 63.22524166360613,
+          "mean_prediction": 61.60454830059219
+        },
+        "test_seasonal_baseline": {
+          "rows": 6240,
+          "mae": 20.528808677474387,
+          "rmse": 31.49087059284421,
+          "r2": 0.5821903226109929,
+          "bias": -0.02228473251639626,
+          "mean_actual": 63.22524166360613,
+          "mean_prediction": 63.20295693108973
+        },
+        "test_mae_improvement_percent": 8.89,
+        "test_rmse_improvement_percent": 9.61,
+        "test_both_metrics_gate_passed": true,
+        "stratified_test_metrics": {
+          "governorate": [
+            {
+              "governorate": "Alexandria",
+              "rows": 240,
+              "model_mae": 13.564657634790414,
+              "baseline_mae": 15.452111297002984,
+              "model_rmse": 18.067432136058375,
+              "baseline_rmse": 21.17828179446387,
+              "model_bias": 4.396735584131592
+            },
+            {
+              "governorate": "Assiut",
+              "rows": 240,
+              "model_mae": 15.201069749545072,
+              "baseline_mae": 17.15523048073019,
+              "model_rmse": 19.12159957540041,
+              "baseline_rmse": 21.43287507214986,
+              "model_bias": -1.7017930516044901
+            },
+            {
+              "governorate": "Aswan",
+              "rows": 240,
+              "model_mae": 19.27776865906464,
+              "baseline_mae": 19.256691563737952,
+              "model_rmse": 24.700082569487886,
+              "baseline_rmse": 26.637611934748357,
+              "model_bias": -9.927838456896582
+            },
+            {
+              "governorate": "Beheira ",
+              "rows": 240,
+              "model_mae": 16.408353056915534,
+              "baseline_mae": 18.609514899457466,
+              "model_rmse": 23.807358067312247,
+              "baseline_rmse": 26.081766594058838,
+              "model_bias": 0.9969702295066475
+            },
+            {
+              "governorate": "Beni Suef",
+              "rows": 240,
+              "model_mae": 14.46504317468895,
+              "baseline_mae": 15.086253678567491,
+              "model_rmse": 19.580225426297154,
+              "baseline_rmse": 20.339549905869767,
+              "model_bias": -3.1931465787043063
+            },
+            {
+              "governorate": "Cairo",
+              "rows": 240,
+              "model_mae": 35.38609625459735,
+              "baseline_mae": 39.72716989994911,
+              "model_rmse": 52.52867567982208,
+              "baseline_rmse": 60.55520906194884,
+              "model_bias": -6.721820175982814
+            },
+            {
+              "governorate": "Dakahlia ",
+              "rows": 240,
+              "model_mae": 23.305216975230927,
+              "baseline_mae": 26.15816881911684,
+              "model_rmse": 35.258520148229486,
+              "baseline_rmse": 38.56545629962409,
+              "model_bias": -4.391145363844761
+            },
+            {
+              "governorate": "Fayoum",
+              "rows": 240,
+              "model_mae": 19.457136191499163,
+              "baseline_mae": 21.127472468600498,
+              "model_rmse": 29.18301162472875,
+              "baseline_rmse": 30.777014258259012,
+              "model_bias": -5.091816142727252
+            },
+            {
+              "governorate": "Gharbia ",
+              "rows": 240,
+              "model_mae": 27.634930222161753,
+              "baseline_mae": 31.417935133907463,
+              "model_rmse": 43.02055502978821,
+              "baseline_rmse": 47.82295732830224,
+              "model_bias": -3.7043519599237746
+            },
+            {
+              "governorate": "Giza",
+              "rows": 240,
+              "model_mae": 16.51372824368194,
+              "baseline_mae": 19.638332270523044,
+              "model_rmse": 21.5046996360266,
+              "baseline_rmse": 25.399178901049382,
+              "model_bias": 0.14032661691947393
+            },
+            {
+              "governorate": "Ismailia",
+              "rows": 240,
+              "model_mae": 16.27337323816611,
+              "baseline_mae": 16.73083664453611,
+              "model_rmse": 22.146911412109635,
+              "baseline_rmse": 22.609808601797436,
+              "model_bias": 0.1433093412978252
+            },
+            {
+              "governorate": "Kafr El Sheikh",
+              "rows": 240,
+              "model_mae": 16.55485466541311,
+              "baseline_mae": 18.525863733950708,
+              "model_rmse": 23.32293492815589,
+              "baseline_rmse": 25.529431092375507,
+              "model_bias": 1.2925581365856151
+            },
+            {
+              "governorate": "Luxor",
+              "rows": 240,
+              "model_mae": 14.324956942685954,
+              "baseline_mae": 14.059021579008512,
+              "model_rmse": 18.1830948109819,
+              "baseline_rmse": 18.395829505349386,
+              "model_bias": -3.1159724462323997
+            },
+            {
+              "governorate": "Matrouh",
+              "rows": 240,
+              "model_mae": 17.28173117682324,
+              "baseline_mae": 20.83192948135044,
+              "model_rmse": 23.040913469083023,
+              "baseline_rmse": 27.159201230797386,
+              "model_bias": 5.326862061986008
+            },
+            {
+              "governorate": "Minya",
+              "rows": 240,
+              "model_mae": 15.705720687956159,
+              "baseline_mae": 18.18577947039974,
+              "model_rmse": 19.50038655169068,
+              "baseline_rmse": 22.332234087237087,
+              "model_bias": -0.14246586029467564
+            },
+            {
+              "governorate": "Monufia ",
+              "rows": 240,
+              "model_mae": 24.022696287834087,
+              "baseline_mae": 28.315966729969183,
+              "model_rmse": 38.008233560520395,
+              "baseline_rmse": 42.440034548088356,
+              "model_bias": -4.9186937033849025
+            },
+            {
+              "governorate": "New Valley",
+              "rows": 240,
+              "model_mae": 19.035742770484045,
+              "baseline_mae": 26.223324153820563,
+              "model_rmse": 27.130758173717783,
+              "baseline_rmse": 34.822461570179634,
+              "model_bias": -4.67662693535506
+            },
+            {
+              "governorate": "North Sinia",
+              "rows": 240,
+              "model_mae": 15.63546752217928,
+              "baseline_mae": 15.339524673902647,
+              "model_rmse": 21.137087516580706,
+              "baseline_rmse": 20.845919361079222,
+              "model_bias": 3.83506916624063
+            },
+            {
+              "governorate": "Port Said",
+              "rows": 240,
+              "model_mae": 16.03490431741333,
+              "baseline_mae": 15.24947867781118,
+              "model_rmse": 21.133763396407264,
+              "baseline_rmse": 21.11005402578901,
+              "model_bias": 2.5049908125475686
+            },
+            {
+              "governorate": "Qalyubia ",
+              "rows": 240,
+              "model_mae": 34.745221280222594,
+              "baseline_mae": 38.554502456063624,
+              "model_rmse": 53.90447830782979,
+              "baseline_rmse": 59.61062420339734,
+              "model_bias": -6.206451600304045
+            },
+            {
+              "governorate": "Qena",
+              "rows": 240,
+              "model_mae": 13.43699102334034,
+              "baseline_mae": 13.482671780977789,
+              "model_rmse": 17.154587415328592,
+              "baseline_rmse": 17.733334047501316,
+              "model_bias": -1.884703721027809
+            },
+            {
+              "governorate": "Red Sea",
+              "rows": 240,
+              "model_mae": 11.210622057297595,
+              "baseline_mae": 11.763144909220426,
+              "model_rmse": 14.13637002709933,
+              "baseline_rmse": 15.533870218616277,
+              "model_bias": -1.7814814033770416
+            },
+            {
+              "governorate": "Sharqia ",
+              "rows": 240,
+              "model_mae": 29.277582787219725,
+              "baseline_mae": 31.357548939366403,
+              "model_rmse": 43.63899898893488,
+              "baseline_rmse": 47.974200290432414,
+              "model_bias": -4.857777501429777
+            },
+            {
+              "governorate": "Sohag",
+              "rows": 240,
+              "model_mae": 15.123370204247609,
+              "baseline_mae": 16.52952658168915,
+              "model_rmse": 19.788126161774958,
+              "baseline_rmse": 20.915908635302007,
+              "model_bias": -4.347798109299174
+            },
+            {
+              "governorate": "South Sinia",
+              "rows": 240,
+              "model_mae": 12.562463074058007,
+              "baseline_mae": 11.460756043894605,
+              "model_rmse": 15.9985644459713,
+              "baseline_rmse": 14.731934181952866,
+              "model_bias": 5.326832522451719
+            },
+            {
+              "governorate": "Suez",
+              "rows": 240,
+              "model_mae": 13.842366369185887,
+              "baseline_mae": 13.510269246780025,
+              "model_rmse": 18.501928892219674,
+              "baseline_rmse": 18.483741769409335,
+              "model_bias": 0.5622011003593764
+            }
+          ],
+          "period": [
+            {
+              "period": "evening_night",
+              "rows": 2080,
+              "model_mae": 19.981846288005155,
+              "baseline_mae": 22.083290878006814,
+              "model_rmse": 31.08585438327587,
+              "baseline_rmse": 34.79275864152476,
+              "model_bias": -2.00716473574276
+            },
+            {
+              "period": "midday",
+              "rows": 2080,
+              "model_mae": 13.436522767065135,
+              "baseline_mae": 15.357843573032072,
+              "model_rmse": 18.397111753351663,
+              "baseline_rmse": 21.13166397389292,
+              "model_bias": -0.8815478311216629
+            },
+            {
+              "period": "morning",
+              "rows": 2080,
+              "model_mae": 22.69109993339542,
+              "baseline_mae": 24.145291581384285,
+              "model_rmse": 33.55108793997389,
+              "baseline_rmse": 36.303464240935206,
+              "model_bias": -1.9733675221773934
+            }
+          ],
+          "target_day": [
+            {
+              "target_day": "1",
+              "rows": 1248,
+              "model_mae": 16.1813329549661,
+              "baseline_mae": 19.106883987992877,
+              "model_rmse": 22.221924563915916,
+              "baseline_rmse": 27.71283830741536,
+              "model_bias": 1.4614360922434837
+            },
+            {
+              "target_day": "2",
+              "rows": 1248,
+              "model_mae": 15.989096210200428,
+              "baseline_mae": 17.503752778692583,
+              "model_rmse": 21.72752296369562,
+              "baseline_rmse": 24.51293226565726,
+              "model_bias": 2.1108117244252904
+            },
+            {
+              "target_day": "3",
+              "rows": 1248,
+              "model_mae": 19.208705329598356,
+              "baseline_mae": 20.308295370654474,
+              "model_rmse": 29.851676284390344,
+              "baseline_rmse": 30.265296711321806,
+              "model_bias": -1.9962384326444238
+            },
+            {
+              "target_day": "4",
+              "rows": 1248,
+              "model_mae": 18.89922479847652,
+              "baseline_mae": 20.70282175772605,
+              "model_rmse": 28.660187060486138,
+              "baseline_rmse": 32.049962438366016,
+              "model_bias": -0.4301565481351909
+            },
+            {
+              "target_day": "5",
+              "rows": 1248,
+              "model_mae": 23.237422354201453,
+              "baseline_mae": 25.022289492305966,
+              "model_rmse": 37.045078725879705,
+              "baseline_rmse": 40.57463642274116,
+              "model_bias": -9.249319650958856
+            }
+          ]
+        }
+      }
+    }
+  },
+  "smoke_test": {
+    "status": "PASS",
+    "batch_rows": 780,
+    "forecast_origin_utc": "2025-12-21T00:00:00Z",
+    "governorates": 26,
+    "target_dates": 5,
+    "periods": [
+      "evening_night",
+      "midday",
+      "morning"
+    ],
+    "pollutants": {
+      "PM10": {
+        "rows": 390,
+        "mae": 18.20477698375196,
+        "rmse": 27.179587232792723,
+        "bias": -6.758235660544494
+      },
+      "PM25": {
+        "rows": 390,
+        "mae": 12.773379454658924,
+        "rmse": 18.994124154502266,
+        "bias": -6.0102677014864145
+      }
+    },
+    "inputs_are_features_only": true,
+    "outputs_nonnegative_and_finite": true,
+    "operational_forecast_eligible": false,
+    "files": {
+      "input_csv": "ml\\models\\research\\eaqi_five_day_emulation\\b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2\\smoke_test_input_latest_heldout_origin.csv",
+      "predictions_csv": "ml\\models\\research\\eaqi_five_day_emulation\\b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2\\smoke_test_predictions_latest_heldout_origin.csv",
+      "research_reference_comparison_csv": "ml\\models\\research\\eaqi_five_day_emulation\\b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2\\smoke_test_predictions_with_research_reference.csv"
+    }
+  },
+  "eligibility": {
+    "point_in_time_features_verified": false,
+    "availability_time_utc_verified": false,
+    "operationally_eligible_rows": 0,
+    "operational_forecast_eligible": false,
+    "station_observation_validation": false,
+    "production_deployed": false,
+    "model_registry_written": false,
+    "ml_gold_published": false,
+    "inference_scheduled": false
+  },
+  "files": {
+    "model_directory": "ml\\models\\research\\eaqi_five_day_emulation\\b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2",
+    "model_bundle": "ml/models/research/eaqi_five_day_emulation/b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2/model_bundle.json",
+    "model_bundle_sha256": "fe4e7821af5007f735af4440967ded91364dc50b27abcda652aef6236e436e86",
+    "model_zip": "ml\\models\\research\\eaqi_five_day_emulation\\b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2\\EAQI_Five_Day_26Gov_Research_Model_Bundle.zip",
+    "model_zip_sha256": "aba8a84ae6f227b577640837add8b29fa39d0f213943c499cd6cffdedad52769",
+    "training_script": "ml/training/train_eaqi_five_day_research.py",
+    "inference_module": "ml/inference/predict_eaqi_five_day_research.py",
+    "approval_file": "ml/training/training_release_approval_eaqi_five_day_research.json"
+  },
+  "important_caveat": "Historical target data are CAMS EAC4 modeled reanalysis, not ground observations. Historical NOAA GFS provider availability is unverified. The CLI smoke test uses a held-out historical issue origin (2025-12-21), not a current/future issue. A current five-day prediction needs a fresh future GFS feature batch with the exact 37-column feature contract after ingestion.",
+  "evaluation_caveats": [
+    "This run selected candidates on validation and did not use its test split for candidate selection.",
+    "The same chronological five-day test window had already been evaluated by an earlier project model run; it is not globally untouched across the repository.",
+    "The 104 historical issue origins are weekly archive cycles, not daily production origins.",
+    "Metrics evaluate prediction of CAMS EAC4 modeled reanalysis labels, not independent ground-station observations."
+  ]
+}

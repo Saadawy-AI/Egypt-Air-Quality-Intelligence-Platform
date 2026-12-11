@@ -1,0 +1,34 @@
+{
+  "audit": "noaa_gfs_arl_archive_feasibility",
+  "audited_at_utc": "2026-12-10T16:23:44.513230+00:00",
+  "downloaded_archive_bytes": 0,
+  "interpretation": {
+    "archive_objects_found": 2,
+    "decision": "NOT_QUALIFIED_FOR_DIRECT_GRIB2_COHORT_INGESTION",
+    "format_status": "ARL packed format; not accepted as direct GRIB2 input"
+  },
+  "read_only": true,
+  "results": [
+    {
+      "date": "20240115",
+      "objects": [
+        {
+          "key": "gfs0p25/2024/01/20240115_gfs0p25",
+          "size_bytes": 2898905680
+        }
+      ],
+      "prefix": "gfs0p25/2024/01/20240115_gfs0p25"
+    },
+    {
+      "date": "20251231",
+      "objects": [
+        {
+          "key": "gfs0p25/2025/12/20251231_gfs0p25",
+          "size_bytes": 2898905680
+        }
+      ],
+      "prefix": "gfs0p25/2025/12/20251231_gfs0p25"
+    }
+  ],
+  "source": "https://noaa-oar-arl-hysplit-pds.s3.amazonaws.com/"
+}

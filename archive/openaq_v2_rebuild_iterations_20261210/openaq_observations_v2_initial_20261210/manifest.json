@@ -1,0 +1,48 @@
+{
+  "dataset": "OpenAQ observations v2",
+  "generated_at_utc": "2026-12-09T22:18:09.880334+00:00",
+  "source_files_discovered": 163,
+  "source_files_read": 148,
+  "raw_records_read": 21749,
+  "valid_source_records": 21749,
+  "quarantined_records": 0,
+  "unique_event_identities": 20429,
+  "retained_observation_variants": 20440,
+  "replicated_source_records_removed": 1309,
+  "conflicting_event_identities": 11,
+  "source_kind_counts": {
+    "historical_jsonl": 20031,
+    "bronze_parquet": 1015,
+    "recent_jsonl": 703
+  },
+  "pollutant_counts": {
+    "pm25": 20116,
+    "pm1": 81,
+    "relativehumidity": 81,
+    "temperature": 81,
+    "um003": 81
+  },
+  "unit_counts": {
+    "ug/m3": 20197,
+    "percent": 81,
+    "degc": 81,
+    "particles/cm³": 81
+  },
+  "location_count": 3,
+  "sensor_count": 7,
+  "time_min_utc": "2022-06-20 19:00:00+00:00",
+  "time_max_utc": "2026-11-27 06:00:00+00:00",
+  "source_lineage_rows": 21749,
+  "spatial_enrichment_performed": false,
+  "cross_source_matching_performed": false,
+  "training_approval": false,
+  "production_use_approval": false,
+  "validation": {
+    "all_source_records_preserved_in_lineage": true,
+    "source_files_unchanged": true,
+    "raw_payload_retained": true,
+    "conflicting_variants_retained": true,
+    "no_imputation": true,
+    "no_unit_conversion": true
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "status": "pending",
+  "approved_by": null,
+  "approved_at_utc": null,
+  "approval_reference": null,
+  "approved_tasks": [
+    "noaa_gfs_eac4_emulation_research"
+  ],
+  "dataset_manifest_path": "data/staging/research/noaa_gfs_eac4_emulation_v1/manifest.json",
+  "dataset_manifest_sha256": null,
+  "data_snapshot_id": null,
+  "source_cohorts": [
+    "noaa_gfs_025_forecast",
+    "cams_eac4_reanalysis"
+  ],
+  "feature_set_version": "noaa_gfs_025_period_anchor_weather_v1",
+  "feature_columns": [],
+  "note": "Pending only. Do not approve until the full cohort manifest/hash, 2024-2025 date bounds, 27-governorate spatial coverage, forecast run/lead lineage, label semantics and quality reports have been reviewed. This authorizes research emulation of CAMS EAC4 modeled-reanalysis output only, not station truth, operational forecasting, deployment or health alerts."
+}

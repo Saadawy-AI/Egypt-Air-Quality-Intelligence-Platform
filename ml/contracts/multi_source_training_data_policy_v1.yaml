@@ -1,0 +1,138 @@
+policy:
+  name: eaqi_multi_source_ml_data_policy
+  version: 1
+  status: research_policy_draft
+  created_at: "2026-12-09"
+  objective: >
+    Use heterogeneous atmospheric data sources according to their semantics,
+    coverage, temporal availability, and quality. OpenAQ is not a mandatory
+    nationwide dependency and low OpenAQ coverage must not block research
+    model development.
+  principles:
+    - preserve_source_identity_and_original_units
+    - never_treat_reanalysis_or_forecast_as_ground_observation
+    - never_merge_distinct_target_semantics_into_one_unlabelled_target
+    - retain_source_cohort_and_snapshot_lineage_for_every_training_row
+    - enforce_availability_time_at_or_before_forecast_origin_for_predictors
+    - report_metrics_separately_by_source_cohort_and_geography
+    - missing_source_coverage_is_not_filled_by_silent_interpolation
+  source_cohorts:
+    - name: cams_eac4_reanalysis
+      role: historical_modeled_target_candidate_and_research_covariates
+      pollutants: [PM25, PM10]
+      target_semantics: modeled_reanalysis_value
+      observation_equivalent: false
+      geographic_scope: Egypt_27_governorates_research_aggregation
+      training_use: permitted_for_separately_identified_reanalysis_target_track_after_target_qualification
+      operational_predictor_use: prohibited_without_historical_issue_vintage_and_availability_proof
+    - name: openaq_station_observations
+      role: ground_observation_validation_and_optional_calibration
+      target_semantics: station_observed_measurement
+      observation_equivalent: true
+      geographic_scope: available_station_coverage_only
+      training_use: optional_observation_supervised_track_where_quality_and_coverage_pass
+      minimum_national_coverage_required: false
+      interpolation_to_fill_gaps: forbidden
+    - name: cams_global_forecast_archive
+      role: point_in_time_forecast_features_and_external_benchmark
+      target_semantics: forecast_model_output
+      training_use: permitted_only_when_forecast_run_id_initialization_availability_and_valid_time_are_bound_to_snapshot
+      max_documented_horizon_days: 5
+      days_6_7: require_another_qualified_source_or_mark_unavailable
+    - name: open_meteo_forecast_vintages
+      role: weather_and_air_quality_predictors
+      target_semantics: provider_forecast_output
+      training_use: permitted_only_with_immutable_snapshot_and_proven_point_in_time_metadata
+      current_metadata_binding: not_proven
+      current_point_in_time_eligibility: false
+    - name: open_meteo_current_silver
+      role: current_schema_and_recent_quality_checks
+      target_semantics: latest_retrieved_provider_response
+      training_use: not_historically_eligible_without_vintage_archive
+  modeling_tracks:
+    - id: reanalysis_supervised_research
+      target_cohort: cams_eac4_reanalysis
+      purpose: learn spatial_temporal_patterns in the reanalysis product
+      evaluation_label: CAMS_EAC4_MODELED_TARGET
+      must_not_be_described_as: ground_truth_pollution_prediction
+    - id: observation_supervised
+      target_cohort: openaq_station_observations
+      purpose: predict ground-observed station concentrations where data supports it
+      geography: station_or_qualified_spatial_support
+      openaq_low_coverage_policy: train_only_on_supported_samples_and_report_coverage; do_not_extrapolate_claims_nationally
+    - id: cross_source_calibration
+      target_cohort: paired_cams_eac4_and_openaq
+      purpose: quantify_and_optionally_correct_model_to_observation_bias
+      pairing_requirements:
+        - pollutant_and_unit_compatibility
+        - explicit_station_to_grid_or_governorate_mapping
+        - documented_temporal_matching_and_tolerance
+        - quality_controlled_observation
+        - no_random_or_unmatched_pairing
+      evaluation: held_out_stations_and_chronological_periods
+    - id: operational_forecast
+      target_cohort: point_in_time_forecast_vintages
+      purpose: forecast_future_conditions_using_only_information_available_at_origin
+      predictor_rule: availability_time_utc_lte_forecast_origin_utc
+      evaluation: rolling_origin_backtesting_with_embargo
+  row_level_lineage:
+    required_fields:
+      - source_name
+      - source_cohort
+      - source_dataset_version
+      - source_record_id_or_snapshot_id
+      - pollutant
+      - value
+      - unit
+      - target_semantics
+      - valid_time_utc
+      - retrieved_at_utc
+      - availability_time_utc
+      - quality_status
+      - geography_id
+      - spatial_support_type
+    conditional_fields:
+      - provider_model_code
+      - provider_run_id
+      - forecast_initialization_utc
+      - forecast_lead
+      - model_version
+      - station_id
+      - grid_cell_id
+      - aggregation_method
+      - coverage_ratio
+  validation:
+    splits: chronological_or_rolling_origin
+    random_row_split: forbidden
+    fit_preprocessing_on_training_partition_only: true
+    metrics:
+      - MAE
+      - RMSE
+      - bias
+    mandatory_stratification:
+      - target_semantics
+      - source_cohort
+      - pollutant
+      - governorate_or_station
+      - forecast_lead
+    report_source_coverage_and_missingness: true
+    compare_against:
+      - persistence
+      - seasonal_period_baseline
+  non_goals_and_safety:
+    - do_not_claim_full_national_ground_truth_from_sparse_openaq
+    - do_not_claim_cams_eac4_is_ground_observation
+    - do_not_use_latest_reanalysis_as_a_historical_forecast_feature
+    - do_not_impute_missing_targets_across_source_cohorts
+    - do_not_publish_ml_gold_or_register_or_schedule_models_without_release_approval
+  implementation_status:
+    policy_file_created: true
+    ingestion_integration: pending
+    source_pairing_dataset: pending
+    annual_eac4_target_cohort_integrity: passed_research_staging_only
+    annual_eac4_eligible_target_rows: 118314
+    eac4_lagged_meteorology_feature_candidate: built_research_only_117990_rows_47_features
+    eac4_feature_point_in_time_eligibility: not_proven
+    point_in_time_vintage_archive: prototype_only
+    training_approval: false
+    production_approval: false

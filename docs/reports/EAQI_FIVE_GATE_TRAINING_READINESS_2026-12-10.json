@@ -1,0 +1,89 @@
+{
+  "generated_for_date": "2026-12-10",
+  "authorization": {
+    "chmesr_permission": "user_confirmed_in_chat",
+    "eeaa_separate_permission": "not_required_per_user_confirmation",
+    "authorization_document_reviewed_in_workspace": false
+  },
+  "gate_1_official_data_receipt": {
+    "status": "BLOCKED_NO_OFFICIAL_RELEASE_FILES_FOUND",
+    "provider_named_files_outside_templates": [],
+    "data_file_count": 153796,
+    "template_line_counts": {
+      "station_inventory_template_lines": 1,
+      "measurements_template_lines": 1
+    }
+  },
+  "gate_2_qa_calibration": {
+    "status": "BLOCKED_NO_OFFICIAL_MEASUREMENTS_OR_QA_PACKAGE",
+    "qa_package_available": false,
+    "calibration_package_available": false
+  },
+  "gate_3_station_and_geography_qualification": {
+    "status": "BLOCKED_NO_OFFICIAL_STATION_INVENTORY",
+    "station_inventory_available": false,
+    "representativeness_27_governorates_qualified": false,
+    "existing_openaq_is_not_national_station_truth": true
+  },
+  "gate_4_point_in_time_forecast_features": {
+    "status": "BLOCKED",
+    "registered_panels": 19,
+    "non_additive_panel_rows": 6588038,
+    "pit_ready_rows": 0,
+    "reason": "No source panel passes row-level provider/observation availability and response-bound run lineage; the reviewed CAMS Global forecast vintages are research pilot cohorts with maximum documented horizon of five days, while the product requires seven."
+  },
+  "gate_5_freeze_and_train_final_operational_cohort": {
+    "status": "BLOCKED_FOR_OPERATIONAL_MODEL",
+    "eac4_research_release": {
+      "task": "eac4_reanalysis_research",
+      "approval_path": "D:\\Projects\\egypt_air_quality\\Egypt-Air-Quality-Intelligence-Platform\\ml\\training\\training_release_approval.json",
+      "dataset_manifest_path": "D:\\Projects\\egypt_air_quality\\Egypt-Air-Quality-Intelligence-Platform\\data\\staging\\research\\cams_eac4_reanalysis_feature_candidates_v1\\manifest.json",
+      "status": "APPROVED",
+      "blockers": []
+    },
+    "eac4_candidate": {
+      "manifest_path": "D:\\Projects\\egypt_air_quality\\Egypt-Air-Quality-Intelligence-Platform\\data\\staging\\research\\cams_eac4_reanalysis_feature_candidates_v1\\manifest.json",
+      "manifest_sha256": "b7a902c9f1957b5872327c72502bcc0a6d00c154eb9b853841bbe48088916d10",
+      "manifest_status": "APPROVED_RESEARCH_TRAINING",
+      "source_cohort": "cams_eac4_reanalysis",
+      "target_semantics": "modeled_reanalysis_value",
+      "rows": 117990,
+      "feature_count": 47,
+      "status": "READY_FOR_APPROVAL_REVIEW",
+      "blockers": []
+    },
+    "operational_release": {
+      "task": "operational_forecast",
+      "approval_path": "D:\\Projects\\egypt_air_quality\\Egypt-Air-Quality-Intelligence-Platform\\ml\\training\\training_release_approval.json",
+      "dataset_manifest_path": "D:\\Projects\\egypt_air_quality\\Egypt-Air-Quality-Intelligence-Platform\\data\\staging\\research\\cams_eac4_reanalysis_feature_candidates_v1\\manifest.json",
+      "status": "BLOCKED",
+      "blockers": [
+        "Task 'operational_forecast' is not explicitly included in approved_tasks.",
+        "Reanalysis labels are not an operational forecast target.",
+        "Operational point-in-time feature eligibility is not proven.",
+        "Qualified forecast-vintage evidence is missing.",
+        "Per-row availability-time admissibility is not proven."
+      ]
+    },
+    "eac4_research_manifest_status": "APPROVED_RESEARCH_TRAINING",
+    "eac4_research_rows": 117990,
+    "eac4_research_features": 47,
+    "eac4_research_target_semantics": "modeled_reanalysis_value",
+    "eac4_research_point_in_time_verified": false,
+    "existing_eac4_research_models": [
+      "ml\\models\\research\\eac4_reanalysis\\8579b25d08844418a3356d1aa1dec21ec1d327ae590eaa60ec2092f44a9d8a7a\\eac4_pm10_research.joblib",
+      "ml\\models\\research\\eac4_reanalysis\\8579b25d08844418a3356d1aa1dec21ec1d327ae590eaa60ec2092f44a9d8a7a\\eac4_pm25_research.joblib"
+    ],
+    "existing_cams_forecast_research_models_count": 8,
+    "research_models_exist_but_are_not_operational": true
+  },
+  "overall_decision": "FINAL_OPERATIONAL_TRAINING_BLOCKED; EXISTING_RESEARCH_MODELS_AND_APPROVED_RESEARCH_COHORT_PRESENT",
+  "non_actions": [
+    "no provider request or email sent",
+    "no external API/data download",
+    "no model training or tuning",
+    "no Databricks/Azure/paid cloud operation",
+    "no production registry, ML Gold, deployment or inference scheduling",
+    "no Git commit or push"
+  ]
+}

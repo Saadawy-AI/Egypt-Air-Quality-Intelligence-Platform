@@ -1,0 +1,1 @@
+source_record_id,station_id,pollutant_code,observed_at_utc,averaging_period_seconds,concentration_value,unit,quality_status,source_revision

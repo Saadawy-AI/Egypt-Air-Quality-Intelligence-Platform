@@ -1,0 +1,14 @@
+{
+  "status": "pending",
+  "approved_by": null,
+  "approved_at_utc": null,
+  "approval_reference": null,
+  "approved_tasks": [],
+  "dataset_manifest_path": null,
+  "dataset_manifest_sha256": null,
+  "data_snapshot_id": null,
+  "source_cohorts": [],
+  "feature_set_version": null,
+  "feature_columns": [],
+  "note": "Template only. Do not set status=approved until source owners, dataset quality, feature contract, point-in-time admissibility and the relevant release gates are formally signed off."
+}

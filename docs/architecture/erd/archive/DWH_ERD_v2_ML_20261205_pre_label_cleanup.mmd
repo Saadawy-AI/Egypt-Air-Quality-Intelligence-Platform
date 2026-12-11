@@ -1,0 +1,94 @@
+erDiagram
+    MODELS {
+        int model_key PK
+        string model_code UK
+        string model_family
+        string prediction_domain
+    }
+    MODEL_VERSIONS {
+        int model_version_key PK
+        int model_key FK
+        int target_metric_key FK
+        int feature_set_key FK
+        string version_label
+        string lifecycle_status
+    }
+    DATASET_SNAPSHOTS {
+        int dataset_snapshot_key PK
+        string snapshot_code UK
+        string snapshot_uri
+        string content_checksum
+    }
+    MODEL_FEATURE_SETS {
+        int feature_set_key PK
+        int model_key FK
+        string feature_set_code
+        string version_label
+    }
+    MODEL_FEATURES {
+        int feature_key PK
+        int feature_set_key FK
+        int source_metric_key FK
+        string feature_code
+        string transformation
+    }
+    MODEL_TRAINING_RUNS {
+        int training_run_key PK
+        int model_version_key FK
+        int dataset_snapshot_key FK
+        int feature_set_key FK
+        string run_identifier UK
+        string run_status
+    }
+    MODEL_EVALUATIONS {
+        int evaluation_key PK
+        int model_version_key FK
+        int target_metric_key FK
+        int dataset_snapshot_key FK
+        int governorate_key FK
+        string evaluation_type
+        int horizon_hours
+    }
+    MODEL_EVALUATION_METRICS {
+        int evaluation_metric_key PK
+        int evaluation_key FK
+        string metric_name
+        numeric metric_value
+    }
+    MODEL_ARTIFACTS {
+        int artifact_key PK
+        int model_version_key FK
+        int training_run_key FK
+        string artifact_type
+        string artifact_uri
+    }
+    MODEL_DEPLOYMENTS {
+        int deployment_key PK
+        int model_version_key FK
+        string environment_name
+        string deployment_status
+    }
+    DIM_METRIC {
+        int metric_key PK
+        string metric_code UK
+        string metric_domain
+    }
+    DIM_GOVERNORATE {
+        int governorate_key PK
+        string governorate_code
+    }
+    MODELS ||--o{ MODEL_VERSIONS : model_key
+    MODELS ||--o{ MODEL_FEATURE_SETS : model_key
+    MODEL_FEATURE_SETS ||--o{ MODEL_FEATURES : feature_set_key
+    MODEL_FEATURE_SETS |o--o{ MODEL_VERSIONS : feature_set_key
+    DIM_METRIC ||--o{ MODEL_VERSIONS : target_metric_key
+    MODEL_VERSIONS ||--o{ MODEL_TRAINING_RUNS : model_version_key
+    DATASET_SNAPSHOTS |o--o{ MODEL_TRAINING_RUNS : dataset_snapshot_key
+    MODEL_FEATURE_SETS |o--o{ MODEL_TRAINING_RUNS : feature_set_key
+    MODEL_VERSIONS ||--o{ MODEL_EVALUATIONS : model_version_key
+    DATASET_SNAPSHOTS |o--o{ MODEL_EVALUATIONS : dataset_snapshot_key
+    DIM_GOVERNORATE |o--o{ MODEL_EVALUATIONS : governorate_key
+    MODEL_EVALUATIONS ||--o{ MODEL_EVALUATION_METRICS : evaluation_key
+    MODEL_VERSIONS ||--o{ MODEL_ARTIFACTS : model_version_key
+    MODEL_TRAINING_RUNS |o--o{ MODEL_ARTIFACTS : training_run_key
+    MODEL_VERSIONS ||--o{ MODEL_DEPLOYMENTS : model_version_key

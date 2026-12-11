@@ -1,0 +1,31 @@
+# Fill from the data custodian's actual delivery; do not infer missing metadata.
+dataset_id: null
+source_authority: null
+source_program: null
+release_version: null
+source_release_reference: null
+manifest_created_at_utc: null
+inventory_as_of_date: null
+data_period_start_utc: null
+data_period_end_utc: null
+timezone: Africa/Cairo
+
+# Must be confirmed by the source's data dictionary:
+# interval_start | interval_end | interval_midpoint | provider_valid_time
+timestamp_semantics: null
+
+# Each delivered file must have its actual relative path, SHA-256 and row count.
+files: []
+
+# Preserve published count claims separately from actual delivered station inventory.
+# Do not use this field to determine expected station count or claim national completeness.
+published_station_count_claims: []
+
+# Permission is pending until explicit written research reuse approval is received.
+reuse_permission_status: pending
+reuse_approval_reference: null
+
+# Required for research package readiness; not substitutes for independent checks.
+qa_package_reference: null
+calibration_package_reference: null
+data_dictionary_reference: null

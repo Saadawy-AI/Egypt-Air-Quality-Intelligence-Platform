@@ -1,0 +1,88 @@
+erDiagram
+    FORECAST_RUNS {
+        int forecast_run_key PK
+        int model_version_key FK
+        int metric_key FK
+        timestamptz issued_at_utc
+        int expected_intervals
+        int expected_hourly_intervals
+        string run_status
+    }
+    FACT_PROVIDER_FORECAST_HOURLY {
+        int provider_forecast_key PK
+        int source_key FK
+        timestamptz issued_at_utc
+        timestamptz valid_at_utc
+        int governorate_key FK
+        int metric_key FK
+        numeric forecast_value
+    }
+    FACT_FORECAST_VALUES_HOURLY {
+        int forecast_value_hourly_key PK
+        int forecast_run_key FK
+        int metric_key FK
+        int governorate_key FK
+        timestamptz valid_at_utc
+        numeric forecast_value
+    }
+    FACT_FORECAST_VALUES_PERIOD {
+        int forecast_value_period_key PK
+        int forecast_run_key FK
+        int metric_key FK
+        int governorate_key FK
+        int forecast_date_key FK
+        int forecast_period_key FK
+        int interval_number
+        numeric forecast_value
+    }
+    FORECAST_VERIFICATION {
+        int verification_key PK
+        int forecast_value_hourly_key FK
+        int forecast_value_period_key FK
+        numeric actual_value
+        int actual_source_key FK
+        string actual_source_type
+        timestamptz actual_observed_at
+        string verification_status
+    }
+    MODEL_VERSIONS {
+        int model_version_key PK
+        int target_metric_key FK
+        string version_label
+    }
+    DIM_METRIC {
+        int metric_key PK
+        string metric_code UK
+    }
+    DIM_GOVERNORATE {
+        int governorate_key PK
+        string governorate_code
+    }
+    DIM_DATA_SOURCE {
+        int source_key PK
+        string source_code UK
+    }
+    DIM_DATE {
+        int date_key PK
+        date calendar_date
+    }
+    DIM_FORECAST_PERIOD {
+        int forecast_period_key PK
+        string period_code UK
+    }
+    MODEL_VERSIONS ||--o{ FORECAST_RUNS : model_version_key
+    DIM_METRIC ||--o{ FORECAST_RUNS : metric_key
+    DIM_DATA_SOURCE ||--o{ FACT_PROVIDER_FORECAST_HOURLY : source_key
+    DIM_GOVERNORATE ||--o{ FACT_PROVIDER_FORECAST_HOURLY : governorate_key
+    DIM_METRIC ||--o{ FACT_PROVIDER_FORECAST_HOURLY : metric_key
+    FORECAST_RUNS ||--o{ FACT_FORECAST_VALUES_HOURLY : forecast_run_key
+    DIM_METRIC ||--o{ FACT_FORECAST_VALUES_HOURLY : metric_key
+    DIM_GOVERNORATE ||--o{ FACT_FORECAST_VALUES_HOURLY : governorate_key
+    FORECAST_RUNS ||--o{ FACT_FORECAST_VALUES_PERIOD : forecast_run_key
+    DIM_METRIC ||--o{ FACT_FORECAST_VALUES_PERIOD : metric_key
+    DIM_GOVERNORATE ||--o{ FACT_FORECAST_VALUES_PERIOD : governorate_key
+    DIM_DATE ||--o{ FACT_FORECAST_VALUES_PERIOD : forecast_date_key
+    DIM_FORECAST_PERIOD ||--o{ FACT_FORECAST_VALUES_PERIOD : forecast_period_key
+    FACT_FORECAST_VALUES_HOURLY |o--o| FORECAST_VERIFICATION : hourly_value
+    FACT_FORECAST_VALUES_PERIOD |o--o| FORECAST_VERIFICATION : period_value
+    DIM_DATA_SOURCE |o--o{ FORECAST_VERIFICATION : actual_source_key

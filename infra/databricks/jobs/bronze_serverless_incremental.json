@@ -1,0 +1,26 @@
+{
+  "name": "eaqi-bronze-serverless-incremental",
+  "description": "Incremental Event Hubs to ADLS Gen2 Bronze using Serverless Structured Streaming AvailableNow. Triggered only by the Airflow DAG eaqi_databricks_data_pipeline (task run_bronze_available_now); no Databricks-side schedule, to avoid competing triggers (audit EAQI-020). Uses the validated Serverless checkpoint namespace.",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "bronze",
+    "compute": "serverless",
+    "mode": "available-now-incremental",
+    "trigger": "airflow"
+  },
+  "tasks": [
+    {
+      "task_key": "bronze_available_now",
+      "notebook_task": {
+        "notebook_path": "/Shared/eaqi/notebooks/bronze_available_now",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 3600,
+      "max_retries": 2,
+      "min_retry_interval_millis": 60000,
+      "retry_on_timeout": false
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "pilot": "cams_eac4_january_2024_three_period_aggregation",
+  "source_file": "data\\analytics\\cams_eac4_analysis\\prepared_hourly.csv",
+  "source_classification": "REANALYSIS_NOT_GROUND_TRUTH",
+  "source_native_cadence_hours": 3,
+  "timezone": "Africa/Cairo",
+  "source_rows": 6696,
+  "governorates": 27,
+  "local_date_start": "2024-01-01",
+  "local_date_end": "2024-01-31",
+  "period_slots_profiled": 2538,
+  "strict_complete_slots": 2484,
+  "strict_complete_pct": 97.872,
+  "incomplete_slots": 54,
+  "incomplete_by_period": {
+    "EVENING_NIGHT": 54
+  },
+  "period_definitions": {
+    "MORNING": {
+      "local_start": "06:00",
+      "local_end": "12:00",
+      "expected_samples": 2
+    },
+    "MIDDAY": {
+      "local_start": "12:00",
+      "local_end": "18:00",
+      "expected_samples": 2
+    },
+    "EVENING_NIGHT": {
+      "local_start": "18:00",
+      "local_end": "06:00+1d",
+      "expected_samples": 4,
+      "date_attribution": "period_start_local_date"
+    }
+  },
+  "aggregation": "arithmetic mean of native 3-hourly PM2.5 values in each local period",
+  "strict_training_label_rule": "all expected native samples present; no duplicate timestamps; PM2.5 non-null",
+  "spatial_quality": {
+    "min_spatial_coverage_pct": 100.0,
+    "min_effective_grid_cells": 1.0636131771014803
+  },
+  "pm25_null_rows": 0,
+  "duplicate_source_keys": 0,
+  "pm10_available": "not present in this EAC4 pilot export",
+  "model_training_performed": false,
+  "gold_published": false,
+  "qualification": "PERIOD_AGGREGATION_PILOT_ONLY_NOT_TRAINING_READY",
+  "incomplete_by_date": {
+    "2023-12-31": 27,
+    "2024-01-31": 27
+  },
+  "incomplete_reason": "left_and_right_edge_truncation_of_evening_night_periods"
+}

@@ -1,0 +1,394 @@
+# OpenAQ Source Discovery and EAC4 QA Update
+
+Generated: 2026-12-09T21:48:30.583486+00:00
+
+## EAC4 quality diagnostics
+{
+  "paired_rows": 59211,
+  "complete_rows": 59157,
+  "incomplete_rows": 54,
+  "pm10_below_pm25_all_rows_with_both_values": 0,
+  "pm10_below_pm25_complete_rows": 0,
+  "eligible_rows": 59157,
+  "interpretation": "Cross-pollutant order checked where both values exist; complete-row violations are the strict quality gate."
+}
+
+## OpenAQ file inventory
+Files discovered under data/: 48732
+
+- data\analytics\cross_source_analysis\openaq_cams_eac4_exact_timestamp_join.csv (18695 bytes; .csv; rows=unknown)
+  - Columns: valid_time_utc, openaq_pm25_ug_m3, openaq_sensor_rows, pm25_ug_m3, spatial_coverage_percent, effective_grid_cells
+- data\analytics\cross_source_analysis\openaq_weather_correlations.csv (548 bytes; .csv; rows=unknown)
+  - Columns: weather_variable, n_exact_pairs, pearson_r, spearman_rho
+- data\analytics\cross_source_analysis\openaq_weather_exact_timestamp_join.csv (345359 bytes; .csv; rows=unknown)
+  - Columns: schema_version, source, country_code, governorate, governorate_ar, latitude, longitude, timestamp, ingested_at, data, metadata, pm25_ug_m3, sensor_id, location_id, coverage_pct, temperature_2m, relative_humidity_2m, dew_point_2m, precipitation, surface_pressure, wind_speed_10m, wind_direction_10m, cloud_cover
+- data\bronze\openaq_measurements\ingestion_date=2026-11-15\.part-00000-40a8f6ed-3068-4292-b835-d6e8097d0e9f.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-15\.part-00001-a2b7dbb1-b1dd-46fb-99b4-2f2905ff0d5c.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-15\.part-00002-c60f3cce-1b0e-4363-b4ad-d815c6844622.c000.snappy.parquet.crc (44 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-15\part-00000-40a8f6ed-3068-4292-b835-d6e8097d0e9f.c000.snappy.parquet (4758 bytes; .parquet; rows=8)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-15\part-00001-a2b7dbb1-b1dd-46fb-99b4-2f2905ff0d5c.c000.snappy.parquet (4778 bytes; .parquet; rows=8)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-15\part-00002-c60f3cce-1b0e-4363-b4ad-d815c6844622.c000.snappy.parquet (4571 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\.part-00000-1af3b00d-7688-41c9-8678-bf97652c00a6.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\.part-00000-61b8b1c0-4e29-47d5-a1f5-a278c8265725.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\.part-00000-9a9041e3-64b0-4c66-890a-83694c097f66.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\.part-00001-055a9fc4-f8a2-4ac5-94c8-5dbec93939d2.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\.part-00001-b492bb6a-86a7-4aa1-9fb1-97a53411ce58.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\.part-00001-e1d6d56a-5e7b-477f-953c-12e6a76f3f48.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\part-00000-1af3b00d-7688-41c9-8678-bf97652c00a6.c000.snappy.parquet (5270 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\part-00000-61b8b1c0-4e29-47d5-a1f5-a278c8265725.c000.snappy.parquet (4639 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\part-00000-9a9041e3-64b0-4c66-890a-83694c097f66.c000.snappy.parquet (4650 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\part-00001-055a9fc4-f8a2-4ac5-94c8-5dbec93939d2.c000.snappy.parquet (5285 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\part-00001-b492bb6a-86a7-4aa1-9fb1-97a53411ce58.c000.snappy.parquet (5285 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\part-00001-e1d6d56a-5e7b-477f-953c-12e6a76f3f48.c000.snappy.parquet (4649 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\raw-20261117T203516027237.parquet (14892 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-17\raw-20261117T205922453721.parquet (14893 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-18\.part-00000-927a00ec-5e2f-4a65-bcdb-00ae211fe87e.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-18\.part-00001-457d78fe-5c1d-4587-b9b6-91cd886757dc.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-18\part-00000-927a00ec-5e2f-4a65-bcdb-00ae211fe87e.c000.snappy.parquet (4636 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-18\part-00001-457d78fe-5c1d-4587-b9b6-91cd886757dc.c000.snappy.parquet (5285 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-18\raw-20261118T005018493256.parquet (14554 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-18\raw-20261118T020025456749.parquet (14941 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-18\raw-20261118T030021086928.parquet (14936 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-18\raw-20261118T040019060091.parquet (14926 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-19\raw-20261119T180856845544.parquet (14938 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-19\raw-20261119T190023519757.parquet (14928 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-21\raw-20261121T224402480653.parquet (14936 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-22\raw-20261122T000020137596.parquet (14937 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-22\raw-20261122T010016159315.parquet (14935 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-22\raw-20261122T020019237175.parquet (14933 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-22\raw-20261122T030017425125.parquet (14935 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-22\raw-20261122T040728586579.parquet (14939 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-22\raw-20261122T213325491701.parquet (14922 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp, ingestion_date
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-00306730-1ce9-4946-a29a-046945ad9d17.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-2337822a-c586-486b-ada3-a7e7c300f319.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-23d92469-1056-4027-860a-084811660ade.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-3e8245f7-209b-47a0-8290-c4cf3a9a88cd.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-41a553b3-a30c-498c-8cb1-a4890751c90f.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-488682f8-08e1-4fe7-b2cd-82b8209b24b4.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-4fc2ca31-8d43-4f0c-a1aa-b7e167343bfd.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-67d5e847-7046-4a64-ba47-98de1bb6b326.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-7a9ea179-73e4-497f-86b3-310dc219c182.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-88375161-e45a-4451-8f9f-3aa2a67a0e26.c000.snappy.parquet.crc (72 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-93dc295a-f091-49b8-97d7-e8563505dabf.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-ad2e4869-8f23-4d11-8057-095db150f142.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-b77caa15-23ad-4de2-9bb3-d46276c30801.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-d30f060f-c0b1-4eb7-82b0-da377765e408.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-d6fe1287-af6a-449a-9e4b-f99aaff8dcad.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-daea22f3-52e8-42ac-a5eb-1f569825119b.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-e73c80ea-f695-4487-ae25-5ccbf1ca1cf7.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-ee6ecc40-c1f5-496e-bde4-ea6279da1769.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00000-ef64a994-1cbb-4488-9024-58bdd8ddc896.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-008adb40-1b91-4f59-b336-399f09ed6a10.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-19836319-145f-47d3-9b81-c1022e0ae604.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-1ce30596-db56-4d10-9e83-dd7323973a01.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-1f7c0b5f-c1f3-441a-a1ef-a0705d43eccf.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-410ffbd0-af85-49e8-acff-d7b76faab3ad.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-4c920946-1291-4265-8419-7b83e6ee9c2c.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-5ee65a3c-86ae-4651-a1a6-9f9414d391b0.c000.snappy.parquet.crc (72 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-746e075e-a91c-439c-856c-0dfd2687ffa5.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-79b9c4a2-4523-49cc-8d63-8fd47c140232.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-8427709d-631f-4b17-b225-dce83d98fb2e.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-85a054b8-02a7-4ecc-86b1-37408f6de8e2.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-bbf3f54c-7ac5-4de7-bec1-dca4c8983a06.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-c24eccf1-a26b-499d-8249-7fe62866a155.c000.snappy.parquet.crc (52 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-d9f02525-7893-45bf-9419-f997c1f2b12e.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00001-f99f7d49-ca56-41fd-9efc-fa8753b6f382.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00002-0d12969f-f2cd-4afc-934c-d281923f7040.c000.snappy.parquet.crc (44 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00002-1737860e-d6a0-45c6-8828-fb121b8089a7.c000.snappy.parquet.crc (44 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00002-75264325-bae4-41be-9605-d613c99e3ce1.c000.snappy.parquet.crc (44 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00002-940669f8-cc8f-4802-a625-ac551c40c5c5.c000.snappy.parquet.crc (64 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\.part-00002-e2f5fc86-3cdf-48c4-8d3e-ba00cda3ca45.c000.snappy.parquet.crc (44 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-00306730-1ce9-4946-a29a-046945ad9d17.c000.snappy.parquet (5269 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-2337822a-c586-486b-ada3-a7e7c300f319.c000.snappy.parquet (5271 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-23d92469-1056-4027-860a-084811660ade.c000.snappy.parquet (5270 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-3e8245f7-209b-47a0-8290-c4cf3a9a88cd.c000.snappy.parquet (4764 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-41a553b3-a30c-498c-8cb1-a4890751c90f.c000.snappy.parquet (4754 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-488682f8-08e1-4fe7-b2cd-82b8209b24b4.c000.snappy.parquet (5267 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-4fc2ca31-8d43-4f0c-a1aa-b7e167343bfd.c000.snappy.parquet (5270 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-67d5e847-7046-4a64-ba47-98de1bb6b326.c000.snappy.parquet (5269 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-7a9ea179-73e4-497f-86b3-310dc219c182.c000.snappy.parquet (4638 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-88375161-e45a-4451-8f9f-3aa2a67a0e26.c000.snappy.parquet (8140 bytes; .parquet; rows=55)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-93dc295a-f091-49b8-97d7-e8563505dabf.c000.snappy.parquet (5267 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-ad2e4869-8f23-4d11-8057-095db150f142.c000.snappy.parquet (5270 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-b77caa15-23ad-4de2-9bb3-d46276c30801.c000.snappy.parquet (5270 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-d30f060f-c0b1-4eb7-82b0-da377765e408.c000.snappy.parquet (5270 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-d6fe1287-af6a-449a-9e4b-f99aaff8dcad.c000.snappy.parquet (4762 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-daea22f3-52e8-42ac-a5eb-1f569825119b.c000.snappy.parquet (4762 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-e73c80ea-f695-4487-ae25-5ccbf1ca1cf7.c000.snappy.parquet (5270 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-ee6ecc40-c1f5-496e-bde4-ea6279da1769.c000.snappy.parquet (5271 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00000-ef64a994-1cbb-4488-9024-58bdd8ddc896.c000.snappy.parquet (5269 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-008adb40-1b91-4f59-b336-399f09ed6a10.c000.snappy.parquet (4643 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-19836319-145f-47d3-9b81-c1022e0ae604.c000.snappy.parquet (5286 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-1ce30596-db56-4d10-9e83-dd7323973a01.c000.snappy.parquet (5279 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-1f7c0b5f-c1f3-441a-a1ef-a0705d43eccf.c000.snappy.parquet (4644 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-410ffbd0-af85-49e8-acff-d7b76faab3ad.c000.snappy.parquet (4649 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-4c920946-1291-4265-8419-7b83e6ee9c2c.c000.snappy.parquet (4648 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-5ee65a3c-86ae-4651-a1a6-9f9414d391b0.c000.snappy.parquet (7906 bytes; .parquet; rows=51)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-746e075e-a91c-439c-856c-0dfd2687ffa5.c000.snappy.parquet (4655 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-79b9c4a2-4523-49cc-8d63-8fd47c140232.c000.snappy.parquet (5284 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-8427709d-631f-4b17-b225-dce83d98fb2e.c000.snappy.parquet (4642 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-85a054b8-02a7-4ecc-86b1-37408f6de8e2.c000.snappy.parquet (5283 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-bbf3f54c-7ac5-4de7-bec1-dca4c8983a06.c000.snappy.parquet (4646 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-c24eccf1-a26b-499d-8249-7fe62866a155.c000.snappy.parquet (5284 bytes; .parquet; rows=1)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-d9f02525-7893-45bf-9419-f997c1f2b12e.c000.snappy.parquet (4645 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00001-f99f7d49-ca56-41fd-9efc-fa8753b6f382.c000.snappy.parquet (4645 bytes; .parquet; rows=6)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00002-0d12969f-f2cd-4afc-934c-d281923f7040.c000.snappy.parquet (4569 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00002-1737860e-d6a0-45c6-8828-fb121b8089a7.c000.snappy.parquet (4569 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00002-75264325-bae4-41be-9605-d613c99e3ce1.c000.snappy.parquet (4572 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00002-940669f8-cc8f-4802-a625-ac551c40c5c5.c000.snappy.parquet (6958 bytes; .parquet; rows=37)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-23\part-00002-e2f5fc86-3cdf-48c4-8d3e-ba00cda3ca45.c000.snappy.parquet (4571 bytes; .parquet; rows=5)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-054a460b-355c-4b3c-b1e2-23e5de71fe8f.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-076d48e2-a18b-4338-8f4a-640bd0b6bcd6.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-13b0e437-59c4-4046-88fc-2be4b7995d3b.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-157518d0-d1ab-48fd-b089-0f9183b93004.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-2cd7841d-18d1-4ce8-b587-44cfa1a39d17.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-32f42026-cb78-4f6a-9cee-eb8dccfe6795.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-354815aa-1583-45b4-a8b0-67cf48bf619c.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-5c53b58d-3af5-46cd-b55d-16dd5152309c.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-682fa5f1-fc84-4f0c-b44a-15440a608974.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-70b4cdf2-75a0-432f-8c23-91ea519490f1.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-793f7b2c-8b86-4571-8e28-a9923d068ba8.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-8d51202a-f23a-4142-9dc3-a5f0f12c0215.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-8e28fb1b-4ff3-4588-be31-f9ca94a6adb0.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-8e8245f0-8107-46fc-b967-d944f336fbe7.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-9566996e-38e1-4309-aec7-bbe23567c62d.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-97f5acf4-c12f-4359-8dc8-497436e15d32.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-9aa1bca0-5e4a-440f-aee2-2694c0b5c315.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-a682ee4a-f939-4403-90ea-23975058dada.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-b851e305-6023-470b-97b2-7f8c36203d4a.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-bb34b5b6-7fc4-48c0-b81e-85ab20828e15.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-c261f789-c525-48c7-b3ad-d452f383bee9.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-c5d2d028-1b09-44ed-b13f-4c1e127582bf.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-cd9009cc-658c-40a1-8480-1245129b974a.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-d3c3db26-99c7-4857-82e6-b6f3790d363b.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-d48c81a6-3da3-4525-999e-27a16df39ece.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-dce081a4-dc61-4223-b94e-91ce8011eb82.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-df4bfab4-0b7f-4f07-a9eb-f27eb75836c9.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-ef324520-b2c4-4c1a-8dc9-0555cefd376c.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-f2db9970-5e4d-4b9a-b2d8-2ab86dfad504.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-f4629fba-d8ac-4773-affd-d85c6eda742b.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\.part-00000-fb1f8f2a-a00b-44b6-9a6b-28963634f9dd.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-054a460b-355c-4b3c-b1e2-23e5de71fe8f.c000.snappy.parquet (4758 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-076d48e2-a18b-4338-8f4a-640bd0b6bcd6.c000.snappy.parquet (4756 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-13b0e437-59c4-4046-88fc-2be4b7995d3b.c000.snappy.parquet (4770 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-157518d0-d1ab-48fd-b089-0f9183b93004.c000.snappy.parquet (4771 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-2cd7841d-18d1-4ce8-b587-44cfa1a39d17.c000.snappy.parquet (4760 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-32f42026-cb78-4f6a-9cee-eb8dccfe6795.c000.snappy.parquet (4759 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-354815aa-1583-45b4-a8b0-67cf48bf619c.c000.snappy.parquet (4749 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-5c53b58d-3af5-46cd-b55d-16dd5152309c.c000.snappy.parquet (4762 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-682fa5f1-fc84-4f0c-b44a-15440a608974.c000.snappy.parquet (4753 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-70b4cdf2-75a0-432f-8c23-91ea519490f1.c000.snappy.parquet (4758 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-793f7b2c-8b86-4571-8e28-a9923d068ba8.c000.snappy.parquet (4748 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-8d51202a-f23a-4142-9dc3-a5f0f12c0215.c000.snappy.parquet (4762 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-8e28fb1b-4ff3-4588-be31-f9ca94a6adb0.c000.snappy.parquet (4760 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-8e8245f0-8107-46fc-b967-d944f336fbe7.c000.snappy.parquet (4755 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-9566996e-38e1-4309-aec7-bbe23567c62d.c000.snappy.parquet (4762 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-97f5acf4-c12f-4359-8dc8-497436e15d32.c000.snappy.parquet (4762 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-9aa1bca0-5e4a-440f-aee2-2694c0b5c315.c000.snappy.parquet (4762 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-a682ee4a-f939-4403-90ea-23975058dada.c000.snappy.parquet (4771 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-b851e305-6023-470b-97b2-7f8c36203d4a.c000.snappy.parquet (4759 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-bb34b5b6-7fc4-48c0-b81e-85ab20828e15.c000.snappy.parquet (4748 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-c261f789-c525-48c7-b3ad-d452f383bee9.c000.snappy.parquet (4764 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-c5d2d028-1b09-44ed-b13f-4c1e127582bf.c000.snappy.parquet (4776 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-cd9009cc-658c-40a1-8480-1245129b974a.c000.snappy.parquet (4764 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-d3c3db26-99c7-4857-82e6-b6f3790d363b.c000.snappy.parquet (4760 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-d48c81a6-3da3-4525-999e-27a16df39ece.c000.snappy.parquet (4761 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-dce081a4-dc61-4223-b94e-91ce8011eb82.c000.snappy.parquet (4766 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-df4bfab4-0b7f-4f07-a9eb-f27eb75836c9.c000.snappy.parquet (4763 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-ef324520-b2c4-4c1a-8dc9-0555cefd376c.c000.snappy.parquet (4758 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-f2db9970-5e4d-4b9a-b2d8-2ab86dfad504.c000.snappy.parquet (4767 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-f4629fba-d8ac-4773-affd-d85c6eda742b.c000.snappy.parquet (4762 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-24\part-00000-fb1f8f2a-a00b-44b6-9a6b-28963634f9dd.c000.snappy.parquet (4757 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-00510156-8965-4bae-8d40-83d153416ec0.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-09faa1f3-1684-42fe-8c3f-bfb046cf0461.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-0a391679-41f4-47ca-8c54-a66c8d7b47a6.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-2eee567e-90f2-4fad-8704-70946d6c90be.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-411d570f-68ba-44b3-9710-3e259cde7415.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-4661a500-d2ff-4d43-9c7a-f8d08cf197a1.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-4fe396af-66ee-4d9b-b522-404ed7ca23a8.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-68c66d2b-b228-4465-b140-06da9e359948.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-7231ed65-43ae-4b29-8eaa-47307f4b5539.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-80cad8a6-c820-4830-b620-e9dbbfa080c3.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-8a2cefef-28d6-4a09-a44f-3fa7468d47be.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-8ea3d08a-dfe3-4658-8d0a-4954d27fe9e3.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-a9381fda-9bbe-41eb-a529-c65dd6640d85.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-b6686a21-3dd7-4bd2-b2ed-ebf2cf36760d.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-bfbe2cb1-7173-4d4d-a9e9-914c6b5b42e3.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-c083e52e-14c6-43fc-a0cf-1b3a08f4fe25.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-cc39e141-207f-40d5-a659-dd8b40b0a493.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-e1f87e87-77f3-4603-be08-af9a116a2c36.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-e342f5a0-58be-49f7-a1e1-0fe81c5864d4.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-ed198150-a32b-4678-a9d5-399c9b12d860.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-ed8297ab-f69c-4a9f-aca5-9c4a1e07105e.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\.part-00000-ee156c7e-d559-4c88-90d6-45f5abab03d6.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-00510156-8965-4bae-8d40-83d153416ec0.c000.snappy.parquet (4756 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-09faa1f3-1684-42fe-8c3f-bfb046cf0461.c000.snappy.parquet (4760 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-0a391679-41f4-47ca-8c54-a66c8d7b47a6.c000.snappy.parquet (4747 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-2eee567e-90f2-4fad-8704-70946d6c90be.c000.snappy.parquet (4753 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-411d570f-68ba-44b3-9710-3e259cde7415.c000.snappy.parquet (4760 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-4661a500-d2ff-4d43-9c7a-f8d08cf197a1.c000.snappy.parquet (4753 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-4fe396af-66ee-4d9b-b522-404ed7ca23a8.c000.snappy.parquet (4760 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-68c66d2b-b228-4465-b140-06da9e359948.c000.snappy.parquet (4761 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-7231ed65-43ae-4b29-8eaa-47307f4b5539.c000.snappy.parquet (4751 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-80cad8a6-c820-4830-b620-e9dbbfa080c3.c000.snappy.parquet (4757 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-8a2cefef-28d6-4a09-a44f-3fa7468d47be.c000.snappy.parquet (4756 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-8ea3d08a-dfe3-4658-8d0a-4954d27fe9e3.c000.snappy.parquet (4763 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-a9381fda-9bbe-41eb-a529-c65dd6640d85.c000.snappy.parquet (4755 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-b6686a21-3dd7-4bd2-b2ed-ebf2cf36760d.c000.snappy.parquet (4756 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-bfbe2cb1-7173-4d4d-a9e9-914c6b5b42e3.c000.snappy.parquet (4759 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-c083e52e-14c6-43fc-a0cf-1b3a08f4fe25.c000.snappy.parquet (4759 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-cc39e141-207f-40d5-a659-dd8b40b0a493.c000.snappy.parquet (4757 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-e1f87e87-77f3-4603-be08-af9a116a2c36.c000.snappy.parquet (4753 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-e342f5a0-58be-49f7-a1e1-0fe81c5864d4.c000.snappy.parquet (4763 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-ed198150-a32b-4678-a9d5-399c9b12d860.c000.snappy.parquet (4757 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-ed8297ab-f69c-4a9f-aca5-9c4a1e07105e.c000.snappy.parquet (4759 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-25\part-00000-ee156c7e-d559-4c88-90d6-45f5abab03d6.c000.snappy.parquet (4756 bytes; .parquet; rows=7)
+  - Columns: kafka_key, raw_value, topic, partition, offset, kafka_timestamp, ingestion_timestamp
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-0273e274-ae06-4830-bc08-9d9930ba7ee5.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-090e71cb-8935-4dfe-b460-d73cb7f79a09.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-0ec50180-1678-45dc-b884-2eba84893d66.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-2d527e52-878f-40df-8fab-eb171050913c.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-3f2e9521-73b3-4f73-9d25-333868f412c8.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-55704064-6561-47fa-8fbe-2725ffedb3b6.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-55b40262-5fb0-400b-b628-0e3079900277.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-5df66632-6b01-4212-9bad-13681480491c.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-6e285fc4-95ec-49d5-bd92-a5d58ed21733.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-781854ad-cec8-4ae1-8d6a-9a513db63fb7.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-7c503a6d-87c9-44b4-a06b-2a0eb2fe4355.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-800e575d-1d3f-4aa7-b4eb-4c0ae5f9f653.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-85ea6f3f-b8ab-431b-babf-661e89041c34.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-8b00a0a0-90f2-4e6d-a3e7-74b815029da2.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-9ce1630e-bf94-4e00-8d8f-864a40ff51a8.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-a577053a-b758-4336-a05f-d793f00ab0ee.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-ab2a0484-e22e-41df-884c-248028cdf83c.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-b3ab69e9-9660-4a29-b9ac-0da8670f7c87.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-bf75df3a-4b2c-4f9f-ba26-91e2cde2afca.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-c499b105-4b25-41f1-911c-0a5519386040.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-c885765d-5121-46c8-a57d-b134a0611831.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-c9cba875-923c-4bb1-809c-6523a2967370.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-cae4250d-634e-4090-a108-7d40fa4dd899.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-ce5c24bf-62e5-40ae-bbe2-2bf5e70b2c3d.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-d4c624b2-6e43-4d5a-98a5-dcaa2b37610a.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+- data\bronze\openaq_measurements\ingestion_date=2026-11-26\.part-00000-d4e45437-302f-4945-aa7b-6627a1467a5a.c000.snappy.parquet.crc (48 bytes; .crc; rows=unknown)
+
+## Safeguards
+- OpenAQ records were not modified or merged into CAMS targets.
+- No model training, ML Gold publication, registration, or production inference was run.
+- Inventory is path-based discovery only; source semantics, units, station QC, and timestamp validity remain to be qualified.

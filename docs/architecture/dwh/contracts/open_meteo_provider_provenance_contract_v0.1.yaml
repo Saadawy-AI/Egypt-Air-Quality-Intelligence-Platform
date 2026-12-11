@@ -1,0 +1,105 @@
+contract:
+  name: open_meteo_provider_provenance
+  version: "0.1"
+  status: "candidate contract; not approved for production publication"
+  canonical_event_timezone: UTC
+  reporting_timezone: Africa/Cairo
+
+global_rules:
+  - "Never infer provider model run time from retrieved_at_utc."
+  - "Never infer native model cadence from API output timestamp spacing alone."
+  - "Preserve requested coordinates separately from returned model-grid coordinates."
+  - "Preserve exact source unit tokens and returned variable inventory."
+  - "Provider model output must never be classified as a ground observation."
+  - "A missing model/run metadata response is represented as unknown/null, not fabricated."
+  - "Attribution to Open-Meteo and the upstream model/data provider is mandatory where required by the selected API terms."
+  - "Commercial use requires a license/plan that explicitly permits it; do not infer commercial permission from public API accessibility."
+
+sources:
+  open_meteo_air_quality:
+    endpoint: "https://air-quality-api.open-meteo.com/v1/air-quality"
+    requested_domain_default: cams_global
+    model_metadata:
+      endpoint: "https://openmeteo.s3.amazonaws.com/data/cams_global/static/meta.json"
+      scope: "current published CAMS Global model run; one metadata fetch per client instance"
+      fields:
+        - last_run_initialisation_time
+        - last_run_availability_time
+        - last_run_modification_time
+        - temporal_resolution_seconds
+        - update_interval_seconds
+        - data_end_time
+      canonical_fields:
+        provider_model_code: cams_global
+        provider_run_initialisation_utc: last_run_initialisation_time
+        provider_run_available_at_utc: last_run_availability_time
+        native_model_interval_seconds: temporal_resolution_seconds
+        provider_update_interval_seconds: update_interval_seconds
+        provider_data_end_time_utc: data_end_time
+      observed_live_check_2026_12_08:
+        metadata_status: available
+        provider_run_initialisation_utc: "2026-12-08T00:00:00Z"
+        provider_run_available_at_utc: "2026-12-08T09:58:37Z"
+        native_model_interval_seconds: 3600
+        provider_update_interval_seconds: 43200
+        provider_data_end_time_utc: "2026-12-13T01:00:00Z"
+      failure_policy: "Continue source ingestion with metadata_status=unavailable and null run/cadence fields; downstream DWH model-run completeness gate must reject any claim requiring absent metadata."
+    cadence:
+      api_output_interval_seconds: "Measured from all adjacent returned hourly timestamps."
+      native_model_interval_seconds: "Use the provider metadata API value, not the observed output interval."
+      interpolation_semantics:
+        - "native_cadence when native and returned intervals are equal"
+        - "provider_interpolated when native interval is greater than returned interval"
+        - "provider_resampled_or_mixed when native interval is less than returned interval"
+        - "unknown when either interval is unavailable"
+    attribution:
+      required: true
+      acknowledge: ["Open-Meteo", "CAMS data provider"]
+      usage_license: "Non-commercial free API use only unless a commercial license is separately acquired and recorded."
+
+  open_meteo_weather:
+    endpoint: "https://api.open-meteo.com/v1/forecast"
+    model_selection: "Provider default / Best Match unless an explicit model is requested."
+    provider_model_code: null
+    provider_run_initialisation_utc: null
+    native_model_interval_seconds: null
+    failure_policy: "Keep model/run identity null unless a matching authoritative provider metadata endpoint or response field is captured. Use snapshot/retrieval provenance only; do not make run-specific forecast verification claims."
+    attribution:
+      required: true
+      acknowledge: ["Open-Meteo", "upstream weather model/data provider"]
+      usage_license: "Non-commercial free API use only unless a commercial license is separately acquired and recorded."
+
+metadata_capture:
+  implementation:
+    client: "ingestion/open_meteo_air_quality/client.py"
+    normalizer: "ingestion/processors/normalizer.py"
+    silver_fingerprint: "spark/silver/ingestion.py"
+    capture_version: "2"
+  fields:
+    - provider_model
+    - provider_model_metadata_status
+    - provider_run_initialisation_utc
+    - provider_run_available_at_utc
+    - native_model_interval_seconds
+    - provider_update_interval_seconds
+    - provider_data_end_time_utc
+    - provider_model_metadata_source
+    - returned_time_step_seconds
+    - interpolation_semantics
+    - returned_grid_latitude
+    - returned_grid_longitude
+    - returned_grid_elevation_m
+    - hourly_units_json
+    - returned_hourly_fields_json
+  identity:
+    "The provisional p2 content fingerprint includes model run, native cadence, update cadence, data-end time, output cadence, grid, units, values and requested domain. It remains a payload-conflict fingerprint, not an approved cross-batch identity contract."
+
+# Clarification: the metadata endpoint reports the latest published model run,
+# not a per-response immutable run binding. The metadata retrieval instant is
+# recorded separately; downstream must not claim exact run-to-response lineage.
+metadata_binding:
+  status_field: metadata_binding_status
+  status_value: latest_model_metadata_not_bound_to_individual_response
+  observed_at_field: metadata_observed_at_utc
+  run_fields_semantics: "Latest model-run metadata observed at metadata_observed_at_utc; not proven to be the exact run behind each forecast response."
+  downstream_rule: "Do not use these fields as a per-response model_run foreign key or claim exact forecast-vintage verification. Capture immutable response snapshots and use Single Runs or provider-supported vintage retrieval for that."

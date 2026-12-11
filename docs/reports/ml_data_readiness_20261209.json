@@ -1,0 +1,187 @@
+{
+  "audit": "EAQI_PM25_ML_DATA_READINESS",
+  "audit_date_utc": "2026-12-09",
+  "read_only": true,
+  "source_scope": "isolated local research Parquet derived from archived OpenAQ JSONL; NOT Gold/production",
+  "input": "D:\\Projects\\egypt_air_quality\\Egypt-Air-Quality-Intelligence-Platform\\data\\staging\\research\\pm25_horizon_input_20261208\\pm25_hourly.parquet",
+  "schema": {
+    "source": "object",
+    "metric": "object",
+    "governorate": "object",
+    "window_start": "datetime64[ns, UTC]",
+    "average_value": "float64",
+    "measurement_count": "int64"
+  },
+  "rows": 18217,
+  "governorates": [
+    "Cairo"
+  ],
+  "time_bounds_utc": {
+    "min": "2022-06-20T19:00:00+00:00",
+    "max": "2025-03-04T11:00:00+00:00"
+  },
+  "value_profile": {
+    "min": 0.0,
+    "p01": 10.0,
+    "median": 42.0,
+    "p95": 120.0,
+    "p99": 191.84000000000015,
+    "max": 483.0,
+    "negative_values": 0,
+    "zero_values": 6
+  },
+  "duplicate_grain_rows": 0,
+  "unit_field_present": false,
+  "by_governorate": {
+    "Cairo": {
+      "rows": 18217,
+      "span_hours": 23705,
+      "observed_hour_slots": 18217,
+      "missing_hour_slots": 5488,
+      "hourly_slot_coverage_pct": 76.849,
+      "exact_next_hour_pairs": 18093,
+      "exact_24_hour_pairs": 17498,
+      "exact_168_hour_pairs": 16448,
+      "monthly_rows": {
+        "2022-06": 216,
+        "2022-07": 639,
+        "2022-08": 635,
+        "2022-09": 688,
+        "2022-10": 709,
+        "2022-11": 696,
+        "2022-12": 720,
+        "2023-01": 615,
+        "2023-02": 73,
+        "2023-03": 277,
+        "2023-04": 258,
+        "2023-08": 517,
+        "2023-09": 452,
+        "2023-10": 741,
+        "2023-11": 718,
+        "2023-12": 497,
+        "2024-01": 669,
+        "2024-02": 674,
+        "2024-03": 731,
+        "2024-04": 720,
+        "2024-05": 742,
+        "2024-06": 717,
+        "2024-07": 665,
+        "2024-08": 604,
+        "2024-09": 652,
+        "2024-10": 712,
+        "2024-11": 663,
+        "2024-12": 722,
+        "2025-01": 742,
+        "2025-02": 669,
+        "2025-03": 84
+      },
+      "longest_consecutive_observed_run_hours": 1025
+    }
+  },
+  "feature_readiness": {
+    "feature_columns": [
+      "lag_1",
+      "lag_2",
+      "lag_3",
+      "lag_6",
+      "lag_12",
+      "lag_24",
+      "lag_48",
+      "lag_168",
+      "rolling_mean_24",
+      "rolling_std_24",
+      "rolling_mean_168",
+      "hour_sin",
+      "hour_cos",
+      "weekday_sin",
+      "weekday_cos",
+      "month_sin",
+      "month_cos"
+    ],
+    "feature_count": 17,
+    "usable_rows_after_168h_lag_and_rolling_gates": 14912,
+    "rows_by_governorate": {
+      "Cairo": 14912
+    },
+    "time_bounds_utc": {
+      "min": "2022-06-29T01:00:00+00:00",
+      "max": "2025-03-04T11:00:00+00:00"
+    },
+    "nulls_in_features": {
+      "lag_1": 0,
+      "lag_2": 0,
+      "lag_3": 0,
+      "lag_6": 0,
+      "lag_12": 0,
+      "lag_24": 0,
+      "lag_48": 0,
+      "lag_168": 0,
+      "rolling_mean_24": 0,
+      "rolling_std_24": 0,
+      "rolling_mean_168": 0,
+      "hour_sin": 0,
+      "hour_cos": 0,
+      "weekday_sin": 0,
+      "weekday_cos": 0,
+      "month_sin": 0,
+      "month_cos": 0
+    }
+  },
+  "chronological_split": {
+    "method": "global unique-timestamp 70/15/15; no random split",
+    "cutoffs_utc": [
+      "2024-07-08T11:00:00+00:00",
+      "2024-11-24T10:00:00+00:00"
+    ],
+    "partitions": {
+      "train": {
+        "rows": 10438,
+        "start_utc": "2022-06-29T01:00:00+00:00",
+        "end_utc": "2024-07-08T10:00:00+00:00",
+        "governorates": [
+          "Cairo"
+        ]
+      },
+      "validation": {
+        "rows": 2237,
+        "start_utc": "2024-07-08T11:00:00+00:00",
+        "end_utc": "2024-11-24T09:00:00+00:00",
+        "governorates": [
+          "Cairo"
+        ]
+      },
+      "test": {
+        "rows": 2237,
+        "start_utc": "2024-11-24T10:00:00+00:00",
+        "end_utc": "2025-03-04T11:00:00+00:00",
+        "governorates": [
+          "Cairo"
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Research dataset covers fewer than two governorates; do not claim nationwide model performance.",
+    "This is an archived local research snapshot, not a current validated Gold ML snapshot; production lineage/feature contract gates remain open.",
+    "The hourly research Parquet omitted unit and period metadata; raw JSONL confirms all 18,220 Cairo PM25 source rows use µg/m³ and a one-hour interval. Preserve these fields in the next feature snapshot.",
+    "Timestamp semantics remain a blocking contract question: source timestamp appears to be interval start while datetime_to is one hour later; reconcile with Gold observation_hour_utc before fixing target labels."
+  ],
+  "decision": {
+    "research_feature_build_feasible": true,
+    "training_allowed_now": false,
+    "scope": "Cairo-only research snapshot",
+    "next_gate": "reconcile timestamp/target-hour semantics with Gold contract, preserve source unit/period metadata, then build and validate an immutable ML Gold feature snapshot."
+  },
+  "raw_source_semantics": {
+    "source_file": "data/staging/openaq_pm25_historical.jsonl",
+    "cairo_pm25_source_rows": 18220,
+    "unit_distribution": {
+      "µg/m³": 18220
+    },
+    "interval_distribution": {
+      "01:00:00": 18220
+    },
+    "timestamp_evidence": "sampled records show timestamp at interval start and datetime_to exactly one hour later; datetime_from and period_label absent",
+    "decision": "unit is consistent in raw source; timestamp-to-target-hour convention still requires reconciliation with Gold/DWH contract before label alignment."
+  }
+}

@@ -1,0 +1,519 @@
+{
+  "retrieved_at_utc": "2026-12-10T21:14:48.940554+00:00",
+  "requested_forecast_days": 7,
+  "requested_domain": "cams_global",
+  "governorate_count": 27,
+  "required_complete_variables": [
+    "us_aqi",
+    "us_aqi_pm2_5",
+    "us_aqi_pm10",
+    "us_aqi_nitrogen_dioxide",
+    "us_aqi_carbon_monoxide",
+    "us_aqi_ozone",
+    "us_aqi_sulphur_dioxide"
+  ],
+  "latest_common_complete_past_hour_utc": "2026-12-10T21:00:00+00:00",
+  "per_governorate_48h_coverage_from_latest_common": {
+    "48": 27
+  },
+  "minimum_future_complete_hours": 48,
+  "maximum_future_complete_hours": 48,
+  "provider_metadata": {
+    "last_run_initialisation_time": 1796860800,
+    "last_run_availability_time": 1796895684,
+    "data_end_time": 1797296400,
+    "temporal_resolution_seconds": 3600,
+    "update_interval_seconds": 43200,
+    "last_run_initialisation_time_utc": "2026-12-10T00:00:00+00:00",
+    "last_run_availability_time_utc": "2026-12-10T09:41:24+00:00",
+    "data_end_time_utc": "2026-12-15T01:00:00+00:00"
+  },
+  "governorates": {
+    "Cairo": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Giza": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Alexandria": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Dakahlia": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Red Sea": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Beheira": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Fayoum": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Gharbia": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Ismailia": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Monufia": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Minya": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Qalyubia": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "New Valley": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Suez": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Aswan": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Assiut": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Beni Suef": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Port Said": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Damietta": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Sharkia": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "South Sinai": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Kafr El Sheikh": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Matrouh": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Luxor": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Qena": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "North Sinai": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    },
+    "Sohag": {
+      "api_timestamps": 168,
+      "first_utc": "2026-12-09T22:00:00+00:00",
+      "last_utc": "2026-12-16T21:00:00+00:00",
+      "complete_hours": 121,
+      "complete_past_hours": 24,
+      "complete_future_hours_from_now": 97,
+      "last_complete_utc": "2026-12-14T22:00:00+00:00",
+      "non_null_by_variable": {
+        "us_aqi": 122,
+        "us_aqi_pm2_5": 122,
+        "us_aqi_pm10": 122,
+        "us_aqi_nitrogen_dioxide": 121,
+        "us_aqi_carbon_monoxide": 124,
+        "us_aqi_ozone": 122,
+        "us_aqi_sulphur_dioxide": 121
+      }
+    }
+  }
+}

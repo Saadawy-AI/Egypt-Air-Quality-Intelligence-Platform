@@ -1,0 +1,164 @@
+contract_set:
+  name: egypt_air_quality_silver_dwh
+  version: "0.2-draft"
+  status: "pre-schema; not approved for production writes"
+  storage:
+    account: egypthairqualitylake
+    filesystem: silver
+    root: dwh/v1
+    format: parquet
+    manifest_commit_required: true
+    local_fallback_required: true
+    proposed_subject_paths: [dimensions, facts, lineage, manifests]
+  conventions:
+    event_timezone: UTC
+    reporting_timezone: Africa/Cairo
+    preserve_source_timestamp: true
+    preserve_ingestion_timestamp: true
+    preserve_original_metric_and_unit: true
+    schema_evolution: additive_only_with_version_bump
+    publish_manifest_last: true
+    read_only_committed_batches: true
+    no_model_rows_in_ground_observation_facts: true
+  sources:
+    - code: openaq
+      current_dataset: openaq_measurements
+      source_type: ground_observation
+      candidate_facts: [fact_air_quality_observation_hourly, fact_air_quality_governorate_hourly]
+      identity_fields: [source_code, location_id, sensor_id, pollutant, event_time]
+      required_metadata: [provider, owner, timezone, is_monitor, license, attribution]
+      status: conditional
+      blockers: [source_label_conflict_policy, boundary_vintage_and_license, canonical_reader_projection, source_metric_crosswalk]
+    - code: open_meteo_air_quality
+      current_dataset: air_quality
+      source_type: model_output
+      candidate_facts: [fact_air_quality_model_hourly]
+      identity_fields: [source_code, model_domain, model_run_or_issue_time, model_grid_identity, valid_time, metric]
+      status: conditional
+      blockers: [native_cadence_verification, model_run_provenance, model_grid_metadata, configured_aqi_fields_missing_from_silver]
+    - code: open_meteo_weather
+      current_dataset: weather
+      source_type: model_output
+      candidate_facts: [fact_weather_model_hourly]
+      identity_fields: [source_code, provider_model, model_run_or_issue_time, model_grid_identity, valid_time, metric]
+      status: conditional
+      blockers: [provider_model_provenance, model_grid_metadata, unit_and_interval_contract]
+  dimensions:
+    - dim_date
+    - dim_time
+    - dim_governorate
+    - dim_data_source
+    - dim_metric
+    - dim_aqi_standard
+    - dim_aqi_category
+    - dim_forecast_period
+    - dim_monitoring_location
+    - dim_sensor
+  candidate_facts:
+    - name: fact_air_quality_observation_hourly
+      grain: "UTC hour x location version x sensor x source x metric"
+      input_sources: [openaq]
+      exclude_sources: [open_meteo_air_quality, open_meteo_weather]
+      readiness: blocked_by_location_quality_and_identity
+    - name: fact_air_quality_governorate_hourly
+      grain: "UTC hour x governorate version x source x metric"
+      input_sources: [eligible_ground_observations]
+      readiness: blocked_by_authoritative_geography_and_aggregation_policy
+    - name: fact_air_quality_model_hourly
+      grain: "valid UTC hour x model grid/governorate x provider/model run x metric"
+      input_sources: [open_meteo_air_quality, registered_ml_outputs]
+      readiness: blocked_by_model_provenance_and_native_cadence
+    - name: fact_weather_observation_hourly
+      grain: "UTC hour x location version x sensor x source x metric"
+      input_sources: []
+      readiness: no_ground_weather_source_in_current_project_scope
+    - name: fact_weather_governorate_hourly
+      grain: "UTC hour x governorate version x source x metric"
+      input_sources: []
+      readiness: no_ground_weather_source_in_current_project_scope
+    - name: fact_weather_model_hourly
+      grain: "valid UTC hour x model grid/governorate x provider/model run x metric"
+      input_sources: [open_meteo_weather, registered_ml_outputs]
+      readiness: blocked_by_provider_model_provenance
+  mandatory_quality_gates:
+    - schema_version_and_required_columns
+    - deterministic_natural_keys
+    - duplicate_fact_grain_rejection
+    - utc_timestamp_parse_and_hour_alignment
+    - source_specific_timezone_validation
+    - coordinate_bounds_and_source_location_quality
+    - authoritative_governorate_crosswalk
+    - pollutant_alias_and_unit_validation
+    - finite_numeric_values
+    - source_type_to_fact_compatibility
+    - model_run_and_grid_provenance
+    - dimension_key_resolution
+    - source_batch_lineage
+    - row_count_and_checksum_reconciliation
+    - manifest_committed_last
+  unresolved_decisions:
+    - D1_preserve_openaq_source_label_conflict_and_polygon_assignment
+    - D2_um003_semantics
+    - D3_source_scoped_location_sensor_identity
+    - D5_confirm_boundary_vintage_redistribution_license_and_code_system_qualification
+    - D6_open_meteo_model_grid_identity_and_run_provenance
+    - D7_source_specific_timezone_fallback_rules
+    - D8_deterministic_batch_id_algorithm
+    - D9_partition_and_file_sizing
+    - D10_azure_workload_identity_and_private_network
+    - D11_ingestion_supported_sources_registry_alignment
+    - D12_cams_global_native_resolution_vs_hourly_silver_timestamps
+    - D13_open_meteo_aqi_fields_requested_but_not_present_in_silver
+    - D14_location_level_provider_owner_license_snapshots
+    - D15_openaq_streaming_vs_historical_parquet_schema_normalization
+
+  geography_assignment_policy:
+    method: point_in_polygon
+    boundary_file: data/reference/geography/capmas_governorates_2017.geojson
+    boundary_version: CAPMAS_ADMIN1_2017
+    preserve_source_governorate_label: true
+    source_governorate_label_semantics: "Ingestion-derived candidate hint from exact location.name/locality match against configured GOVERNORATES; not an authoritative provider-supplied administrative attribute."
+    source_label_normalization:
+      case: uppercase
+      separator_regex: "[^A-Za-z0-9]+"
+      trim_boundary_underscores: true
+      aliases: {SHARKIA: SHARQIA, NORTH_SINIA: NORTH_SINAI, SOUTH_SINIA: SOUTH_SINAI}
+      null_or_blank_label: "No conflict; retain the source label as null/blank provenance."
+    source_label_conflict_policy: "When both normalized ingestion-derived location-name hint and polygon governorate name are non-null and unequal, retain the original hint separately, use polygon result for the conformed governorate key, and set source_label_conflict=true."
+    record_assignment_method_and_boundary_version: true
+    production_gate: "Confirm a newer official boundary vintage and redistribution terms before production/public release."
+
+  batch_publication_policy:
+    idempotency_algorithm: "SHA256(canonical_json(batch_identity))"
+    batch_id_format: "b1-<first_24_hex_chars_of_sha256>"
+    batch_identity_fields: [dataset, schema_version, source_code, sorted_source_batch_refs, source_payload_sha256, transform_version]
+    source_payload_sha256_required_for_api_sources: true
+    source_batch_reference_required_for_kafka_sources: true
+    manifest_path: "manifests/<dataset>/<batch_id>.json"
+    data_write_prefix: "_staging/<dataset>/<batch_id>/"
+    publish_rule: "Write and validate all Parquet files first; write the committed manifest last; consumers read only committed manifests."
+    checksum_algorithm: SHA256
+    retry_rule: "Same identity and same payload must resolve to the same batch_id; differing payload or transform version must create a different batch_id."
+    atomic_directory_rename_required: false
+  partition_policy:
+    dimensions: "Unpartitioned; compact small reference tables into a small number of Parquet files."
+    facts: "Partition by event_year and event_month derived from UTC event_time; do not partition by governorate, metric, source, sensor or device."
+    sort_within_files: [event_time_utc, location_or_governorate_key, metric_key]
+    target_compressed_file_size_mb: {preferred_min: 128, preferred_max: 512, low_volume_exception: "Allow one small file per dataset/month; compact only when file count or scan cost justifies it."}
+    avoid_small_file_explosion: true
+  source_conformance_policy:
+    openaq: "Use source-scoped location_id and sensor_id; derive governorate from CAPMAS polygon; preserve source labels, provider, owner, monitor flag, timezone and license attribution."
+    open_meteo: "Store requested coordinates separately from returned model grid center; persist request parameters, retrieved_at_utc, response hash, hourly_units, timezone offset, elevation, generation time and any provider model identifier. Never fabricate a model run/version if the API does not expose it."
+
+  parquet_read_policy:
+    openaq_measurements:
+      schema_union: "pyarrow.unify_schemas(promote_options='permissive')"
+      accepted_event_time_physical_types: ["timestamp[us]", "timestamp[ns]"]
+      previous_reference_rows: 20429
+      previous_reference_status: "historical pre-reset evidence only; not a current row-count target after the 2026-12-07 Silver reset"
+      current_row_count_policy: "derive expected rows from Parquet footers and reconcile against the unified read; never hard-code a current total"
+      required_assertions: [record_id_non_null, record_id_unique, event_time_utc_timestamp]
+      optional_fields: [ingestion_date, batch_id]
+      canonical_projection_required: true
+      source_rewrite_allowed: false
+      verification_script: scripts/verify_dwh_source_schema_compatibility.py

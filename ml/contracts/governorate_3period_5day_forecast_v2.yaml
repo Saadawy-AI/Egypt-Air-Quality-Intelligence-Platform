@@ -1,0 +1,190 @@
+contract:
+  name: eaqi_egypt_governorate_three_period_five_day_forecast
+  version: "2.0"
+  status: implementation_contract_candidate
+  timezone: Africa/Cairo
+  geography:
+    expected_governorates: 27
+    geography_reference: CAPMAS_ADMIN1
+    governorate_codes: "Use the validated CAPMAS dimension; never infer IDs from list order."
+  horizon:
+    calendar_days: 5
+    first_forecast_date: local_today_plus_1
+    last_forecast_date: local_today_plus_5
+    periods_per_day: 3
+    expected_rows_per_complete_batch: 810
+    rolling_window: true
+    update_policy: "Recompute the next five local dates after a successful source refresh."
+  periods:
+    - code: MORNING
+      start_local: "06:00"
+      end_local: "12:00"
+      end_day_offset: 0
+      attribution: forecast_date
+    - code: MIDDAY
+      start_local: "12:00"
+      end_local: "18:00"
+      end_day_offset: 0
+      attribution: forecast_date
+    - code: EVENING_NIGHT
+      start_local: "18:00"
+      end_local: "06:00"
+      end_day_offset: 1
+      attribution: forecast_date
+      daylight_saving_aware: true
+  targets:
+    pollutants: [PM25, PM10]
+    unit: "ug/m3"
+    separate_models: true
+    missing_target_policy: "Do not impute, interpolate, or substitute another source without an explicitly versioned target contract."
+    semantics_must_be_preserved:
+      - station_observation_supervised_forecast
+      - provider_forecast_output
+      - forecast_model_output_emulation
+      - modeled_reanalysis_emulation
+  output_grain:
+    - forecast_batch_id
+    - governorate_code
+    - forecast_date
+    - period_code
+    - pollutant
+  required_output_fields:
+    - prediction
+    - lower_bound
+    - upper_bound
+    - unit
+    - forecast_origin_utc
+    - generated_at_utc
+    - model_version
+    - data_snapshot_id
+    - target_semantics
+    - source_cohorts
+    - source_model_run_ids
+    - source_freshness_minutes
+    - quality_status
+  quality_gates:
+    - unique_business_key
+    - exactly_27_validated_governorates
+    - all_three_periods_per_displayed_date
+    - both_pollutants_per_period
+    - finite_non_negative_predictions
+    - timezone_aware_origin_and_generated_timestamps
+    - one_batch_model_version_and_snapshot
+    - source_lineage_preserved
+    - source_freshness_within_configured_limit
+    - source_response_sha256_or_model_run_id_required
+    - full_native_period_coverage_before_slot_is_eligible
+    - native_period_coverage_verified_true_per_record
+    - no_silent_missing_value_repair
+  publication:
+    complete_date_rows: 162
+    complete_horizon_rows: 810
+    partial_horizon_allowed: true
+    partial_horizon_rule: "Only fully complete dates are selectable; never advertise the requested horizon as fully available unless every date passes."
+    duplicate_rows: reject_batch
+    invalid_rows: reject_affected_date_and_mark_batch_partial
+    stale_source: block_affected_slots
+    append_only_predictions: true
+    preserve_superseded_batches: true
+    snapshot_export_schema: ml/contracts/forecast_snapshot_export_v1.schema.json
+    required_production_release_status: APPROVED
+    required_production_release_approval_id: non_empty
+    required_production_release_approval_sha256: 64_hex_characters
+    exact_approval_scope_fields: [forecast_batch_id, forecast_origin_utc, generated_at_utc, model_version, data_snapshot_id, target_semantics]
+    immutable_batch_archive: forecast_batches/<forecast_batch_id>.json
+    reject_modeled_reanalysis_emulation_for_operational_display: true
+    dashboard_consumer: streamlit/pages/05_AI_Air_Quality_Forecast.py
+    snapshot_consumer_requires_validation_status: passed
+    snapshot_consumer_requires_publication_status: PUBLISHED
+  source_roles:
+    noaa_gfs_forecast:
+      role: future_weather_predictors
+      current_evidence: historical_GFS_to_EAC4_emulation_cohort_exists
+      operational_eligibility: blocked_until_provider_issue_time_availability_is_verified
+    cams_eac4_reanalysis:
+      role: historical_reanalysis_targets_and_research_covariates
+      target_semantics: modeled_reanalysis_value
+      operational_predictor_eligibility: false
+      station_truth_equivalent: false
+    cams_global_forecast:
+      role: forecast_pollutant_benchmark_and_separate_emulation_cohort
+      max_documented_horizon_days: 5
+      current_evidence: two_short_research_cohorts_cover_26_of_27_governorates
+      ground_truth_equivalent: false
+    open_meteo_air_quality:
+      role: provider_model_pollutant_forecast_and_baseline
+      current_lineage_status: provider_response_and_model_run_binding_not_fully_qualified
+      source_coverage_must_be_checked_per_variable_per_governorate_per_hour: true
+      ground_truth_equivalent: false
+    open_meteo_weather:
+      role: weather_predictors_and_baseline
+      current_lineage_status: historical_vintage_binding_requires_qualification
+    openaq:
+      role: sparse_station_reference_and_quality_diagnostics
+      training_or_external_validation_use: only_after_sensor_QA_license_and_temporal_spatial_support_gate
+      national_governorate_truth_claim: prohibited
+    capmas:
+      role: validated_governorate_geometry_and_dimension
+      model_predictor_role: spatial_join_and_area_aggregation
+  training:
+    chronological_splits_only: true
+    rolling_origin_backtesting: required
+    untouched_final_test: required
+    fit_transformers_on_training_folds_only: true
+    compare_against:
+      - persistence
+      - seasonal_governorate_period_baseline
+      - provider_forecast_benchmark
+    stratify_metrics_by:
+      - pollutant
+      - governorate
+      - period
+      - forecast_lead_day
+      - source_cohort
+    calibration:
+      prediction_intervals: required_before_displaying_numeric_bounds
+      method: "Evaluate conformal or another justified interval method on held-out chronological calibration data."
+      nominal_coverage_must_be_empirically_checked: true
+  user_interface:
+    selection_order:
+      - governorate
+      - forecast_date
+      - period_code
+    show_only_dates_with_complete_27x3x2_coverage: true
+    show_source_and_model_version: true
+    show_last_successful_refresh: true
+    show_data_freshness_and_quality_status: true
+    show_prediction_intervals_only_when_calibrated: true
+    show_model_explanation_only_when_artifact_is_available: true
+  monitoring:
+    implementation: ml/monitoring/forecast_monitoring.py
+    data_drift: required
+    data_drift_method: population_stability_index
+    psi_warning_threshold: 0.10
+    psi_alert_threshold: 0.20
+    missingness_rate_warning_delta: 0.05
+    missingness_rate_alert_delta: 0.10
+    source_freshness: required
+    feature_missingness: required
+    prediction_distribution_drift: required
+    performance_when_verified_labels_arrive: required
+    performance_metrics: [MAE, RMSE, Bias, skill_vs_baseline]
+    retraining_policy: "Triggered by evidence and owner review, not by a daily timer."
+    automatic_retraining: false
+  release_gates:
+    - source_role_and_target_semantics_approved
+    - five_day_source_coverage_pass
+    - full_27_governorate_spatial_coverage
+    - point_in_time_predictor_vintages_qualified
+    - shared_training_inference_feature_contract
+    - rolling_origin_metrics_and_baseline_comparison_pass
+    - prediction_interval_calibration_pass
+    - model_artifact_hashes_and_schema_pass
+    - inference_batch_quality_gate_pass
+    - separate_explicit_production_release_approval
+  hard_limits:
+    - "CAMS EAC4 is modeled reanalysis, not station ground truth."
+    - "CAMS Global and Open-Meteo air-quality values are provider model outputs, not independent observations."
+    - "OpenAQ point observations are not governorate-area labels."
+    - "Do not calculate official AQI from a six- or twelve-hour period mean."
+    - "No production inference or health alert is implied by a research-only model."

@@ -1,0 +1,4 @@
+-- Deprecated compatibility placeholder.
+-- The current OLTP bootstrap schema is postgres/oltp/schema.sql.
+-- The mixed legacy OLTP/analytics snapshot is preserved as
+-- postgres/schemas/schema_legacy_pre_separation.sql and must not be applied.

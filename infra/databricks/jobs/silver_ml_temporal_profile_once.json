@@ -1,0 +1,24 @@
+{
+  "name": "eaqi-silver-ml-temporal-profile-once",
+  "description": "Read-only temporal, vintage, and local three-period coverage profile of versioned Silver ML source replay.",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "tags": {
+    "project": "egypt-air-quality",
+    "layer": "silver",
+    "compute": "serverless",
+    "trigger": "manual-one-time",
+    "purpose": "ml-temporal-source-qualification"
+  },
+  "tasks": [
+    {
+      "task_key": "profile_silver_ml_replay",
+      "notebook_task": {
+        "notebook_path": "/Shared/eaqi/notebooks/profile_silver_ml_replay_temporal_coverage",
+        "source": "WORKSPACE"
+      },
+      "timeout_seconds": 3600,
+      "max_retries": 0
+    }
+  ]
+}

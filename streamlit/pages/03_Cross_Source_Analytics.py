@@ -1,0 +1,334 @@
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+
+import pandas as pd
+import streamlit as st
+
+from ui import apply_branding
+
+
+st.set_page_config(
+    page_title="EAQI Cross-Source Analytics", page_icon="🌍", layout="wide"
+)
+apply_branding()
+
+ROOT = Path(
+    os.getenv(
+        "EAQI_CROSS_SOURCE_ANALYTICS_DIR",
+        "/opt/eaqi-analytics/cross_source_analysis",
+    )
+)
+ARTIFACT_FILENAMES = {
+    "kpi": "cross_source_kpis.json",
+    "weather_join": "openaq_weather_exact_timestamp_join.csv",
+    "weather_corr": "openaq_weather_correlations.csv",
+    "cams_join": "openaq_cams_eac4_exact_timestamp_join.csv",
+    "cams_global": "cams_global_monthly_profile.csv",
+}
+REQUIRED_COLUMNS = {
+    "weather_join": {
+        "timestamp",
+        "pm25_ug_m3",
+        "temperature_2m",
+        "dew_point_2m",
+        "relative_humidity_2m",
+        "cloud_cover",
+        "wind_speed_10m",
+    },
+    "weather_corr": {"weather_variable", "pearson_r", "spearman_rho"},
+    "cams_join": {"valid_time_utc", "openaq_pm25_ug_m3", "pm25_ug_m3"},
+    "cams_global": {"month_start_date", "name_en", "average_value"},
+}
+
+
+@st.cache_data(ttl=300, show_spinner="Loading cross-source analytics artifacts...")
+def _load_artifacts(
+    root_text: str, artifact_signature: tuple[tuple[str, int, int], ...]
+):
+    del artifact_signature  # Included in the cache key to invalidate changed files.
+    root = Path(root_text)
+    artifact_paths = {
+        name: root / filename for name, filename in ARTIFACT_FILENAMES.items()
+    }
+    missing_files = [
+        str(path) for path in artifact_paths.values() if not path.is_file()
+    ]
+    if missing_files:
+        raise FileNotFoundError(
+            "Missing cross-source artifacts: " + ", ".join(missing_files)
+        )
+
+    payload = json.loads(artifact_paths["kpi"].read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("cross_source_kpis.json must contain a JSON object.")
+
+    tables = {
+        name: pd.read_csv(artifact_paths[name])
+        for name in ("weather_join", "weather_corr", "cams_join", "cams_global")
+    }
+    for name, required in REQUIRED_COLUMNS.items():
+        missing_columns = sorted(required - set(tables[name].columns))
+        if missing_columns:
+            raise ValueError(
+                f"{name} artifact is missing required columns: {missing_columns}"
+            )
+    return payload, tables
+
+
+def _metric(value, decimals: int = 0, suffix: str = "") -> str:
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return "—"
+    if pd.isna(number):
+        return "—"
+    return f"{number:,.{decimals}f}{suffix}"
+
+
+artifact_signature = tuple(
+    (
+        filename,
+        (ROOT / filename).stat().st_size if (ROOT / filename).is_file() else -1,
+        (ROOT / filename).stat().st_mtime_ns if (ROOT / filename).is_file() else -1,
+    )
+    for filename in ARTIFACT_FILENAMES.values()
+)
+
+try:
+    kpi, tables = _load_artifacts(str(ROOT), artifact_signature)
+    weather_join = tables["weather_join"].copy()
+    weather_corr = tables["weather_corr"].copy()
+    cams_join = tables["cams_join"].copy()
+    cams_global = tables["cams_global"].copy()
+    if "name_en" in cams_global.columns:
+        cams_global["name_en"] = cams_global["name_en"].astype("string").str.strip()
+except (FileNotFoundError, json.JSONDecodeError, OSError, ValueError) as exc:
+    st.error("Cross-source analytics artifacts are unavailable or invalid.")
+    st.info(
+        "Set the artifact path using EAQI_CROSS_SOURCE_ANALYTICS_DIR, "
+        "then run scripts/run_cross_source_analytics.py to generate the artifacts."
+    )
+    st.code(str(exc))
+    st.stop()
+
+st.title("Cross-Source Analytics")
+st.caption(
+    "OpenAQ observations · Open-Meteo weather reanalysis · CAMS EAC4 · CAMS Global monthly"
+)
+st.info(
+    "This page presents exploratory analysis from existing local artifacts. "
+    "No new API extraction is performed by this page."
+)
+
+w = kpi.get("weather_reanalysis")
+w = w if isinstance(w, dict) else {}
+c = kpi.get("cams_eac4_vs_openaq")
+c = c if isinstance(c, dict) else {}
+g = kpi.get("cams_global_monthly")
+g = g if isinstance(g, dict) else {}
+
+a, b, d, e = st.columns(4)
+a.metric("OpenAQ ↔ Weather exact pairs", _metric(w.get("exact_timestamp_pairs")))
+b.metric(
+    "Weather / station distance",
+    _metric(w.get("station_to_weather_grid_distance_km"), 1, " km"),
+)
+d.metric("OpenAQ ↔ EAC4 exact pairs", _metric(c.get("n_exact_timestamp_pairs")))
+e.metric("EAC4 / OpenAQ Pearson r", _metric(c.get("pearson_r"), 3))
+
+tabs = st.tabs(
+    [
+        "Weather Relationships",
+        "CAMS EAC4 vs OpenAQ",
+        "CAMS Global",
+        "Methodology & Limitations",
+    ]
+)
+
+with tabs[0]:
+    st.subheader("PM2.5 vs meteorological variables")
+    if weather_join.empty:
+        st.warning("The OpenAQ-to-weather join artifact exists but contains no rows.")
+    else:
+        weather_join["timestamp"] = pd.to_datetime(
+            weather_join["timestamp"], utc=True, errors="coerce"
+        )
+        weather_join = weather_join.dropna(subset=["timestamp"])
+        st.caption(
+            f"Exact UTC matches: {len(weather_join):,}. "
+            f"Matched period: {weather_join['timestamp'].min()} to "
+            f"{weather_join['timestamp'].max()}."
+        )
+    if weather_corr.empty:
+        st.warning("No weather-correlation results are available to display.")
+    else:
+        weather_corr[["pearson_r", "spearman_rho"]] = weather_corr[
+            ["pearson_r", "spearman_rho"]
+        ].apply(pd.to_numeric, errors="coerce")
+        st.dataframe(weather_corr.round(3), width="stretch", hide_index=True)
+        st.bar_chart(
+            weather_corr.set_index("weather_variable")[["pearson_r", "spearman_rho"]],
+            height=340,
+        )
+
+    if not weather_join.empty:
+        for column in (
+            "pm25_ug_m3",
+            "temperature_2m",
+            "dew_point_2m",
+            "relative_humidity_2m",
+            "cloud_cover",
+            "wind_speed_10m",
+        ):
+            weather_join[column] = pd.to_numeric(weather_join[column], errors="coerce")
+        st.markdown("**OpenAQ PM2.5 time series**")
+        st.line_chart(weather_join.set_index("timestamp")[["pm25_ug_m3"]], height=240)
+        st.markdown("**Temperature and dew point (°C)**")
+        st.line_chart(
+            weather_join.set_index("timestamp")[["temperature_2m", "dew_point_2m"]],
+            height=240,
+        )
+        st.markdown("**Relative humidity and cloud cover (%)**")
+        st.line_chart(
+            weather_join.set_index("timestamp")[
+                ["relative_humidity_2m", "cloud_cover"]
+            ],
+            height=240,
+        )
+        st.markdown("**Wind speed (m/s)**")
+        st.line_chart(
+            weather_join.set_index("timestamp")[["wind_speed_10m"]], height=200
+        )
+        scatter_rows = weather_join.dropna(subset=["temperature_2m", "pm25_ug_m3"])
+        if not scatter_rows.empty:
+            st.markdown("**PM2.5 vs temperature**")
+            st.scatter_chart(
+                scatter_rows, x="temperature_2m", y="pm25_ug_m3", height=300
+            )
+    st.warning(
+        "The station is "
+        + _metric(w.get("station_to_weather_grid_distance_km"), 2, " km")
+        + " from the weather grid point. These are regional exploratory relationships, not a "
+        "co-located comparison, and they do not establish causality."
+    )
+
+with tabs[1]:
+    st.subheader("Cairo OpenAQ sensor vs governorate-area CAMS EAC4")
+    if cams_join.empty:
+        st.warning("The CAMS EAC4-to-OpenAQ join artifact contains no rows.")
+    else:
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Pearson r", _metric(c.get("pearson_r"), 3))
+        m2.metric("Spearman rho", _metric(c.get("spearman_rho"), 3))
+        m3.metric(
+            "Mean bias CAMS − OpenAQ",
+            _metric(c.get("mean_bias_cams_minus_openaq_ug_m3"), 1, " µg/m³"),
+        )
+        m4.metric("MAE", _metric(c.get("mae_ug_m3"), 1, " µg/m³"))
+        cams_join["valid_time_utc"] = pd.to_datetime(
+            cams_join["valid_time_utc"], errors="coerce", utc=True
+        )
+        for column in ("openaq_pm25_ug_m3", "pm25_ug_m3"):
+            cams_join[column] = pd.to_numeric(cams_join[column], errors="coerce")
+        cams_join = cams_join.dropna(
+            subset=["valid_time_utc", "openaq_pm25_ug_m3", "pm25_ug_m3"]
+        )
+        if not cams_join.empty:
+            st.line_chart(
+                cams_join.set_index("valid_time_utc")[
+                    ["openaq_pm25_ug_m3", "pm25_ug_m3"]
+                ],
+                height=360,
+            )
+            st.scatter_chart(
+                cams_join,
+                x="openaq_pm25_ug_m3",
+                y="pm25_ug_m3",
+                height=320,
+            )
+            st.dataframe(cams_join.head(100), width="stretch", hide_index=True)
+        else:
+            st.warning(
+                "No valid numeric time pairs are available for the CAMS EAC4 charts."
+            )
+    st.warning(
+        "This comparison pairs one OpenAQ sensor with an area-weighted CAMS EAC4 governorate mean; "
+        "their spatial supports differ, and a high bias means correlation alone cannot establish CAMS accuracy."
+    )
+
+with tabs[2]:
+    st.subheader("CAMS Global monthly coverage")
+    st.write(
+        {
+            "Rows": g.get("rows", "—"),
+            "Governorates": g.get("governorates", "—"),
+            "Months": g.get("months", "—"),
+            "Period": (f"{g.get('period_start', '—')} → {g.get('period_end', '—')}"),
+            "100% temporal coverage": g.get("rows_temporal_coverage_100pct", "—"),
+            "100% spatial coverage": g.get("rows_spatial_coverage_100pct", "—"),
+        }
+    )
+    if cams_global.empty:
+        st.warning("The CAMS Global monthly artifact contains no rows.")
+    else:
+        cams_global["month_start_date"] = pd.to_datetime(
+            cams_global["month_start_date"], errors="coerce"
+        )
+        options = sorted(cams_global["name_en"].dropna().astype(str).unique())
+        if not options:
+            st.warning(
+                "No valid governorate names are available in the CAMS Global monthly artifact."
+            )
+        else:
+            selected_governorate = st.selectbox(
+                "Governorate", options, key="global_gov"
+            )
+            selected = (
+                cams_global.loc[
+                    cams_global["name_en"].astype(str) == selected_governorate
+                ]
+                .sort_values("month_start_date")
+                .copy()
+            )
+            selected["average_value"] = pd.to_numeric(
+                selected["average_value"], errors="coerce"
+            )
+            selected = selected.dropna(subset=["month_start_date", "average_value"])
+            if selected.empty:
+                st.warning(
+                    "No valid monthly values are available for the selected governorate."
+                )
+            else:
+                st.line_chart(
+                    selected.set_index("month_start_date")[["average_value"]],
+                    height=320,
+                )
+                st.dataframe(selected, width="stretch", hide_index=True)
+    st.caption(
+        "CAMS Global monthly is a separate product from CAMS EAC4; the current data periods do not overlap."
+    )
+
+with tabs[3]:
+    st.subheader("Join rules and limitations")
+    st.markdown(
+        """
+- All temporal joins use exact UTC timestamp matches.
+- No interpolation, forward-fill, or backfill is applied.
+- OpenAQ sensor readings are not treated as the same measurement type as reanalysis output.
+- The weather grid point is spatially distant from the OpenAQ sensor; the relationship is exploratory only.
+- CAMS EAC4 is compared with one Cairo station over one month only.
+- CAMS Global monthly covers 27 governorates and 12 months, but it is a different product and period from EAC4.
+- Correlation does not imply causation and is not sufficient on its own to assess model quality.
+        """
+    )
+    st.json(
+        {
+            "overall_readiness": kpi.get("overall_readiness", "unknown"),
+            "blockers": kpi.get("blockers", []),
+            "weather_reanalysis": w,
+            "cams_eac4_vs_openaq": c,
+        }
+    )

@@ -1,0 +1,4 @@
+# Optional research and spatial-audit dependencies used by the full test suite.
+duckdb==1.4.0
+xarray==2025.4.0
+shapely==2.2.0

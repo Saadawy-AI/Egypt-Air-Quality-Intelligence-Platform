@@ -1,0 +1,216 @@
+contract:
+  name: eaqi_governorate_3period_7day_forecast
+  version: 1
+  status: requirements_approved_data_contract_draft
+  created_at: "2026-12-09"
+  product:
+    application: ml_prediction_dashboard
+    separate_from: analytics_dashboard
+    geography:
+      country: Egypt
+      expected_governorates: 27
+      geography_reference: CAPMAS_admin1
+      geography_version: pending_qualification
+    timezone: Africa/Cairo
+    horizon:
+      calendar_days: 7
+      periods_per_day: 3
+      forecast_slots_per_governorate: 21
+      lead_unit: period_slot
+  periods:
+    - code: MORNING
+      local_start: "06:00"
+      local_end: "12:00"
+      attribution: period_start_local_date
+    - code: MIDDAY
+      local_start: "12:00"
+      local_end: "18:00"
+      attribution: period_start_local_date
+    - code: EVENING_NIGHT
+      local_start: "18:00"
+      local_end: "06:00"
+      end_day_offset: 1
+      attribution: period_start_local_date
+      expected_native_sample_count: timezone_aware_interval_and_native_cadence
+      daylight_saving_aware: true
+  targets:
+    - pollutant: PM25
+      unit: "ug/m3"
+      required: true
+      historical_target_source: CAMS_EAC4_candidate
+      source_status: annual_2024_2025_data_integrity_passed_training_approval_pending
+    - pollutant: PM10
+      unit: "ug/m3"
+      required: true
+      historical_target_source: CAMS_EAC4_candidate
+      source_status: annual_2024_2025_data_integrity_passed_training_approval_pending
+  outputs:
+    period_concentration:
+      required: true
+      aggregation: arithmetic_mean_of_native_3hourly_values
+      interpolation: forbidden
+      coverage_threshold: 1.0  # strict training labels require every expected native sample
+    severity:
+      required: true
+      standard: pending_public_health_standard_approval
+      methodology_versioned: true
+    aqi:
+      required: true
+      standard: pending_approval_us_epa_or_egyptian
+      use_pollutant_specific_averaging_windows: true
+      period_mean_is_official_aqi_input: false
+      partial_pollutant_output_label: PM25_PM10_DERIVED_AQI_INDICATOR
+      full_aqi_claim_allowed_without_all_required_subindices: false
+    reliability:
+      required: conditional
+      show_percentage_before_calibration: false
+      evaluate_by:
+        - pollutant
+        - governorate
+        - period
+        - forecast_lead_day
+  logical_grain:
+    forecast:
+      - governorate_code
+      - local_date
+      - period_code
+      - pollutant
+      - forecast_origin_utc
+    training:
+      - governorate_code
+      - local_date
+      - period_code
+      - pollutant
+      - source_cohort
+  required_fields:
+    - governorate_code
+    - governorate_name
+    - geography_version
+    - local_date
+    - period_code
+    - interval_start_utc
+    - interval_end_utc
+    - interval_start_local
+    - interval_end_local
+    - pollutant
+    - value
+    - unit
+    - aggregation_method
+    - valid_sample_count
+    - expected_sample_count
+    - coverage_ratio
+    - source_name
+    - source_cohort
+    - source_dataset_version
+    - target_semantics
+    - forecast_origin_utc
+    - forecast_initialization_utc
+    - forecast_lead
+    - availability_time_utc
+    - data_snapshot_id
+    - feature_set_version
+    - model_version
+    - generated_at_utc
+    - quality_status
+  source_cohorts:
+    - name: cams_eac4_reanalysis
+      role: historical_modeled_target_candidate
+      interchangeable_with_observations: false
+    - name: openaq_station_observations
+      role: observational_validation
+      current_geographic_scope: Cairo_only
+    - name: cams_global_forecast_archive
+      role: point_in_time_forecast_feature_or_benchmark
+      max_documented_horizon_days: 5
+    - name: open_meteo_current_silver
+      role: schema_and_recent_data_checks
+      historical_training_ready: false
+  modeling:
+    preferred_candidate: global_multi_governorate_multi_horizon
+    compare_with:
+      - persistence
+      - seasonal_period_baseline
+    evaluation:
+      method: rolling_origin_backtesting
+      metrics:
+        - MAE
+        - RMSE
+      stratify_by:
+        - pollutant
+        - governorate
+        - period
+        - forecast_lead_day
+      days_6_7_require_separate_validation: true
+      point_in_time_features_only: true
+      random_row_split_forbidden: true
+  release_gates:
+    - qualified_pm25_historical_target
+    - qualified_pm10_historical_target
+    - point_in_time_forecast_vintages
+    - spatial_aggregation_qualification
+    - period_aggregation_and_coverage_rules
+    - approved_aqi_and_severity_standard
+    - leakage_and_temporal_contract_tests
+    - lead_specific_rolling_origin_evaluation
+    - baseline_comparison_pass
+    - artifact_schema_and_approval_pass
+    - explicit_production_approval
+  prohibited_until_explicitly_approved:
+    - model_training
+    - ads_extraction
+    - ml_gold_publication
+    - model_registration
+    - production_inference_scheduling
+    - mutation_of_existing_jobs_or_checkpoints
+
+  pilot_evidence:
+    source: data/analytics/cams_eac4_analysis/prepared_hourly.csv
+    source_cohort: CAMS_EAC4_REANALYSIS
+    source_period: 2024-01-01_to_2024-01-31_Africa_Cairo
+    native_cadence_hours: 3
+    source_rows: 6696
+    governorates: 27
+    period_slots_profiled: 2538
+    strict_complete_slots: 2484
+    strict_complete_ratio: 0.97872
+    incomplete_slots: 54
+    incomplete_reason: left_and_right_edge_truncation_of_evening_night_periods
+    pm10_available_in_pilot: false
+    qualification: single_month_period_aggregation_pilot_only
+    training_approved: false
+
+  multiseason_pilot_evidence:
+    source: data/staging/research/cams_eac4_multiseason_2025
+    months: [2025-01, 2025-04, 2025-07, 2025-10]
+    pollutants: [PM25, PM10]
+    pm10_available: true
+    paired_complete_period_rows: 9855
+    pm10_below_pm25_violations: 0
+    native_timestamps: 984
+    grid_time_values: 247968
+    governorates: 27
+    governorate_timestamp_rows: 26568
+    period_groups: 10125
+    complete_period_groups: 9855
+    incomplete_period_groups: 270
+    strict_complete_ratio: 0.9733333333
+    evening_night_expected_samples: [3, 4, 5]
+    qualification: four_season_research_sample_not_training_approved
+    training_approved: false
+
+  annual_reanalysis_evidence:
+    source: data/staging/research/cams_eac4_reanalysis_supervised_v1/manifest.json
+    years: [2024, 2025]
+    paired_period_rows: 59211
+    complete_paired_period_rows: 59157
+    incomplete_paired_period_rows: 54
+    eligible_pollutant_target_rows: 118314
+    target_rows_by_pollutant:
+      PM25: 59157
+      PM10: 59157
+    cross_pollutant_order_violations: 0
+    incomplete_reason: year_end_evening_night_requires_following_year_native_samples
+    target_semantics: modeled_reanalysis_value_not_ground_observation
+    data_integrity_status: passed
+    training_approved: false
+    operational_forecast_feature_eligible: false

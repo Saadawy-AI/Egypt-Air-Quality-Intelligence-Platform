@@ -1,0 +1,96 @@
+contract:
+  name: eaqi_official_reference_station_dataset_intake
+  version: "1.0"
+  status: "research_intake_candidate"
+  purpose: >
+    Validate an official Egyptian ambient-air station data delivery before
+    independent QA, calibration, spatial representativeness and research review.
+  supported_targets: [PM25, PM10]
+  expected_grain: >
+    One station x pollutant x averaging interval x source revision.
+  manifest_required:
+    - dataset_id
+    - source_authority
+    - source_program
+    - release_version
+    - source_release_reference
+    - manifest_created_at_utc
+    - inventory_as_of_date
+    - data_period_start_utc
+    - data_period_end_utc
+    - timezone
+    - timestamp_semantics
+    - files
+  manifest_conditional:
+    timestamp_semantics:
+      allowed: [interval_start, interval_end, interval_midpoint, provider_valid_time]
+    files:
+      fields: [path, sha256, row_count]
+    research_permission:
+      fields: [reuse_permission_status, reuse_approval_reference]
+      approval_required_for_research_review: true
+    qualification_evidence:
+      fields:
+        - qa_package_reference
+        - calibration_package_reference
+        - data_dictionary_reference
+      missing_evidence_blocks_research_package_readiness: true
+  station_inventory_required:
+    - station_id
+    - latitude
+    - longitude
+    - governorate_code
+    - station_class
+    - status
+    - active_from_utc
+    - supported_pollutants
+    - measurement_method
+  station_inventory_rules:
+    - station_id_must_be_unique
+    - coordinates_must_be_wgs84
+    - deployment_interval_must_be_valid
+    - every_record_must_reference_a_known_station
+    - event_time_must_fall_within_deployment_interval
+    - actual_delivered_inventory_count_is_authoritative_for_this_release
+    - published_national_station_count_claims_are_assertions_not_inventory
+  measurement_required:
+    - source_record_id
+    - station_id
+    - pollutant_code
+    - observed_at_utc
+    - averaging_period_seconds
+    - concentration_value
+    - unit
+    - quality_status
+  measurement_rules:
+    pollutant_code: [PM25, PM10]
+    units: [ug/m3, "µg/m³", "μg/m³", mcg/m3]
+    non_negative_finite_concentration: true
+    averaging_period_seconds_must_be_positive: true
+    timestamp_must_be_timezone_aware: true
+    quality_status:
+      - valid
+      - suspect
+      - invalid
+      - missing
+      - not_provided
+    preserve_all_quality_flags: true
+    implicit_unit_conversion: forbidden
+    duplicate_event_identity:
+      key: [station_id, pollutant_code, averaging_period_seconds, observed_at_utc]
+      action: block_until_revision_reconciliation
+    expected_interval_completeness:
+      preconfigured_threshold: false
+      action: profile_delivered_cadence_then_agree_with_custodian
+  hard_separation_of_gates:
+    intake_integrity_pass_does_not_mean:
+      - measurement_quality_certified
+      - calibration_verified
+      - spatial_representativeness_established
+      - research_reuse_approved
+      - model_training_authorized
+      - production_or_operational_use_authorized
+    output_flags_always_false:
+      - eligible_for_training
+      - eligible_for_operational_use
+      - eligible_for_governorate_area_labels

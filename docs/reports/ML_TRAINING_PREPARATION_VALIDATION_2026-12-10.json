@@ -1,0 +1,208 @@
+{
+  "report_version": "1.0",
+  "generated_at_utc": "2026-12-09T23:31:37.433421+00:00",
+  "dataset": "CAMS_EAC4_reanalysis_supervised_research_v1",
+  "source_cohort": "cams_eac4_reanalysis",
+  "source_semantics": "modeled_reanalysis_value_not_ground_observation",
+  "manifest_status": "RESEARCH_ONLY_NOT_TRAINING_APPROVED",
+  "row_summary": {
+    "paired_period_rows": 59211,
+    "paired_complete_period_rows": 59157,
+    "paired_incomplete_period_rows": 54,
+    "target_rows_all": 118422,
+    "eligible_target_rows": 118314,
+    "eligible_rows_by_pollutant": {
+      "PM10": 59157,
+      "PM25": 59157
+    },
+    "governorates": 27,
+    "years": [
+      2024,
+      2025
+    ]
+  },
+  "quality_checks": {
+    "input_sha256_match": true,
+    "input_sha256_2024_pm25": true,
+    "input_sha256_2024_pm10": true,
+    "input_sha256_2025_pm25": true,
+    "input_sha256_2025_pm10": true,
+    "paired_key_unique": true,
+    "expected_governorate_count_27": true,
+    "expected_years_2024_2025": true,
+    "paired_rows_match_manifest": true,
+    "complete_rows_match_manifest": true,
+    "incomplete_rows_match_manifest": true,
+    "complete_target_candidates_match_manifest": true,
+    "two_pollutants_per_complete_period": true,
+    "long_targets_two_rows_per_paired_period": true,
+    "target_pollutants_exactly_pm25_pm10": true,
+    "all_eligible_rows_marked_complete": true,
+    "all_eligible_rows_pass_cross_pollutant_order": true,
+    "finite_eligible_targets": true,
+    "no_duplicate_long_target_identity": true,
+    "source_semantics_preserved": true,
+    "no_availability_or_forecast_origin_claims": true
+  },
+  "quality_status": "PASS",
+  "quality_blockers": [],
+  "output_artifacts": {
+    "paired_periods_all": {
+      "path": "data\\staging\\research\\cams_eac4_reanalysis_supervised_v1\\paired_periods_all.parquet",
+      "rows": 59211,
+      "bytes": 1236269,
+      "sha256": "48d17099464dfb91394e2226156d95c7031c1278f2fbab5cf117f7766e117295"
+    },
+    "targets_long_all": {
+      "path": "data\\staging\\research\\cams_eac4_reanalysis_supervised_v1\\targets_long_all.parquet",
+      "rows": 118422,
+      "bytes": 2130763,
+      "sha256": "b160e0ac70427bd49f82aa49aa086178ef445fabd5e5b540e83b72f17f419055"
+    },
+    "training_label_candidates": {
+      "path": "data\\staging\\research\\cams_eac4_reanalysis_supervised_v1\\training_label_candidates.parquet",
+      "rows": 118314,
+      "bytes": 2135631,
+      "sha256": "e299020c0001dc6b6e61682f9eb7b2f17a8940e841d8093908ff10ef611877b8"
+    }
+  },
+  "feature_readiness": "RESEARCH_FEATURE_CANDIDATE_BUILT_POINT_IN_TIME_NOT_QUALIFIED",
+  "training_authorized": false,
+  "operational_forecast_training_authorized": false,
+  "training_release_blockers": [
+    "CAMS EAC4 is a modeled reanalysis cohort, not ground-monitor truth or archived forecast-vintage data.",
+    "Historical issue-time availability of lagged EAC4 predictors is not demonstrated; point_in_time_features_verified=false.",
+    "No qualified 7-day historical forecast-vintage archive; current CAMS Global documented max is 5 days and days 6–7 require another qualified source or unavailable marking.",
+    "OpenAQ PM2.5 observations cover only three independent sensors in three locations and are not nationwide ground truth.",
+    "DWH Gate 0 remains open for boundary licensing/vintage, source-label policy, production offset/checkpoint migration evidence and provider/source-consumer approvals.",
+    "AQI and severity standard selection remains pending owner approval.",
+    "No human source-owner/data-owner training release approval file exists.",
+    "Existing PM2.5 artifacts have an 18-feature schema; the current OpenAQ hourly inference contract has 17 features. Existing research artifacts must not be loaded or deployed under the current contract."
+  ],
+  "decision": "The 2024–2025 EAC4 target cohort passed data-integrity and label-quality checks. A 47-feature lagged-meteorology research matrix was subsequently built with 117,990 rows and chronological train/validation/test partitions. It is retrospective reanalysis research data only, not point-in-time eligible for operational forecasting, and is not approved for training. All training entrypoints now fail closed until the exact immutable dataset manifest and scope are explicitly approved by a named data/model owner.",
+  "feature_candidate": {
+    "manifest_path": "data/staging/research/cams_eac4_reanalysis_feature_candidates_v1/manifest.json",
+    "manifest_status": "RESEARCH_FEATURE_CANDIDATE_NOT_TRAINING_APPROVED",
+    "manifest_sha256": "520c70d8ad0a714077c08284aaa4a1c9fc54429387176282c0ef1cbdbcbb2209",
+    "data_snapshot_id": "8579b25d08844418a3356d1aa1dec21ec1d327ae590eaa60ec2092f44a9d8a7a",
+    "feature_set_version": "eac4_reanalysis_lagged_meteorology_v1",
+    "row_summary": {
+      "target_rows_before_features": 118314,
+      "rows_after_lag_and_feature_completeness": 117990,
+      "excluded_missing_lag_history_or_features": 324,
+      "rows_by_pollutant": {
+        "PM10": 58995,
+        "PM25": 58995
+      },
+      "rows_by_split": {
+        "test": 17712,
+        "train": 82566,
+        "validation": 17712
+      },
+      "governorates": 27,
+      "years": [
+        2024,
+        2025
+      ],
+      "features": [
+        "lag1_t2m",
+        "lag1_d2m",
+        "lag1_u10",
+        "lag1_v10",
+        "lag1_msl",
+        "lag2_t2m",
+        "lag2_d2m",
+        "lag2_u10",
+        "lag2_v10",
+        "lag2_msl",
+        "lag3_t2m",
+        "lag3_d2m",
+        "lag3_u10",
+        "lag3_v10",
+        "lag3_msl",
+        "day_of_year_sin",
+        "day_of_year_cos",
+        "period_morning",
+        "period_midday",
+        "period_evening_night",
+        "governorate_01",
+        "governorate_02",
+        "governorate_03",
+        "governorate_04",
+        "governorate_11",
+        "governorate_12",
+        "governorate_13",
+        "governorate_14",
+        "governorate_15",
+        "governorate_16",
+        "governorate_17",
+        "governorate_18",
+        "governorate_19",
+        "governorate_21",
+        "governorate_22",
+        "governorate_23",
+        "governorate_24",
+        "governorate_25",
+        "governorate_26",
+        "governorate_27",
+        "governorate_28",
+        "governorate_29",
+        "governorate_31",
+        "governorate_32",
+        "governorate_33",
+        "governorate_34",
+        "governorate_35"
+      ],
+      "all_feature_values_finite": true,
+      "no_contemporaneous_raw_eac4_predictors": true,
+      "point_in_time_eligible": false
+    },
+    "outputs": {
+      "parquet": {
+        "path": "data\\staging\\research\\cams_eac4_reanalysis_feature_candidates_v1\\research_feature_candidates.parquet",
+        "rows": 117990,
+        "sha256": "6d948a73f8dc779a08b92de51e4ea2e7b67d15cdcdd7c10994a08d828b978564",
+        "bytes": 13432285
+      },
+      "csv": {
+        "path": "data\\staging\\research\\cams_eac4_reanalysis_feature_candidates_v1\\research_feature_candidates.csv",
+        "rows": 117990,
+        "sha256": "8070732f95929a7e898bbdd3136e27d939b4b76a45e39afe059e4f73bc42f5f7",
+        "bytes": 97055345
+      }
+    },
+    "point_in_time_features_verified": false,
+    "training_approved": false,
+    "operational_forecast_eligible": false
+  },
+  "research_training_runner": {
+    "path": "ml/training/train_eac4_reanalysis_research.py",
+    "status": "implemented_owner_gated_not_executed",
+    "task_scope": "eac4_reanalysis_research",
+    "selection": "HistGradientBoosting vs ExtraTrees on validation",
+    "final_evaluation": "refit train+validation; locked chronological test; governorate-period climatology baseline",
+    "output_scope": "ml/models/research/eac4_reanalysis/<data_snapshot_id>/",
+    "production_deployed": false,
+    "registry_updated": false,
+    "inference_scheduled": false,
+    "uses_manifest_from_approval_record": true
+  },
+  "training_gate": {
+    "status": "fail_closed",
+    "approval_file": "ml/training/training_release_approval.json",
+    "approval_file_exists": false,
+    "requires_manifest_sha256": true,
+    "verifies_manifest_declared_artifact_sha256": true,
+    "requires_named_owner_and_decision_reference": true
+  },
+  "validation_results": {
+    "training_gate_tests": "7 passed",
+    "full_ml_unit_suite": "54 passed, 1 warning",
+    "full_non_spark_suite": "412 passed, 12 skipped, 1 deselected, 1 warning",
+    "docker_spark_suite_previous_pass": "22 passed, 5 skipped",
+    "ruff": "passed",
+    "compile_checks": "passed",
+    "git_diff_check": "passed",
+    "research_runner_tests": "2 passed"
+  }
+}

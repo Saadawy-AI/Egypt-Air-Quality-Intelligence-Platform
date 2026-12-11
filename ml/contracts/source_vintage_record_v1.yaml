@@ -1,0 +1,130 @@
+contract:
+  name: eaqi_multi_source_vintage_record
+  version: "1.0"
+  status: "research_contract_candidate"
+  purpose: >
+    Preserve source semantics, point-in-time availability, spatial support and
+    immutable lineage for every source row used in EAQI ML.
+  record_grain: "one source record x pollutant_or_variable x valid_time x spatial_support"
+  required_fields:
+    - source_name
+    - source_product
+    - source_cohort_id
+    - source_record_id
+    - target_semantics
+    - record_role
+    - valid_time_utc
+    - retrieved_at_utc
+    - unit
+    - quality_status
+    - spatial_support_type
+    - value
+    - lineage
+  target_semantics:
+    - station_observation
+    - reanalysis_pollutant_output
+    - reanalysis_weather_output
+    - reanalysis_aerosol_output
+    - reanalysis_trace_gas_output
+    - forecast_pollutant_output
+    - forecast_weather_output
+    - analysis_pollutant_output
+    - analysis_weather_output
+    - derived_index
+    - derived_feature
+  record_role: [predictor, label, reference]
+  spatial_support_type:
+    - station_point
+    - grid_cell
+    - governorate_aggregate
+    - provider_location_point
+    - derived
+  conditional_fields:
+    station_observation:
+      required: [station_id, pollutant_code, averaging_period]
+      spatial_support_type: station_point
+    reanalysis_pollutant_output:
+      required: [model_code, pollutant_code]
+      restrictions:
+        - "Modeled reanalysis target, not ground truth."
+        - "Not eligible as operational predictor without a genuine archived issue vintage."
+    reanalysis_weather_output:
+      required: [model_code, variable_code]
+      restrictions:
+        - "Retrospective covariate only unless point-in-time vintage is separately proven."
+    reanalysis_aerosol_output:
+      required: [model_code, variable_code]
+      restrictions:
+        - "Retrospective aerosol product; preserve native units and aggregation support."
+        - "Not operationally eligible without a true issue-time archive."
+    reanalysis_trace_gas_output:
+      required: [model_code, variable_code]
+      optional: [model_level]
+      restrictions:
+        - "Preserve model vertical level and native mixing-ratio units."
+        - "Model-level-60 mixing ratios are not surface concentrations."
+        - "Retrospective covariate only; not operationally eligible."
+    forecast_pollutant_output:
+      required: [model_code, forecast_initialization_utc, forecast_lead_hours, pollutant_code]
+      lineage_fields: [model_run_id, available_at_utc, availability_verified]
+      restrictions:
+        - "Forecast model output, not independent station truth."
+    forecast_weather_output:
+      required: [model_code, forecast_initialization_utc, forecast_lead_hours, variable_code]
+      lineage_fields: [model_run_id, available_at_utc, availability_verified]
+    analysis_pollutant_output:
+      required: [model_code, pollutant_code]
+      restrictions:
+        - "Analysis is not a forecast vintage."
+    analysis_weather_output:
+      required: [model_code, variable_code]
+      restrictions:
+        - "Analysis is not a forecast vintage."
+    derived_index:
+      required: [formula_version]
+    derived_feature:
+      required: [variable_code]
+  lineage:
+    required: [manifest_id, raw_sha256, transformation_version]
+    optional: [source_snapshot_id, source_batch_ref, extraction_run_ref, parent_manifest_id]
+  point_in_time:
+    operational_predictor_fields:
+      - prediction_origin_utc
+      - available_at_utc
+      - availability_verified
+    forecast_predictor_additional_fields:
+      - forecast_initialization_utc
+      - forecast_lead_hours
+      - model_run_id
+    rules:
+      - "availability_verified must be true."
+      - "available_at_utc must be <= prediction_origin_utc."
+      - "forecast_initialization_utc must be <= prediction_origin_utc."
+      - "forecast_lead_hours must equal valid_time_utc - forecast_initialization_utc."
+      - "station observation valid_time_utc must be <= prediction_origin_utc."
+      - "reanalysis and analysis products are blocked as operational predictors."
+  modeling_tracks:
+    operational_forecast:
+      labels: [station_observation]
+      allowed_predictors: [station_observation, forecast_pollutant_output, forecast_weather_output, derived_feature]
+    observation_supervised:
+      labels: [station_observation]
+    reanalysis_research:
+      labels: [reanalysis_pollutant_output]
+      predictors:
+        - reanalysis_pollutant_output
+        - reanalysis_weather_output
+        - reanalysis_aerosol_output
+        - reanalysis_trace_gas_output
+    forecast_emulation_research:
+      labels: [forecast_pollutant_output]
+      note: "Emulates provider forecast output; must not be described as ground-truth forecast skill."
+    diagnostic_only:
+      note: "For source comparison and QA; no operational eligibility implied."
+  non_negotiable:
+    - "Never pool distinct target_semantics into one unlabeled target."
+    - "Never treat CAMS EAC4, CAMS Global Forecast or Open-Meteo output as station observations."
+    - "Never infer response-level model_run_id from latest provider metadata."
+    - "Never silently interpolate missing station labels or substitute an outside-polygon grid cell."
+    - "Keep provider/model lineage to detect correlated sources and prevent false ensemble independence."
+    - "Use chronological splits and preserve an untouched final test cohort."

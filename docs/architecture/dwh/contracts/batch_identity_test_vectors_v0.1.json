@@ -1,0 +1,35 @@
+{
+  "vector_version": "0.1",
+  "algorithm": "SHA256(canonical_json(batch_identity))",
+  "batch_id_format": "b1-<first_24_hex_chars_of_sha256>",
+  "canonical_json_rules": {
+    "encoding": "UTF-8",
+    "object_keys": "lexicographically sorted",
+    "separators": [",", ":"],
+    "ensure_ascii": false,
+    "allow_nan": false,
+    "source_batch_refs": "canonicalize each reference, then sort by its canonical JSON string",
+    "identity_fields": [
+      "dataset",
+      "schema_version",
+      "source_code",
+      "sorted_source_batch_refs",
+      "source_payload_sha256",
+      "transform_version"
+    ]
+  },
+  "input": {
+    "dataset": "facts/fact_air_quality_observation_hourly",
+    "schema_version": 1,
+    "source_code": "openaq",
+    "sorted_source_batch_refs": [
+      {"source_batch_id": "openaq-2026-12-07-b", "topic": null},
+      {"source_batch_id": "openaq-2026-12-07-a", "topic": null}
+    ],
+    "source_payload_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "transform_version": "silver-dwh-0.2.1"
+  },
+  "canonical_json": "{\"dataset\":\"facts/fact_air_quality_observation_hourly\",\"schema_version\":1,\"sorted_source_batch_refs\":[{\"source_batch_id\":\"openaq-2026-12-07-a\",\"topic\":null},{\"source_batch_id\":\"openaq-2026-12-07-b\",\"topic\":null}],\"source_code\":\"openaq\",\"source_payload_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"transform_version\":\"silver-dwh-0.2.1\"}",
+  "sha256": "8ae55d4ac48348fcaea93600f7528ccf530c28dfecaff0c578358699ec308ae9",
+  "batch_id": "b1-8ae55d4ac48348fcaea93600"
+}

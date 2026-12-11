@@ -1,0 +1,68 @@
+{
+  "snapshot_version": "1.0",
+  "retrieved_on": "2026-12-06",
+  "provider": "OpenAQ v3 API",
+  "purpose": "Reference metadata for DWH source-location and sensor conformance. This is a public provider metadata snapshot, not a substitute for future refreshes.",
+  "credential_material_included": false,
+  "timezone": "Africa/Cairo",
+  "locations": [
+    {
+      "location_id": 352828,
+      "name": "Cairo",
+      "locality": "N/A",
+      "country_code": "EG",
+      "timezone": "Africa/Cairo",
+      "is_mobile": false,
+      "is_monitor": true,
+      "provider": "AirNow",
+      "owner": "Unknown Governmental Organization",
+      "coordinates": { "latitude": 31.23378, "longitude": 30.04102 },
+      "licenses": [{ "name": "US Public Domain", "attribution": "Unknown Governmental Organization", "date_from": "2016-01-30", "date_to": null }],
+      "sensors": [{ "sensor_id": 2003558, "parameter": "pm25", "unit": "µg/m³" }],
+      "quality_notes": [
+        "Provider API coordinates match the local Bronze and Silver values exactly.",
+        "The location name is Cairo, but the point is suspicious relative to the label. Do not swap axes or assign a conformed governorate without independent geographic evidence."
+      ]
+    },
+    {
+      "location_id": 1621200,
+      "name": "Cairo",
+      "locality": "N/A",
+      "country_code": "EG",
+      "timezone": "Africa/Cairo",
+      "is_mobile": false,
+      "is_monitor": true,
+      "provider": "AirNow",
+      "owner": "Unknown Governmental Organization",
+      "coordinates": { "latitude": 30.04147, "longitude": 31.23289 },
+      "licenses": [{ "name": "US Public Domain", "attribution": "Unknown Governmental Organization", "date_from": "2016-01-30", "date_to": null }],
+      "sensors": [{ "sensor_id": 7041505, "parameter": "pm25", "unit": "µg/m³" }],
+      "quality_notes": ["Provider API coordinates match the local Bronze and Silver values exactly."]
+    },
+    {
+      "location_id": 6528506,
+      "name": "Walkthru Earth Main",
+      "locality": null,
+      "country_code": "EG",
+      "timezone": "Africa/Cairo",
+      "is_mobile": false,
+      "is_monitor": false,
+      "provider": "AirGradient",
+      "owner": "Walkthru Earth",
+      "coordinates": { "latitude": 30.099407670574287, "longitude": 31.63850168272893 },
+      "licenses": [{ "name": "CC BY 4.0", "attribution": "Walkthru Earth", "date_from": "2023-07-15", "date_to": null }],
+      "sensors": [
+        { "sensor_id": 17538371, "parameter": "pm1", "unit": "µg/m³" },
+        { "sensor_id": 17538372, "parameter": "pm25", "unit": "µg/m³" },
+        { "sensor_id": 17538373, "parameter": "relativehumidity", "unit": "%" },
+        { "sensor_id": 17538374, "parameter": "temperature", "unit": "c" },
+        { "sensor_id": 17538375, "parameter": "um003", "unit": "particles/cm³" }
+      ],
+      "quality_notes": [
+        "is_monitor=false; do not classify as a reference monitor.",
+        "Location-level attribution and license differ from the AirNow locations.",
+        "Current Silver has a missing governorate label for most rows from this location."
+      ]
+    }
+  ]
+}

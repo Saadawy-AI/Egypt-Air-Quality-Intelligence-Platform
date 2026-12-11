@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "openaq_metadata_snapshot_v0.1.schema.json",
+  "title": "OpenAQ source metadata snapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "snapshot_schema_version",
+    "source_code",
+    "entity_type",
+    "entity_natural_key",
+    "observed_at_utc",
+    "source_effective_from_utc",
+    "source_effective_to_utc",
+    "snapshot_id",
+    "snapshot_sha256",
+    "attributes"
+  ],
+  "properties": {
+    "snapshot_schema_version": {"const": "1.0"},
+    "source_code": {"const": "openaq"},
+    "entity_type": {"enum": ["location", "sensor"]},
+    "entity_natural_key": {"type": "string", "minLength": 1},
+    "observed_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "source_effective_from_utc": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "source_effective_to_utc": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "snapshot_id": {
+      "type": "string",
+      "pattern": "^opaq-meta-v1-[a-f0-9]{24}$"
+    },
+    "snapshot_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "attributes": {"type": "object"}
+  }
+}

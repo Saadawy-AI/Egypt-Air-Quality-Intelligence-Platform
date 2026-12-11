@@ -1,0 +1,160 @@
+contract:
+  name: eaqi_noaa_gfs_to_cams_eac4_research_emulation
+  version: "1.0"
+  status: "research_cohort_in_preparation"
+  purpose: >
+    Emulate CAMS EAC4 governorate-period PM2.5 and PM10 modeled-reanalysis
+    outputs using archived NOAA/NCEP GFS forecast meteorology. This is not
+    station-observation supervision, independent pollution forecast skill,
+    operational forecasting, or a public-health AQI model.
+  sources:
+    predictor:
+      provider: "NOAA/NCEP via NSF NCAR GDEX"
+      dataset_id: "d084001"
+      doi: "10.5065/D65D8PWK"
+      product: "NCEP GFS 0.25 Degree Global Forecast Grids Historical Archive"
+      native_format: "WMO GRIB2"
+      retrieval: "THREDDS NetCDF Subset Service"
+      grid_degrees: 0.25
+      selected_initialization_cycle_utc: "00:00 normally; 18:00 for the 2024-09-16 target week"
+      cycle_selection_rationale: "00Z is used for 103 weekly windows. The 2024-09-16 window uses the 18Z cycle on 2024-09-15 because the 00Z run on 2024-09-15 has confirmed NCSS 404 gaps at forecast leads 39h and 135h. All 21 temperature and 21 wind subsets for the 18Z replacement cycle were successfully retrieved and validated."
+      forecast_lead_cadence_hours: 3
+      maximum_forecast_lead_hours: 186
+      selected_variables:
+        - variable: "Temperature_height_above_ground"
+          level_m: 2
+          raw_unit: K
+          model_feature: gfs_t2m_c
+          feature_unit: degC
+          transform: "K - 273.15"
+        - variable: "u-component_of_wind_height_above_ground"
+          level_m: 10
+          raw_unit: m/s
+          model_feature: gfs_u10_ms
+          feature_unit: m/s
+        - variable: "v-component_of_wind_height_above_ground"
+          level_m: 10
+          raw_unit: m/s
+          model_feature: gfs_v10_ms
+          feature_unit: m/s
+      derived_features:
+        - "gfs_wind_speed_10m_ms = sqrt(gfs_u10_ms^2 + gfs_v10_ms^2)"
+    target:
+      provider: "Copernicus Atmosphere Monitoring Service"
+      dataset_id: "cams-global-reanalysis-eac4"
+      source_cohort: "cams_eac4_reanalysis"
+      target_semantics: "modeled_reanalysis_value"
+      pollutants: [PM25, PM10]
+      unit: "ug/m3"
+      spatial_support: "CAPMAS_admin1_governorate_area_weighted"
+      temporal_support: "three local Cairo-time periods per day"
+      supervised_label_dataset:
+        path: "data/staging/research/cams_eac4_reanalysis_supervised_v2/training_label_candidates.parquet"
+        manifest_path: "data/staging/research/cams_eac4_reanalysis_supervised_v2/manifest.json"
+        data_snapshot_id: "c1df5bc75021a24646bfc0f516212fd0e5267f169fb3d61982618201445d0cc0"
+        target_semantics: "modeled_reanalysis_value"
+      year_boundary_repair:
+        patch_id: "eac4_cross_year_night_boundary_2024-12-31_v1"
+        date: "2024-12-31"
+        period: "evening_night"
+        source_method: "four exact native 3-hourly EAC4 governorate aggregates; no imputation"
+        valid_times_utc:
+          - "2024-12-31T18:00:00Z"
+          - "2024-12-31T21:00:00Z"
+          - "2025-01-01T00:00:00Z"
+          - "2025-01-01T03:00:00Z"
+  temporal_design:
+    timezone: "Africa/Cairo"
+    historical_target_start_dates:
+      start: "2024-01-01"
+      end: "2025-12-22"
+      stride_days: 7
+      expected_issue_cycles: 104
+    issue_cycle:
+      rule: "00:00 UTC on the day before each seven-day target window, except 18:00 UTC on the day before the 2024-09-16 window"
+      weekly_window_days: 7
+      target_periods_per_day: 3
+      target_slots_per_issue_cycle: 21
+    target_periods:
+      morning:
+        local_start: "06:00"
+        local_end: "12:00"
+        native_samples: 2
+      midday:
+        local_start: "12:00"
+        local_end: "18:00"
+        native_samples: 2
+      evening_night:
+        local_start: "18:00"
+        local_end: "06:00 next local day"
+        native_samples: 4
+    predictor_anchor:
+      rule: >
+        Select the first native 3-hourly GFS valid time at or after each
+        period's local start boundary, converted using the Africa/Cairo
+        timezone rules. The GFS value is a period-start anchor, not a
+        period-average weather feature.
+      daylight_saving_aware: true
+      unique_lead_times_per_issue_cycle: 21
+      expected_lead_range_hours: [3, 186]
+  spatial_design:
+    boundary_source: "CAPMAS 2017 governorate GeoJSON, validated"
+    governorate_count: 27
+    gfs_grid_resolution_degrees: 0.25
+    aggregation: "spherical equal-area polygon-cell intersection weighting"
+    minimum_polygon_coverage_ratio: 0.995
+    missing_grid_values: "reject; no imputation or renormalization"
+    grid_bbox:
+      north: 31.8
+      south: 21.5
+      west: 24.5
+      east: 37.5
+  point_in_time:
+    forecast_initialization_verified: true
+    forecast_lead_verified: true
+    original_provider_publication_time_verified: false
+    original_provider_availability_time_verified: false
+    point_in_time_features_verified: false
+    operational_forecast_eligible: false
+    rules:
+      - "Preserve exact GFS initialization, valid time and lead for every subset."
+      - "Preserve retrieval timestamp, HTTP headers, exact NCSS request and response SHA-256."
+      - "Do not treat retrieval time, HTTP Date, or Last-Modified as provider publication time."
+      - "Forecast outputs remain distinct from CAMS EAC4 target labels."
+      - "Do not claim operational forecast or station-observation accuracy."
+  modeling:
+    task: "noaa_gfs_eac4_emulation_research"
+    pollutant_models: [PM25, PM10]
+    feature_set_version: "noaa_gfs_025_period_anchor_weather_v1"
+    evaluation:
+      method: "chronological split by non-overlapping weekly issue cycles"
+      split: [0.70, 0.15, 0.15]
+      candidate_models:
+        - HistGradientBoostingRegressor
+        - ExtraTreesRegressor
+      selection_metric: "validation RMSE, MAE tie-breaker"
+      final_test: "later chronological holdout, untouched until model selection is fixed"
+      metrics: [MAE, RMSE, R2, bias]
+      stratification:
+        - pollutant
+        - governorate
+        - period
+        - forecast_lead_day
+        - month
+      baseline: "train-only governorate x period x month climatology"
+    prohibited:
+      - "Treating EAC4 targets as ground-observed pollution."
+      - "Merging CAMS forecasts or reanalysis outputs into station-observation labels."
+      - "Claiming PIT/operational eligibility without row-level provider availability evidence."
+      - "Production deployment, model registry writes, ML Gold publication, inference schedules, health alerts."
+  release_gate:
+    require_complete_104_issue_cycles: true
+    require_27_governorates_and_full_spatial_coverage: true
+    require_all_21_period_slots_per_issue: true
+    require_pm25_and_pm10_separate_targets: true
+    require_raw_subset_sha256_manifest: true
+    require_target_manifest_and_label_hash: true
+    require_immutable_combined_snapshot_id: true
+    require_owner_approval_for_exact_manifest_hash: true
+    current_training_approved: false
+    current_operational_eligible: false

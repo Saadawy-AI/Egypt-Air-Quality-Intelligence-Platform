@@ -1,0 +1,29 @@
+name: egypt-air-quality
+
+services:
+  spark-tests:
+    profiles: ["spark-tests"]
+    image: egypt-air-quality-spark-tests:3.5.7
+    build:
+      context: .
+      dockerfile: infra/docker/spark-test.Dockerfile
+    working_dir: /workspace
+    command: ["python3", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-m", "spark", "testing/unit/spark_jobs"]
+    environment:
+      SPARK_HOME: /opt/spark
+      PYSPARK_PYTHON: /usr/bin/python3
+      PYSPARK_DRIVER_PYTHON: /usr/bin/python3
+      SPARK_LOCAL_IP: 127.0.0.1
+      PYTHONPATH: /workspace:/opt/spark/python:/opt/spark/python/lib/py4j-0.10.9.7-src.zip
+    volumes:
+      - ./spark:/workspace/spark:ro
+      - ./ingestion:/workspace/ingestion:ro
+      - ./testing:/workspace/testing:ro
+      - ./pytest.ini:/workspace/pytest.ini:ro
+    network_mode: none
+    user: "185:185"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=128m
+    mem_limit: 768m
+    restart: "no"

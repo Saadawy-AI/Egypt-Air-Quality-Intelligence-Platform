@@ -1,0 +1,41 @@
+{
+  "approval_schema_version": "1.0",
+  "status": "approved",
+  "approved_by": "Muhammad Mostafa Saadawy",
+  "approved_at_utc": "2026-12-10T10:00:00+00:00",
+  "approval_reference": "Explicit user authorization in ChatGPT conversation on 2026-12-10 to execute all five EAQI phases, including CAMS forecast data expansion and ML evaluation; scope is research-only.",
+  "approved_tasks": [
+    "cams_global_forecast_research"
+  ],
+  "dataset_manifest_path": "data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1/manifest.json",
+  "dataset_manifest_sha256": "60bcb046b1c4f0a8723f4018dcc220dcc8b73146ea324f128d4ed1658f6b1b83",
+  "source_cohorts": [
+    "cams_global_atmospheric_composition_forecasts"
+  ],
+  "period_utc": [
+    "2026-11-18",
+    "2026-11-25"
+  ],
+  "forecast_cycles_utc": [
+    "00:00",
+    "12:00"
+  ],
+  "forecast_leads_hours": [
+    0,
+    24,
+    48
+  ],
+  "targets": [
+    "PM25",
+    "PM10"
+  ],
+  "feature_set_version": "cams_global_forecast_initial_state_met_v1",
+  "training_scope": "Research-only supervised model comparison for CAMS forecast model output at +24h and +48h, separate PM2.5 and PM10 targets; train Nov 18-21, validate Nov 22-23, untouched test Nov 24-25.",
+  "restrictions": [
+    "CAMS model outputs are not independent ground-monitor truth.",
+    "No mixing with CAMS EAC4 reanalysis or the earlier forecast pilot cohort.",
+    "No production deployment, model registry write, ML Gold publication, or scheduled inference.",
+    "Provider point-in-time availability/publication timestamps remain unverified.",
+    "Eight-day extension and two-day test are insufficient for seasonal, national, or operational claims."
+  ]
+}
