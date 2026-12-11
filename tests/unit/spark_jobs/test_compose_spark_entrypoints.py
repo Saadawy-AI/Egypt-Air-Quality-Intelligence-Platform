@@ -26,11 +26,21 @@ def test_compose_spark_jobs_use_paths_shipped_in_the_v2_image():
     compose = yaml.safe_load(COMPOSE_PATH.read_text(encoding="utf-8"))
     services = compose["services"]
 
-    bronze_command = _command_text(services["spark-bronze"]["command"])
-    silver_command = _command_text(services["spark-silver"]["command"])
+    bronze = services["spark-bronze"]
+    silver = services["spark-silver"]
+    bronze_command = _command_text(bronze["command"])
+    silver_command = _command_text(silver["command"])
+
+    expected_pythonpath = (
+        "/opt/spark-apps:/opt/spark-apps/02_Data_Ingestion/Source_Adapters:"
+        "/opt/spark-apps/03_Data_Transport:"
+        "/opt/spark-apps/04_Big_Data_Processing/Shared_Components"
+    )
 
     assert BRONZE_ENTRYPOINT in bronze_command
     assert SILVER_ENTRYPOINT in silver_command
+    assert bronze["environment"]["PYTHONPATH"] == expected_pythonpath
+    assert silver["environment"]["PYTHONPATH"] == expected_pythonpath
     assert (ROOT / "04_Big_Data_Processing/Bronze/bronze/ingestion.py").is_file()
     assert (ROOT / "04_Big_Data_Processing/Silver/silver/ingestion.py").is_file()
 
