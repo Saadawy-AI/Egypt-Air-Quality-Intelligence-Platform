@@ -196,7 +196,7 @@ This is a non-breaking architecture reorganization, not a blind relocation of li
 | ml/ | ML contracts, research datasets, training, evaluation and inference |
 | streamlit/ | Consumer dashboards and visualisation |
 | monitoring/ | Platform health, notifications and telemetry workers |
-| control_api/ | Internal platform operations API |
+| 09_Consumption/APIs/control_api/ | Internal platform operations API |
 | postgres/ | Operational OLTP schema and migrations |
 | data/ | Local runtime snapshots, staging, research inputs and reference datasets (mostly Git-ignored) |
 | tests/ | Executable unit, integration, acceptance, end-to-end, performance and PostgreSQL tests |

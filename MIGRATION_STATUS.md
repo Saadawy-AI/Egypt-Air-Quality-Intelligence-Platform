@@ -10,7 +10,7 @@
 - Local secrets, environment files (except `.env.example`), credentials, certificates, `.git`, virtual environments, caches, and ignored runtime data were excluded.
 - The original repository was not modified by the copy operation.
 
-## Completed physical migration: test subsystem
+## Completed physical subsystem migrations
 
 Moved executable test suites:
 - `testing/unit/` -> `tests/unit/`
@@ -27,14 +27,26 @@ Updated dependent configuration and active references:
 - VS Code task paths, maintenance scripts, root README, project map, active platform guide, ML evaluation guide, data-template guide, and numbered architecture READMEs updated.
 - Historical dated reports retain their original path strings as historical evidence, not current executable paths.
 
-## Validation after test migration
+## Completed physical migration: Control API
+
+- Moved `control_api/` to `09_Consumption/APIs/control_api/`.
+- Updated the main Compose build context and developer-container bind mount.
+- Updated `scripts/configure_source_control.py`, API regression-test file resolution, root README navigation, and the APIs layer README.
+- Kept the Dockerfile beside `app.py`, preserving its relative `COPY app.py` contract.
+
+## Validation evidence
 
 | Check | Result | Scope |
 |---|---|---|
-| Pytest | 693 passed, 16 skipped | Full suite on Windows/Anaconda Python 3.13.5 |
+| Pytest | 693 passed, 16 skipped | Full suite after test and API migrations on Windows/Anaconda Python 3.13.5 |
 | Ruff | Passed | `ruff check .` |
 | Docker Compose | Passed | Main Compose and Spark test overlay config validation; no containers started |
 | Spark test overlay path | Updated | Config points to `tests/unit/spark_jobs` and mounts `./tests` |
+| API regression tests | 5 passed | `tests/unit/control_api/test_app.py` |
+| API package build context | Updated | Compose points to `09_Consumption/APIs/control_api`; no image build or container start |
+| Ruff formatting | Passed | `ruff format --check streamlit/ tests/unit/control_api` |
+| Control API regression tests | 5 passed | `tests/unit/control_api/test_app.py` after package relocation |
+| API Docker build context | Updated | Compose points to `09_Consumption/APIs/control_api`; image not built or started |
 | Git working tree | Pending commit | Migration changes staged for review/commit |
 
 The test run required CI-only placeholder values for both Kafka SASL environment variables because the local ignored `.env` file contains a placeholder password but no username. No secret values were printed or committed. Sixteen tests were skipped for the documented reasons: Spark-in-Docker execution, isolated PostgreSQL DSN, and absent git-ignored research artifacts. One non-blocking joblib physical-core detection warning occurred.
@@ -46,15 +58,17 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 - Migration-map/test-portability commit: `3ff0ac8`.
 - Baseline validation documentation commit: `effcad7`.
 - The approved 12-layer directory skeleton exists.
-- The test subsystem is the first subsystem physically migrated into the approved layout.
-- Remaining runtime packages (`ingestion/`, `spark/`, `airflow/`, `ml/`, `streamlit/`, `control_api/`, `monitoring/`, `infra/`, and `postgres/`) have not yet been physically relocated.
+- Test suites are physically consolidated under tests/.
+- The control API is physically migrated to 09_Consumption/APIs/control_api/.
+- The test-subsystem migration is committed as c9d2e8d; the API migration is validated locally and awaiting its commit.
+- Remaining runtime packages (`ingestion/`, `spark/`, `airflow/`, `ml/`, `streamlit/`, `monitoring/`, `infra/`, and `postgres/`) have not yet been physically relocated.
 - Local `.env` placeholders are ignored by Git and were used only for local Compose/test configuration.
 - No v2 GitHub repository has been created or published yet.
 - No Azure or Databricks deployment was performed.
 
 ## Remaining acceptance gates
 
-1. Commit and review the completed test-subsystem migration.
+1. Review the control API migration commit.
 2. Complete dependency mapping and move each runtime subsystem into its approved layer, one subsystem at a time.
 3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts, and tests for each moved subsystem.
 4. Reconcile local Spark code with Databricks Workspace code before any cloud upload or job-path change.

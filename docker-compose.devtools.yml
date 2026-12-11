@@ -22,7 +22,7 @@ services:
       - ./ml:/workspace/ml:ro
       - ./postgres:/workspace/postgres:ro
       - ./spark:/workspace/spark:ro
-      - ./control_api:/workspace/control_api:ro
+      - ./09_Consumption/APIs/control_api:/workspace/control_api:ro
       - ./monitoring:/workspace/monitoring:ro
       - ./streamlit:/workspace/streamlit:ro
       - ./tests:/workspace/tests:ro

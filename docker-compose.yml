@@ -643,7 +643,7 @@ services:
   source-control-api:
     profiles: ["control-api"]
     build:
-      context: ./control_api
+      context: ./09_Consumption/APIs/control_api
     environment:
       CONTROL_API_TOKEN: ${CONTROL_API_TOKEN:?Set CONTROL_API_TOKEN in the ignored .env file}
       CONTROL_API_PORT: ${CONTROL_API_PORT:-8088}

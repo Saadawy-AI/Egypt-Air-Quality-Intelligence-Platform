@@ -4,7 +4,12 @@ from pathlib import Path
 
 os.environ["CONTROL_API_TOKEN"] = "test-token-for-unit-tests"
 spec = importlib.util.spec_from_file_location(
-    "control_app", Path(__file__).resolve().parents[3] / "control_api" / "app.py"
+    "control_app",
+    Path(__file__).resolve().parents[3]
+    / "09_Consumption"
+    / "APIs"
+    / "control_api"
+    / "app.py",
 )
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
@@ -64,7 +69,11 @@ def test_short_or_empty_token_is_refused_at_startup(monkeypatch):
         monkeypatch.setenv("CONTROL_API_TOKEN", bad)
         spec2 = importlib.util.spec_from_file_location(
             "control_app_bad",
-            Path(__file__).resolve().parents[3] / "control_api" / "app.py",
+            Path(__file__).resolve().parents[3]
+            / "09_Consumption"
+            / "APIs"
+            / "control_api"
+            / "app.py",
         )
         mod2 = importlib.util.module_from_spec(spec2)
         with pytest.raises(SystemExit):

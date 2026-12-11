@@ -27,7 +27,7 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 | `ml/` | `07_Machine_Learning/` | Split datasets/contracts, feature engineering, training, evaluation, and inference without mixing research and operational eligibility. |
 | AQI calculations and aggregation scripts | `08_Analytics/` | Move reusable logic, not every one-off audit script; preserve script entry points until callers migrate. |
 | `streamlit/` | `09_Consumption/Streamlit/` | Update Docker build context, page discovery, assets, tests, and runtime paths. |
-| `control_api/` | `09_Consumption/APIs/` | Update Dockerfile, imports, Compose health checks, and service paths. |
+| `control_api/` | `09_Consumption/APIs/control_api/` | COMPLETED: Docker Compose build context, developer bind mount, source-control configuration script, API tests and root navigation updated. |
 | `monitoring/notifications/` | `10_Notifications/` | Keep notification worker and platform collector responsibilities distinct. |
 | Remaining `monitoring/` | `11_Monitoring_Quality/` | Separate quality, pipeline health, logging, and validation modules. |
 | `infra/azure/` | `12_Infrastructure_DevOps/Azure/` | Update deployment scripts and IaC references. |
@@ -63,7 +63,8 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 - [x] Original working tree left untouched.
 - [x] Local secrets, virtual environments, caches, and ignored runtime artifacts excluded.
 - [x] Clean-checkout test corrected to skip the optional research-artifact integration check when its ignored local artifacts are not provisioned.
-- [x] First physical subsystem migrated: all executable test suites consolidated from `testing/` and `postgres/tests/` into `tests/` and `tests/postgres/`; active configuration and references updated.
+- [x] Test subsystem migrated: all executable test suites consolidated from `testing/` and `postgres/tests/` into `tests/` and `tests/postgres/`; active configuration and references updated.
+- [x] Control API migrated from `control_api/` to `09_Consumption/APIs/control_api/`; Compose build context, developer mount, maintenance script and regression tests updated.
 - [ ] Remaining runtime subsystem migrations and path rewrites.
 - [ ] Full local Docker and application validation on the migrated layout.
 - [ ] Azure/Databricks validation on the migrated layout.

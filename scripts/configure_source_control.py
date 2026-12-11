@@ -24,7 +24,7 @@ if "  docker-socket-proxy:" not in compose:
 
   source-control-api:
     build:
-      context: ./control_api
+      context: ./09_Consumption/APIs/control_api
     environment:
       CONTROL_API_TOKEN: ${CONTROL_API_TOKEN:?Set CONTROL_API_TOKEN in the ignored .env file}
       DOCKER_API_URL: http://docker-socket-proxy:2375

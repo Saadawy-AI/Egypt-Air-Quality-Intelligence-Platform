@@ -1,12 +1,12 @@
 # APIs
 
-Internal allowlisted platform operations API; its Docker build context remains control_api/.
+Internal allowlisted platform operations API; its implementation and Docker build context now live in control_api/.
 
 ## Current implementation
 
-- [control_api/](../../control_api/)
+- [control_api/](control_api/)
 - [docker-compose.yml](../../docker-compose.yml)
 
 ## Compatibility boundary
 
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+The package is physically located beside this README. Compose builds from this directory and developer containers mount it into /workspace/control_api; tests load the application from this canonical path.
