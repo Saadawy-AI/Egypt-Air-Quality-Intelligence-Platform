@@ -85,3 +85,6 @@ catboost_info/
 # Reproducible OpenAQ research data exports (manifests remain versioned)
 /docs/archive/openaq_v2_rebuild_iterations_20261210/**/*.parquet
 /docs/archive/openaq_v2_rebuild_iterations_20261210/**/*.csv
+
+# Workstation-specific editor configuration
+.vscode/

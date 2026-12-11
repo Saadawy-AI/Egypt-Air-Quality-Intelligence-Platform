@@ -165,6 +165,8 @@ The numbered folders below are the canonical architecture navigation layer. Each
 
 ~~~text
 .
+├── .github/
+│   └── workflows/
 ├── 01_Data_Sources/
 ├── 02_Data_Ingestion/
 ├── 03_Data_Transport/
@@ -180,6 +182,10 @@ The numbered folders below are the canonical architecture navigation layer. Each
 ├── docs/                    # Architecture, guides, operations and dated evidence
 ├── scripts/                 # Audits, builders, validators and maintenance tools
 ├── tests/                   # Executable unit, integration, acceptance and PostgreSQL tests
+├── docker-compose*.yml      # Root Compose entry points
+├── pytest.ini               # Test configuration
+├── ruff.toml                # Lint/format configuration
+├── requirements-*.txt      # Root dependency sets
 └── README.md
 ~~~
 
