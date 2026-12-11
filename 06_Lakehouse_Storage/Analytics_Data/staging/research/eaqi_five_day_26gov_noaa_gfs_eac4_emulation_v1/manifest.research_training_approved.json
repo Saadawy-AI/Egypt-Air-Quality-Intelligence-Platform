@@ -1,0 +1,208 @@
+{
+  "schema_version": "1.0",
+  "dataset_name": "EAQI_NOAA_GFS_to_CAMS_EAC4_5day_26governorate_research_v1",
+  "status": "RESEARCH_CANDIDATE_FOR_SCOPED_TRAINING_NOT_OPERATIONAL",
+  "created_at_utc": "2026-12-10T20:50:13.961715+00:00",
+  "data_snapshot_id": "b659c2afe84f39a8c63da7466be706be1de43f1081a694f77eb47838039b2cf2",
+  "training_approved": true,
+  "quality_gates_passed": true,
+  "quality_gate_scope": "research cohort structure/integrity only; no operational PIT qualification",
+  "research_quality_checks_passed": true,
+  "operational_quality_gates_passed": false,
+  "source_cohort": "noaa_gfs_025_forecast_to_cams_eac4_reanalysis_emulation",
+  "source_cohorts": [
+    "noaa_gfs_025_forecast",
+    "cams_eac4_reanalysis"
+  ],
+  "feature_source_cohort": "noaa_gfs_025_forecast",
+  "target_source_cohort": "cams_eac4_reanalysis",
+  "target_semantics": "modeled_reanalysis_value",
+  "feature_set_version": "noaa_gfs_025_period_anchor_weather_26gov_5day_v1",
+  "feature_columns": [
+    "gfs_t2m_c",
+    "gfs_u10_ms",
+    "gfs_v10_ms",
+    "gfs_wind_speed_10m_ms",
+    "forecast_lead_hours",
+    "forecast_lead_day",
+    "day_of_year_sin",
+    "day_of_year_cos",
+    "period_morning",
+    "period_midday",
+    "period_evening_night",
+    "governorate_01",
+    "governorate_02",
+    "governorate_03",
+    "governorate_04",
+    "governorate_12",
+    "governorate_13",
+    "governorate_14",
+    "governorate_15",
+    "governorate_16",
+    "governorate_17",
+    "governorate_18",
+    "governorate_19",
+    "governorate_21",
+    "governorate_22",
+    "governorate_23",
+    "governorate_24",
+    "governorate_25",
+    "governorate_26",
+    "governorate_27",
+    "governorate_28",
+    "governorate_29",
+    "governorate_31",
+    "governorate_32",
+    "governorate_33",
+    "governorate_34",
+    "governorate_35"
+  ],
+  "target_columns": [
+    "pollutant",
+    "value"
+  ],
+  "governorate_codes": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26",
+    "27",
+    "28",
+    "29",
+    "31",
+    "32",
+    "33",
+    "34",
+    "35"
+  ],
+  "governorates": 26,
+  "excluded_governorate": {
+    "code": "11",
+    "name": "Damietta"
+  },
+  "forecast_horizon": {
+    "version": "eaqi_5day_26gov_research_filter_v1",
+    "timezone": "Africa/Cairo",
+    "date_window": "forecast_origin_local_date + 1 through +5 inclusive",
+    "maximum_forecast_lead_hours": 138,
+    "excluded_governorate_code": "11",
+    "periods": [
+      "evening_night",
+      "midday",
+      "morning"
+    ],
+    "pollutants": [
+      "PM10",
+      "PM25"
+    ],
+    "expected_rows_per_origin": 780
+  },
+  "target_periods": {
+    "timezone": "Africa/Cairo",
+    "morning": "06:00-12:00 Cairo local",
+    "midday": "12:00-18:00 Cairo local",
+    "evening_night": "18:00-06:00 next Cairo-local date"
+  },
+  "pollutants": [
+    "PM25",
+    "PM10"
+  ],
+  "unit": "ug/m3",
+  "row_count": 81120,
+  "forecast_origin_count": 104,
+  "rows_by_split": {
+    "test": 12480,
+    "train": 56160,
+    "validation": 12480
+  },
+  "origins_by_split": {
+    "test": 16,
+    "train": 72,
+    "validation": 16
+  },
+  "rows_by_pollutant": {
+    "PM10": 40560,
+    "PM25": 40560
+  },
+  "rows_by_period": {
+    "evening_night": 27040,
+    "midday": 27040,
+    "morning": 27040
+  },
+  "forecast_initialization_verified": true,
+  "forecast_lead_verified": true,
+  "point_in_time_features_verified": false,
+  "availability_time_utc_verified": false,
+  "forecast_vintage_status": "archived_forecast_emulation_not_pit_qualified",
+  "operational_forecast_eligible": false,
+  "training_release": {
+    "status": "NOT_APPROVED_FOR_DERIVED_SNAPSHOT",
+    "parent_approval_status": "APPROVED",
+    "parent_approval_scope": "noaa_gfs_eac4_emulation_research",
+    "parent_approval_is_not_inherited": true,
+    "required_next_action": "separate owner approval against this exact derived manifest and Parquet hash"
+  },
+  "parent_source": {
+    "manifest_path": "data/staging/research/noaa_gfs_eac4_emulation_v1/manifest.approved.json",
+    "manifest_sha256": "0c7d018a495de557f1149c8c6ddbf011905dc32c93d20489a915be5c1fe0136b",
+    "cohort_path": "data/staging/research/noaa_gfs_eac4_emulation_v1/training_cohort_candidate.parquet",
+    "cohort_sha256": "ad42a4d0e46e79c4827598889c1b0fbee277fe7070000109adee045fb1ef0bab",
+    "parent_release_approval_path": "ml/training/training_release_approval_noaa_gfs_eac4.json",
+    "parent_release_status": "APPROVED"
+  },
+  "availability_evidence": {
+    "rows_with_null_forecast_availability_time": 81120,
+    "availability_verified_rows": 0,
+    "point_in_time_eligible_rows": 0,
+    "operationally_eligible_rows": 0
+  },
+  "limitations": [
+    "CAMS EAC4 targets are modeled reanalysis values, not ground-station observations.",
+    "NOAA GFS forecast initialization and lead are represented, but original provider publication/availability time is not verified.",
+    "All selected rows have null forecast availability time; no availability timestamp was inferred or imputed.",
+    "This is a research/emulation candidate, not an operationally qualified training dataset.",
+    "Historical archive cadence is 104 weekly issue cycles (72 train, 16 validation, 16 test), not daily production history.",
+    "No CHMESR/EEAA or OpenAQ station measurements were used as labels.",
+    "Damietta is excluded; no outside-polygon spatial substitution was made.",
+    "No missing values were filled and no model was trained by this builder."
+  ],
+  "outputs": {
+    "training_cohort_parquet": {
+      "path": "data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/training_cohort_5day_26gov.parquet",
+      "sha256": "0489ac55209c6cd03259300913801801a1a12eaf405f884d8e78ebffc942d36a",
+      "rows": 81120,
+      "bytes": 3497739
+    },
+    "preview_csv": {
+      "path": "data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/training_cohort_preview.csv",
+      "sha256": "f3a34c08fd467c30eaa9702d6465cc493b629318987d150e97bcc4a824c65de7",
+      "rows": 200,
+      "bytes": 33928
+    },
+    "profile_json": {
+      "path": "data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/dataset_profile.json",
+      "sha256": "da29864dadc8e0b5bddee300049bacea5334af8304624fde6e97c9e417792365"
+    },
+    "existing_model_5day_26gov_test_metrics": {
+      "path": "data/staging/research/eaqi_five_day_26gov_noaa_gfs_eac4_emulation_v1/existing_model_5day_26gov_test_metrics.json",
+      "sha256": "b70c151abbbd4bd0fdf52e05a310381d2432f6a434bf65ece2eaea395d517583",
+      "bytes": 1788
+    }
+  },
+  "training_approval_scope": "research_emulation_only_for_current_user_authorized_experiment",
+  "training_release_note": "This approval allows fitting and evaluating a research emulator of CAMS EAC4 modeled reanalysis only. It does not qualify operational forecasting, station-observed pollution, public AQI, health advice, deployment, registry, ML Gold, or scheduled inference."
+}
