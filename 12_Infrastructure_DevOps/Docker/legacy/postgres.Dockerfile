@@ -1,3 +1,5 @@
+# ARCHIVED / NOT BUILT: legacy PostgreSQL Gold-loader image.
+# The historical postgres/loaders modules are not part of the active architecture.
 FROM python:3.11-slim
 WORKDIR /app
 COPY postgres/requirements.txt /app/requirements.txt

@@ -1,4 +1,4 @@
-"""Build the OLTP-only operations ERD from postgres/oltp/schema.sql."""
+"""Build the OLTP-only operations ERD from 12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql."""
 
 import html
 import re
@@ -6,7 +6,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
-SCHEMA = PROJECT / "postgres" / "oltp" / "schema.sql"
+SCHEMA = PROJECT / "12_Infrastructure_DevOps" / "PostgreSQL" / "oltp" / "schema.sql"
 OUT = PROJECT / "docs" / "architecture" / "erd" / "OLTP_OPERATIONS_ERD.drawio"
 
 sql = SCHEMA.read_text(encoding="utf-8")

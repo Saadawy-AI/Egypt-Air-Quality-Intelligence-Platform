@@ -63,6 +63,13 @@
 - Container destinations remain `/opt/airflow/dags` and `/opt/airflow/logs`; DAG IDs, task IDs and Databricks job IDs were not changed.
 - No Airflow containers were restarted and no DAGs were triggered.
 
+## Completed physical migration: PostgreSQL OLTP infrastructure
+
+- Moved PostgreSQL bootstrap, OLTP schema, active migrations, audit utilities, dependency file and archived legacy schema material from `postgres/` to `12_Infrastructure_DevOps/PostgreSQL/`.
+- Updated Compose host mounts, Python runtime dependencies, CI install paths, bootstrap/ERD scripts, regression tests and current OLTP documentation.
+- Archived the unused PostgreSQL Gold-loader Dockerfile because its referenced loader modules are absent and no Compose service builds it.
+- Preserved the OLTP-only boundary; no PostgreSQL OLAP schema was created or moved into the DWH layer. No database, container or volume was touched.
+
 ## Validation evidence after the three migrations
 
 | Check | Result | Scope |
@@ -91,7 +98,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 - Test-suite migration commit: `c9d2e8d`.
 - Control API migration commit: `7c3a723`.
 - Streamlit migration commit: `ffd388b`.
-- Remaining runtime packages (`ingestion/`, `spark/`, `ml/`, `monitoring/`, `infra/`, and `postgres/`) have not yet been physically relocated.
+- Remaining runtime packages (`ingestion/`, `spark/`, `ml/`, and `monitoring/`) have not yet been physically relocated.
 - The approved 12-layer directory skeleton exists.
 - Local `.env` placeholders are ignored by Git and were used only for local Compose/test configuration.
 - No v2 GitHub repository has been created or published yet.
@@ -99,7 +106,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 
 ## Remaining acceptance gates
 
-1. Review the Airflow orchestration migration commit.
+1. Commit and review the PostgreSQL OLTP infrastructure migration.
 2. Complete dependency mapping and migrate ingestion, Spark, Airflow, ML, monitoring, infrastructure and PostgreSQL one subsystem at a time.
 3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts and tests for each moved subsystem.
 4. Keep PostgreSQL OLTP separate from the analytical DWH assets.

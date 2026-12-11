@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OLTP_SCHEMA = ROOT / "postgres" / "oltp" / "schema.sql"
+OLTP_SCHEMA = ROOT / "12_Infrastructure_DevOps" / "PostgreSQL" / "oltp" / "schema.sql"
 
 
 def test_oltp_bootstrap_contains_operational_tables_only():

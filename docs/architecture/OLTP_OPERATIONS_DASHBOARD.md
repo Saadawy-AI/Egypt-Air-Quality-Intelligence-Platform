@@ -24,7 +24,7 @@ The database has no foreign keys into Delta Lake. Where operational records refe
 
 ## 2. Active relational model
 
-Canonical bootstrap: `postgres/oltp/schema.sql`.
+Canonical bootstrap: `12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql`.
 
 | Table | Responsibility |
 |---|---|
@@ -89,7 +89,7 @@ The dashboard intentionally does not expose Docker start/stop/restart controls. 
 
 ## 6. Migrations and deployment
 
-Active migrations are stored under `postgres/migrations/` and are applied by the one-shot `postgres-migrations` service. The runner refuses to execute unless the target database is exactly `egypt_air_operations`.
+Active migrations are stored under `12_Infrastructure_DevOps/PostgreSQL/migrations/` and are applied by the one-shot `postgres-migrations` service. The runner refuses to execute unless the target database is exactly `egypt_air_operations`.
 
 Migration `20261211_005_reconcile_oltp_registry_and_dashboard_indexes`:
 

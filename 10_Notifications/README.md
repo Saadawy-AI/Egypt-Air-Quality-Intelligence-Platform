@@ -6,7 +6,7 @@ Notification delivery and platform telemetry collectors. Runtime modules remain 
 
 - [monitoring/notifications/](../monitoring/notifications/)
 - [docker-compose.yml](../docker-compose.yml)
-- [postgres/migrations/](../postgres/migrations/)
+- [PostgreSQL OLTP migrations](../12_Infrastructure_DevOps/PostgreSQL/migrations/)
 
 ## Compatibility boundary
 

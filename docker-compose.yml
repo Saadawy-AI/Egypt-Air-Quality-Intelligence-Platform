@@ -48,8 +48,8 @@ services:
     # No host port: OLTP is reachable only through its private Docker network.
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./postgres/init:/docker-entrypoint-initdb.d:ro
-      - ./postgres/oltp/schema.sql:/opt/bootstrap/schema.sql:ro
+      - ./12_Infrastructure_DevOps/PostgreSQL/init:/docker-entrypoint-initdb.d:ro
+      - ./12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql:/opt/bootstrap/schema.sql:ro
     mem_limit: 1g
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
@@ -71,8 +71,8 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in the ignored project .env}
     volumes:
       - oltp_fresh_data:/var/lib/postgresql/data
-      - ./postgres/init:/docker-entrypoint-initdb.d:ro
-      - ./postgres/oltp/schema.sql:/opt/bootstrap/schema.sql:ro
+      - ./12_Infrastructure_DevOps/PostgreSQL/init:/docker-entrypoint-initdb.d:ro
+      - ./12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql:/opt/bootstrap/schema.sql:ro
     mem_limit: 1g
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
@@ -93,7 +93,7 @@ services:
       PGDATABASE: egypt_air_operations
       PGUSER: operations_app
     volumes:
-      - ./postgres/migrations:/migrations:ro
+      - ./12_Infrastructure_DevOps/PostgreSQL/migrations:/migrations:ro
     depends_on:
       postgres:
         condition: service_healthy

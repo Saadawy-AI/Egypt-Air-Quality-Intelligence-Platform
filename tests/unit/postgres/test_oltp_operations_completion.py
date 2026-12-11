@@ -4,7 +4,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 
 def test_live_oltp_registry_seed_covers_operations_dashboard_services():
-    schema = (ROOT / "postgres/oltp/schema.sql").read_text(encoding="utf-8")
+    schema = (ROOT / "12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql").read_text(encoding="utf-8")
     for service in (
         "airflow-meta-postgres",
         "docker-socket-proxy",
@@ -24,7 +24,7 @@ def test_live_oltp_registry_seed_covers_operations_dashboard_services():
 def test_oltp_dashboard_migration_is_additive_and_reconciles_registry():
     migration = (
         ROOT
-        / "postgres/migrations/20261211_005_reconcile_oltp_registry_and_dashboard_indexes.sql"
+        / "12_Infrastructure_DevOps/PostgreSQL/migrations/20261211_005_reconcile_oltp_registry_and_dashboard_indexes.sql"
     ).read_text(encoding="utf-8")
     assert (
         "CREATE INDEX IF NOT EXISTS ix_service_status_events_observed_at" in migration

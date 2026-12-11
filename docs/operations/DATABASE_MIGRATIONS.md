@@ -1,12 +1,14 @@
-# Database Migration Operations
+# Operational OLTP Database Migrations
 
-## Files
+The active PostgreSQL migration runner manages only the `egypt_air_operations` OLTP database. The analytical DWH is Databricks Delta Lake and is not migrated through PostgreSQL SQL files.
 
-- `postgres/schemas/schema.sql`: canonical schema-only snapshot from the verified live database. Used only to initialize a brand-new `airquality` database.
-- `postgres/migrations/*.sql`: forward-only migrations for existing databases.
-- `postgres/migrations/run_migrations.sh`: migration runner. It bootstraps the ledger when absent, applies files in lexical order, records each successful version and skips versions already present in `platform_migrations`. The pre-ledger OpenAQ correction is baselined only when its exact target-row count is zero; otherwise it is applied once.
-- `postgres/init/01-create-databases.sh`: creates application roles/databases and loads the schema snapshot into a newly initialized `airquality` database.
-- `docker-compose.yml`: `postgres-migrations` runs after PostgreSQL health and before services that need the application schema.
+## Active files
+
+- `12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql`: canonical fresh-install OLTP schema.
+- `12_Infrastructure_DevOps/PostgreSQL/migrations/*.sql`: forward-only OLTP migrations.
+- `12_Infrastructure_DevOps/PostgreSQL/migrations/run_migrations.sh`: runner for the `platform_migrations` ledger.
+- `12_Infrastructure_DevOps/PostgreSQL/init/01-create-databases.sh`: creates `operations_app` and `egypt_air_operations` only. Airflow metadata is a separate PostgreSQL service and database.
+- `docker-compose.yml`: the `postgres-migrations` one-shot service waits for PostgreSQL health and gates dependent services.
 
 ## Normal deployment
 
@@ -14,35 +16,27 @@
 docker compose up -d
 ```
 
-The migration runner is a one-shot service. It exits with code 0 after applying pending migrations. A failed migration stops dependent services from starting because they require `service_completed_successfully`.
+The migration runner exits after applying pending OLTP migrations. A failure prevents dependent services from starting.
 
-The runner creates `platform_migrations` when upgrading a pre-ledger database. The historical OpenAQ correction is baselined only when its exact target-row count is zero; otherwise it is applied once. Successful migrations are recorded by filename stem, including migrations that do not insert their own ledger row.
-
-## Run migrations explicitly
+## Run explicitly
 
 ```bash
 docker compose run --rm postgres-migrations
 ```
 
-Check the ledger:
-
-```bash
-docker compose exec postgres psql -U airquality -d airquality \
-  -c "SELECT version, applied_at FROM platform_migrations ORDER BY version;"
-```
-
 ## Add a migration
 
-1. Create a new file with a sortable UTC/date prefix, for example `20261210_001_add_example.sql`.
-2. Use a transaction where the DDL supports it.
-3. Make it safe to run once and ensure the runner records the same filename stem in `platform_migrations`. Existing migration files must not be edited.
-4. Test against a disposable database created from `postgres/schemas/schema.sql`.
-5. Back up the live database, apply the migration, and verify constraints, indexes, row counts and application integration.
-6. After successful production application, refresh the canonical schema snapshot from the live database and append the migration version to its baseline inserts.
+1. Create a sortable date-prefixed SQL file under `12_Infrastructure_DevOps/PostgreSQL/migrations/`.
+2. Keep it strictly OLTP-scoped; do not add DWH dimensions, facts, Gold tables or ML data.
+3. Use a transaction where supported and preserve the runner's filename-stem ledger contract.
+4. Test against a disposable `egypt_air_operations` database bootstrapped from `oltp/schema.sql`.
+5. Back up the target before production application and verify constraints, indexes, row counts and application integration.
+6. Never edit an already-applied migration.
 
-## Important safety rules
+## Safety rules
 
-- Never replay `schema.sql` against an existing populated database.
-- Never remove or recreate the PostgreSQL data volume as a migration strategy.
-- Do not add a historical data-rewrite migration to the bootstrap runner unless it is safe for an empty database and has been deliberately baselined for existing installations.
-- Keep credentials in the ignored local environment file; never place them in migration files or documentation.
+- Never replay the fresh-install schema against a populated database.
+- Never delete/recreate PostgreSQL data volumes as a migration strategy.
+- Never run SQL under `migrations/legacy_archive/` as an active migration.
+- Keep credentials in ignored local environment files; never put secrets in migrations or documentation.
+- No database deployment or mutation is part of this repository layout migration.

@@ -34,7 +34,7 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 | `infra/databricks/` | `12_Infrastructure_DevOps/Databricks/` | COMPLETED: local JSON/job maintenance script paths and active docs updated; Workspace notebook paths and job IDs deliberately unchanged. |
 | `infra/docker/` | `12_Infrastructure_DevOps/Docker/` | COMPLETED: all Compose dockerfile paths, test contracts and active documentation updated; root Compose entry points intentionally remain at root. |
 | `.github/workflows/` | `12_Infrastructure_DevOps/CI_CD/` | GitHub Actions requires workflows under root `.github/workflows`; retain this mandatory GitHub path and document it in the CI/CD layer. |
-| `postgres/` | `04_Big_Data_Processing/DWH/` for warehouse-related assets; operational OLTP assets stay under a clearly named OLTP sub-area | Do not misclassify OLTP as analytical DWH; update init, migrations, tests, Compose mounts, and backup paths. |
+| `postgres/` | `12_Infrastructure_DevOps/PostgreSQL/` | COMPLETED: OLTP schema/bootstrap/migrations, Compose mounts, Docker dependencies, scripts, tests and active docs updated. PostgreSQL OLAP remains retired; DWH stays Databricks Delta. |
 | `testing/` and `postgres/tests/` | root `tests/` and `tests/postgres/` | COMPLETED: suites moved; pytest, Compose overlays, developer mounts, maintenance scripts and active navigation paths updated. Historical dated evidence keeps its original paths as historical records. |
 
 ## Non-negotiable compatibility constraints

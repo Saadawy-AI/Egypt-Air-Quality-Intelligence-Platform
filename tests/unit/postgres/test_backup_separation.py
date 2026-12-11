@@ -14,7 +14,7 @@ def test_airflow_has_no_backup_workflow_or_backup_worker():
 
 
 def test_legacy_destructive_migration_is_not_in_active_migration_root():
-    active = ROOT / "postgres/migrations"
+    active = ROOT / "12_Infrastructure_DevOps/PostgreSQL/migrations"
     legacy = active / "legacy_archive" / "legacy_20261205_003_separate_oltp_olap.sql"
     assert legacy.is_file()
     assert not (active / "20261205_003_separate_oltp_olap.sql").exists()

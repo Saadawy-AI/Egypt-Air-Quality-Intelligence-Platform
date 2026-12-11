@@ -1,6 +1,6 @@
 # OLTP Operations Database
 
-Canonical bootstrap: postgres/oltp/schema.sql
+Canonical bootstrap: 12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql
 Database name: egypt_air_operations
 PostgreSQL service: postgres
 Application role: operations_app
@@ -28,7 +28,7 @@ This creates .env.oltp with an independent operations_app password. Never commit
 
 ## Bootstrap
 
-On a new PostgreSQL volume, postgres/init/01-create-databases.sh creates only egypt_air_operations owned by operations_app, then applies this schema. It does not create an Airflow role or metadata database. Airflow metadata is hosted by the independent airflow-meta-postgres service, with its own named volume, credentials and private network.
+On a new PostgreSQL volume, 12_Infrastructure_DevOps/PostgreSQL/init/01-create-databases.sh creates only egypt_air_operations owned by operations_app, then applies this schema. It does not create an Airflow role or metadata database. Airflow metadata is hosted by the independent airflow-meta-postgres service, with its own named volume, credentials and private network.
 
 The legacy airquality combined database is not created on clean installs. Existing OLTP volumes may still contain an unused legacy airflow database/role from an older bootstrap; cleanup requires a separate reviewed migration.
 
@@ -57,7 +57,7 @@ The dashboard intentionally has no Docker control API access. Queueing a Telegra
 
 Operational telemetry is collected by `monitoring/notifications/platform_collector.py` through the restricted Docker socket proxy. The collector samples only enabled `service_registry` records and now records a missing-container state instead of leaving stale last-known state indefinitely.
 
-See [OLTP Operations Dashboard architecture](../../docs/architecture/OLTP_OPERATIONS_DASHBOARD.md).
+See [OLTP Operations Dashboard architecture](../../../docs/architecture/OLTP_OPERATIONS_DASHBOARD.md).
 
 ## Backup and restore
 

@@ -20,7 +20,7 @@ services:
     volumes:
       - ./ingestion:/workspace/ingestion:ro
       - ./ml:/workspace/ml:ro
-      - ./postgres:/workspace/postgres:ro
+      - ./12_Infrastructure_DevOps/PostgreSQL:/workspace/postgres:ro
       - ./spark:/workspace/spark:ro
       - ./09_Consumption/APIs/control_api:/workspace/control_api:ro
       - ./monitoring:/workspace/monitoring:ro

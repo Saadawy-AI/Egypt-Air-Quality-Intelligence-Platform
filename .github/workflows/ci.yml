@@ -53,7 +53,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             ingestion/requirements.txt
-            postgres/requirements.txt
+            12_Infrastructure_DevOps/PostgreSQL/requirements.txt
             ml/requirements.txt
             monitoring/requirements.txt
             requirements-dev.txt
@@ -65,7 +65,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install \
             -r ingestion/requirements.txt \
-            -r postgres/requirements.txt \
+            -r 12_Infrastructure_DevOps/PostgreSQL/requirements.txt \
             -r ml/requirements.txt \
             -r monitoring/requirements.txt \
             -r requirements-dev.txt \

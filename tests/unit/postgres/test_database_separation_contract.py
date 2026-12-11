@@ -114,7 +114,7 @@ def test_published_delta_snapshot_contains_all_governorates():
 
 
 def test_oltp_schema_contains_no_analytical_warehouse_ledger():
-    schema = (ROOT / "postgres/oltp/schema.sql").read_text(encoding="utf-8")
+    schema = (ROOT / "12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql").read_text(encoding="utf-8")
     assert "processed_gold_batches" not in schema
     assert "egypt_air_warehouse" not in schema
     assert "postgres-olap" not in schema

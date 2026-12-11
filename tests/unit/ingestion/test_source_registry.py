@@ -55,7 +55,7 @@ def test_silver_contract_source_codes_match_ingestion_registry():
 
 
 def test_postgres_olap_source_seed_is_retired_in_favor_of_unity_catalog():
-    seed_path = ROOT / "postgres" / "olap" / "seed_dimensions.sql"
+    seed_path = ROOT / "12_Infrastructure_DevOps" / "PostgreSQL" / "olap" / "seed_dimensions.sql"
     assert not seed_path.exists()
 
     contract_path = ROOT / "docs" / "architecture" / "gold_domain_contract_v1.yaml"
@@ -67,7 +67,7 @@ def test_postgres_olap_source_seed_is_retired_in_favor_of_unity_catalog():
 
 
 def test_active_oltp_service_registry_contains_no_iot_services():
-    schema_path = ROOT / "postgres" / "oltp" / "schema.sql"
+    schema_path = ROOT / "12_Infrastructure_DevOps" / "PostgreSQL" / "oltp" / "schema.sql"
     schema_sql = schema_path.read_text(encoding="utf-8").lower()
     assert "'mqtt'" not in schema_sql
     assert "mqtt-kafka" not in schema_sql

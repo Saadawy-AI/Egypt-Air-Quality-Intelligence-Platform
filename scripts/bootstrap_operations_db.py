@@ -7,7 +7,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ENV_FILE = ROOT / ".env.oltp"
-SCHEMA_FILE = ROOT / "postgres" / "oltp" / "schema.sql"
+SCHEMA_FILE = ROOT / "12_Infrastructure_DevOps" / "PostgreSQL" / "oltp" / "schema.sql"
 CONTAINER = os.getenv("OLTP_CONTAINER_NAME", "egypt-air-quality-postgres-1").strip()
 DB_SUPERUSER = os.getenv("OLTP_SUPERUSER", "postgres").strip()
 OS_USER = os.getenv("OLTP_OS_USER", "postgres").strip()

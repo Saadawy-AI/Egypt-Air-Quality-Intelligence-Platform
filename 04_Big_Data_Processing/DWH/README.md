@@ -1,12 +1,12 @@
-# DWH
+# Data Warehouse (DWH)
 
-Local-first OpenAQ observation DWH prototype; it is not the live Databricks analytical warehouse.
+The active analytical warehouse is Databricks Serverless + PySpark + Delta Lake on ADLS Gen2, governed by Unity Catalog. PostgreSQL is reserved for operational OLTP and Airflow metadata; there is no active PostgreSQL OLAP database.
 
-## Current implementation
+## Current implementation and contracts
 
-- [spark/dwh/](../../spark/dwh/)
-- [docs/architecture/](../../docs/architecture/)
+- Databricks job definitions: [12_Infrastructure_DevOps/Databricks/jobs](../../12_Infrastructure_DevOps/Databricks/jobs/).
+- Spark transformation code remains in [spark/dwh](../../spark/dwh/) and the Bronze/Silver/Gold packages until their own dependency-safe migrations.
+- Data contracts and DWH design: [docs/architecture/dwh](../../docs/architecture/dwh/).
+- OLTP is documented separately under [PostgreSQL infrastructure](../../12_Infrastructure_DevOps/PostgreSQL/README.md).
 
-## Compatibility boundary
-
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+The old PostgreSQL OLAP design is superseded and must not be deployed.

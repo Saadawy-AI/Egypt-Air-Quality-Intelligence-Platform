@@ -43,11 +43,13 @@ PostgreSQL is reserved for operational OLTP and Airflow metadata. It is not the 
 
 ## 2. Main repository areas
 
-The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) are the canonical capability-based navigation layer. They link to current implementation paths rather than duplicating source code. The documentation-only Kafka notes now live under 03_Data_Transport/Kafka/; executable runtime packages remain at their existing paths until a dependency-safe migration is separately tested. The tests/ folder is a navigation entry point; pytest suites remain under tests/ and tests/postgres/. See the [repository reorganization record](architecture/REPOSITORY_REORGANIZATION_2026-12-11.md) for scope and compatibility boundaries.
+The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) are the canonical capability-based navigation layer. They now contain the physically migrated test suites, Airflow DAGs, Streamlit applications, Control API, Azure/Databricks/Docker infrastructure definitions and PostgreSQL OLTP assets. The remaining ingestion, Spark, ML and monitoring runtime packages are still at their legacy root paths pending separate dependency-safe migrations. The tests/ folder contains the executable pytest suites. See the [repository reorganization record](architecture/REPOSITORY_REORGANIZATION_2026-12-11.md) for scope and compatibility boundaries.
 
 | Path | Responsibility | Keep in mind |
 |---|---|---|
 | 05_Orchestration/Airflow/dags/ | EAQI orchestration and cross-layer health control plane | Coordinates ingestion, cloud Databricks workflows, validated snapshots and gated ML; does not execute Spark/Delta itself |
+| 12_Infrastructure_DevOps/PostgreSQL/ | Operational OLTP schema, bootstrap and migrations only | Databricks Delta Lake remains the analytical DWH |
+| 12_Infrastructure_DevOps/Docker/ | Dockerfiles and build-time patches | Root Compose files retain their required entry-point location |
 | ingestion/ | Python source clients, normalization, lineage, Event Hubs publishing | Source-specific contracts and response-vintage metadata matter |
 | spark/ | Local/development Spark Bronze, Silver, DWH code and lake paths | Preserve checkpoints and checkpoint compatibility |
 | ml/contracts/ | Versioned forecast, source-vintage and supervised-data contracts | Contracts are versioned interfaces |
@@ -64,7 +66,7 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 | docs/reports/ | Dated evidence and experiment records | Older versions are retained as research lineage |
 | archive/, backups/ | Historical iterations, backups, exported workspace state | Preserve; not a cleanup target |
 
-More navigation: [scripts/README.md](../scripts/README.md), [ml/README.md](../ml/README.md), [12_Infrastructure_DevOps/Databricks/README.md](../12_Infrastructure_DevOps/Databricks/README.md), and [reports/README.md](reports/README.md).
+More navigation: [scripts/README.md](../scripts/README.md), [ml/README.md](../ml/README.md), [12_Infrastructure_DevOps/Databricks/README.md](../12_Infrastructure_DevOps/Databricks/README.md), [12_Infrastructure_DevOps/PostgreSQL/README.md](../12_Infrastructure_DevOps/PostgreSQL/README.md), and [reports/README.md](reports/README.md).
 
 ## 3. Deployed Azure resource observations
 
