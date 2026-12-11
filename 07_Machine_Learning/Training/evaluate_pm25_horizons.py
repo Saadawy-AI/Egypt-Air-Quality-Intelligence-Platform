@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
@@ -33,10 +34,8 @@ def build_horizon_frame(features: pd.DataFrame, horizon_hours: int) -> pd.DataFr
         columns={"window_start": "target_time_utc", "target": "future_target"}
     )
     origins = features.copy()
-    origins["forecast_origin_utc"] = origins["window_start"] - pd.Timedelta(hours=1)
-    origins["target_time_utc"] = origins["forecast_origin_utc"] + pd.Timedelta(
-        hours=horizon_hours
-    )
+    origins["forecast_origin_utc"] = origins["window_start"] - np.timedelta64(1, "h")
+    origins["target_time_utc"] = origins["forecast_origin_utc"] + np.timedelta64(horizon_hours, "h")
     aligned = origins.merge(
         actuals,
         on=["series", "target_time_utc"],

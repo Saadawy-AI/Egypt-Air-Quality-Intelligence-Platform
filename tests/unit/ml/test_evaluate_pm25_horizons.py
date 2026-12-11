@@ -27,7 +27,7 @@ def test_horizon_alignment_uses_exact_timestamp_not_row_offset():
     frame = _features(220)
     aligned = build_horizon_frame(frame, 24)
     row = aligned.iloc[10]
-    assert row["target_time_utc"] - row["forecast_origin_utc"] == pd.Timedelta(hours=24)
+    assert row["target_time_utc"] - row["forecast_origin_utc"] == np.timedelta64(24, "h")
     assert row["future_target"] == row["target"] + 23
 
 

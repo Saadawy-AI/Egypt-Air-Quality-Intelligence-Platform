@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 
@@ -75,7 +76,7 @@ def build_period_frame(source: pd.DataFrame) -> pd.DataFrame:
     ].lt(6)
     frame.loc[night_after_midnight, "period_local_date"] = (
         pd.to_datetime(frame.loc[night_after_midnight, "local_date"])
-        - pd.Timedelta(days=1)
+        - np.timedelta64(1, "D")
     ).dt.date
 
     keys = ["period_local_date", "period_code", "governorate_code", "governorate_name"]

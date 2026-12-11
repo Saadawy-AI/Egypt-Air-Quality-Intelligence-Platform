@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from ml.evaluation.build_eac4_research_feature_candidate import (
@@ -20,7 +21,7 @@ def test_features_use_prior_periods_only_and_keep_pollutants_separate():
                     "period_start_date": day.date().isoformat(),
                     "period": period,
                     "period_start_utc": pd.Timestamp(day, tz="UTC")
-                    + pd.Timedelta(hours=period_i * 6),
+                    + np.timedelta64(period_i * 6, "h"),
                 }
                 for variable in ("t2m", "d2m", "u10", "v10", "msl"):
                     row[variable] = float(day.day * 10 + period_i)
