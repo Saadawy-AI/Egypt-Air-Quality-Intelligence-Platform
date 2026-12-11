@@ -80,3 +80,14 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 - [ ] Azure/Databricks validation on the migrated layout.
 - [ ] End-to-end acceptance and production approval.
 - [ ] Legacy repository archival.
+
+
+## Source adapters and transport relocation (2026-12-11)
+- ingestion/openaq/client.py -> 02_Data_Ingestion/Source_Adapters/openaq/client.py
+- ingestion/open_meteo_air_quality/client.py -> 02_Data_Ingestion/Source_Adapters/open_meteo_air_quality/client.py
+- ingestion/open_meteo_weather/client.py -> 02_Data_Ingestion/Source_Adapters/open_meteo_weather/client.py
+- ingestion/sources catalog and runtime registry -> 01_Data_Sources/Registry/
+- ingestion/producers/kafka_producer.py -> 03_Data_Transport/Kafka/producer.py
+- ingestion/consumers/kafka_consumer.py -> 03_Data_Transport/Kafka/consumer.py
+- ingestion/config/kafka_security.py -> 03_Data_Transport/Security/kafka_security.py
+- Legacy ingestion.* module imports remain available through module aliases.

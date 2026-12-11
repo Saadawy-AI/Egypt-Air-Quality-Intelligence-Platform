@@ -71,7 +71,7 @@ sources:
 
 metadata_capture:
   implementation:
-    client: "ingestion/open_meteo_air_quality/client.py"
+    client: "02_Data_Ingestion/Source_Adapters/open_meteo_air_quality/client.py"
     normalizer: "ingestion/processors/normalizer.py"
     silver_fingerprint: "spark/silver/ingestion.py"
     capture_version: "2"

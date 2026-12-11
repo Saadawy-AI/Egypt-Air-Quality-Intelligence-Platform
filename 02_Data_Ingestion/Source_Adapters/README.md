@@ -1,13 +1,10 @@
 # Source Adapters
 
-Source catalog, configuration, normalization, schema validation and provider adapters.
+Provider-specific HTTP/API clients. Adapters retrieve provider payloads and preserve request/response lineage; they do not own source governance or pipeline orchestration.
 
-## Current implementation
+## Implemented adapters
+- [OpenAQ](./openaq/)
+- [Open-Meteo Air Quality / CAMS Global](./open_meteo_air_quality/)
+- [Open-Meteo Weather](./open_meteo_weather/)
 
-- [ingestion/sources/](../../ingestion/sources/)
-- [ingestion/config/](../../ingestion/config/)
-- [ingestion/processors/](../../ingestion/processors/)
-
-## Compatibility boundary
-
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+Source identity and qualification live in [01_Data_Sources/Registry](../../01_Data_Sources/Registry/). Collectors and normalization remain under [Collectors](../Collectors/).

@@ -35,7 +35,7 @@ connection-string password, and it enforces broker limits:
 | `compression.type` gzip | only gzip is supported |
 | `metadata.max.age.ms` 180000 | Azure closes idle connections at 240 s |
 
-These values are applied centrally in `ingestion/config/kafka_security.py` and
+These values are applied centrally in `03_Data_Transport/Security/kafka_security.py` (legacy import alias: `ingestion/config/kafka_security.py`) and
 `spark/kafka_security.py`; individual jobs never hard-code them. Source:
 [Apache Kafka client configurations for Azure Event Hubs](https://learn.microsoft.com/en-us/azure/event-hubs/apache-kafka-configurations).
 

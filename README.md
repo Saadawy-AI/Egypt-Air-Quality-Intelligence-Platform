@@ -183,27 +183,29 @@ The numbered folders below are the canonical architecture navigation layer. Each
 └── README.md
 ~~~
 
-### Runtime compatibility paths
+### Runtime implementation paths
 
-This is a non-breaking architecture reorganization, not a blind relocation of live source packages. Implementations remain in their established paths while the numbered folders provide capability-based navigation:
+The numbered capability folders now own the implementation where each physical migration has been completed. Compatibility modules preserve existing Python imports for callers that still use the original ingestion.* namespace.
 
 | Runtime path | Role |
 |---|---|
-| 02_Data_Ingestion/Collectors/ingestion/ | Python source clients, normalization, lineage and publishing |
-| airflow/ | Active DAGs and orchestration control plane |
-| spark/ | Local/development Spark Bronze, Silver, DWH and shared utilities |
-| infra/ | Azure, Databricks Jobs and Docker build definitions |
+| 01_Data_Sources/Registry/ | Governed source catalog and implemented-source registry |
+| 02_Data_Ingestion/Source_Adapters/ | OpenAQ and Open-Meteo provider API clients |
+| 02_Data_Ingestion/Collectors/ingestion/ | Collection pipelines, backfills, normalization, lineage and provider publishers |
+| 03_Data_Transport/Kafka/ | Runtime Kafka producer and consumer clients; topic/schema documentation |
+| 03_Data_Transport/Security/ | Shared Kafka SASL/TLS and Event Hubs authentication helpers |
+| 04_Big_Data_Processing/ | Spark Bronze/Silver processing, DWH helpers and shared runtime utilities |
+| 05_Orchestration/Airflow/ | Active DAGs and orchestration control plane |
 | 07_Machine_Learning/ | ML contracts, research datasets, training, evaluation and inference |
 | 09_Consumption/Streamlit/ | Consumer dashboards and visualisation |
-| 11_Monitoring_Quality/monitoring/ | Platform health, quality and telemetry repository |
-| 10_Notifications/notifications/ | Notification delivery and platform telemetry workers |
 | 09_Consumption/APIs/control_api/ | Internal platform operations API |
-| 12_Infrastructure_DevOps/PostgreSQL/ | Operational OLTP schema and migrations |
+| 10_Notifications/notifications/ | Notification delivery and platform telemetry workers |
+| 11_Monitoring_Quality/monitoring/ | Platform health, quality and telemetry repository |
+| 12_Infrastructure_DevOps/ | Azure, Databricks Jobs, Docker and PostgreSQL OLTP definitions |
 | data/ | Local runtime snapshots, staging, research inputs and reference datasets (mostly Git-ignored) |
 | tests/ | Executable unit, integration, acceptance, end-to-end, performance and PostgreSQL tests |
-| 03_Data_Transport/Kafka/ | Documentation-only Kafka configuration/topic/schema navigation; local broker config remains in root Compose |
 
-Docker Compose, CI, pytest, Python imports, Airflow DAG discovery and live Databricks Workspace references depend on several established paths. The test suites have been physically consolidated under tests/ and pytest, Docker test overlays, developer mounts, scripts and active navigation references now use that path. Other runtime packages remain at their established paths until each subsystem is migrated with its dependencies and full regression coverage.
+Docker Compose, CI, pytest, Python imports and Airflow discovery retain their required entry points. The numbered folders contain the relocated implementations; narrow compatibility aliases preserve the established ingestion.* import surface. Broker names, payload schemas, consumer groups, source contracts, cloud checkpoint paths and runtime data locations were not changed by the source/transport migration.
 
 Historical research iterations, audit evidence, and exported workspace configuration are intentionally retained under `archive/`, `backups/`, and `docs/reports/`. They preserve experiment lineage and should not be treated as active production code.
 

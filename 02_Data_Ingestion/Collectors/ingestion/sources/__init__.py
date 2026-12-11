@@ -1,44 +1,19 @@
-"""Canonical registry of supported ingestion sources.
+"""Compatibility namespace for the source registry in 01_Data_Sources."""
 
-IoT/Wokwi/ESP32 ingestion is out of scope and intentionally absent.
-"""
+from pathlib import Path
 
-from types import MappingProxyType
-
-
-SOURCE_REGISTRY = MappingProxyType(
-    {
-        "openaq": MappingProxyType(
-            {
-                "source_type": "ground_observation",
-                "status": "active",
-                "dataset": "openaq_measurements",
-                "topic": "openaq-measurements",
-                "client_module": "ingestion.openaq.client",
-                "pipeline_module": "ingestion.openaq.pipeline",
-            }
-        ),
-        "open_meteo_air_quality": MappingProxyType(
-            {
-                "source_type": "model_output",
-                "status": "active",
-                "dataset": "air_quality",
-                "topic": "air-quality",
-                "client_module": "ingestion.open_meteo_air_quality.client",
-                "pipeline_module": "ingestion.common.open_meteo_pipeline",
-            }
-        ),
-        "open_meteo_weather": MappingProxyType(
-            {
-                "source_type": "model_output",
-                "status": "active",
-                "dataset": "weather",
-                "topic": "weather",
-                "client_module": "ingestion.open_meteo_weather.client",
-                "pipeline_module": "ingestion.common.open_meteo_pipeline",
-            }
-        ),
-    }
+_ROOT = next(
+    (
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "01_Data_Sources" / "Registry").is_dir()
+    ),
+    None,
 )
+if _ROOT is None:
+    raise RuntimeError("EAQI source registry directory is not available")
 
-SUPPORTED_SOURCE_CODES = frozenset(SOURCE_REGISTRY)
+__path__ = [str(_ROOT / "01_Data_Sources" / "Registry")]
+from .registry import SOURCE_REGISTRY, SUPPORTED_SOURCE_CODES  # noqa: E402
+
+__all__ = ["SOURCE_REGISTRY", "SUPPORTED_SOURCE_CODES"]

@@ -165,3 +165,15 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 9. Publish the v2 repository and only then consider archiving the legacy repository. Do not delete the legacy repository during migration.
 
 This repository remains a migration staging workspace, not yet production-ready or a replacement for the legacy repository.
+
+## Completed physical migration: source registry, provider adapters and transport
+
+- Moved the governed source runtime registry and full source catalog into 01_Data_Sources/Registry/. The legacy ingestion.sources package discovers the new registry path and preserves ingestion.sources.catalog imports.
+- Moved OpenAQ, Open-Meteo Air Quality/CAMS Global and Open-Meteo Weather API clients into 02_Data_Ingestion/Source_Adapters/. Legacy client import paths remain aliases to the relocated module objects, preserving monkeypatch behavior and call sites.
+- Moved the Kafka producer and consumer clients into 03_Data_Transport/Kafka/, and shared Kafka/Event Hubs security helpers into 03_Data_Transport/Security/. The legacy ingestion.producers, ingestion.consumers and ingestion.config.kafka_security module paths remain compatibility aliases.
+- Updated the runtime source registry module references, provider and transport layer READMEs, active provenance contract path, architecture path map, root README and Project Map.
+- Updated ingestion and Airflow Docker image inputs and developer Compose bind mounts to include all relocated runtime modules.
+- Added regression tests that verify both the old import surface and the new physical module locations.
+- No Kafka topic names, source codes, message schemas, record-key behavior, Event Hubs consumer groups, authentication semantics, Databricks job payloads, checkpoints, credentials or live cloud resources were changed.
+- No containers or cloud jobs were started during this migration.\n
+- Final validation: 698 passed, 16 expected skips, 1 non-blocking Windows/joblib CPU-detection warning. Ruff lint and formatting checks passed; `git diff --check` passed; default, devtools and Spark-test Docker Compose configurations validated successfully. The full test suite ran with isolated local-Kafka environment variables; no `.env` or secret files were modified.

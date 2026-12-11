@@ -43,7 +43,7 @@ PostgreSQL is reserved for operational OLTP and Airflow metadata. It is not the 
 
 ## 2. Main repository areas
 
-The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) are the canonical capability-based navigation layer. They now contain the physically migrated test suites, Airflow DAGs, Streamlit applications, Control API, Azure/Databricks/Docker infrastructure definitions and PostgreSQL OLTP assets. The remaining ingestion, Spark, ML and monitoring runtime packages are still at their legacy root paths pending separate dependency-safe migrations. The tests/ folder contains the executable pytest suites. See the [repository reorganization record](architecture/REPOSITORY_REORGANIZATION_2026-12-11.md) for scope and compatibility boundaries.
+The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) are the canonical capability-based navigation layer. They now own the governed source registry, provider API adapters, collection package, Kafka transport/security clients, Spark processing, Airflow DAGs, ML packages, Streamlit applications, Control API, notifications, monitoring and infrastructure definitions. Small compatibility namespaces preserve established imports where needed. The tests/ folder contains the executable pytest suites. See the [repository reorganization record](architecture/REPOSITORY_REORGANIZATION_2026-12-11.md) and [migration path map](architecture/V2_MIGRATION_PATH_MAP.md) for exact ownership and compatibility boundaries.
 
 | Path | Responsibility | Keep in mind |
 |---|---|---|
@@ -52,8 +52,8 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 | 10_Notifications/notifications/ | Telegram notification worker and Docker telemetry collector | Container module namespace is assembled as monitoring.notifications.* |
 | 11_Monitoring_Quality/monitoring/ | Operational health, anomaly rules and OLTP read models | Separate from ML model monitoring under 07_Machine_Learning/Evaluation/monitoring/ |
 | 12_Infrastructure_DevOps/Docker/ | Dockerfiles and build-time patches | Root Compose files retain their required entry-point location |
-| 02_Data_Ingestion/Collectors/ingestion/ | Python source clients, normalization, lineage, Event Hubs publishing | Source-specific contracts and response-vintage metadata matter |
-| spark/ | Local/development Spark Bronze, Silver, DWH code and lake paths | Preserve checkpoints and checkpoint compatibility |
+| 01_Data_Sources/Registry/ | Governed source catalog and runtime source registry | Catalog membership does not imply runtime or training eligibility |\n| 02_Data_Ingestion/Source_Adapters/ | OpenAQ and Open-Meteo API clients | Preserve request/response metadata and provider lineage |\n| 02_Data_Ingestion/Collectors/ingestion/ | Collectors, normalization, lineage, backfills and publishing orchestration | Source-specific contracts and response-vintage metadata matter |\n| 03_Data_Transport/Kafka/ | Runtime Kafka producer and consumer clients | Topic names, record keys and consumer groups are compatibility contracts |\n| 03_Data_Transport/Security/ | Kafka SASL/TLS and Azure Event Hubs authentication helpers | Secrets stay outside source control |
+| 04_Big_Data_Processing/ | Spark Bronze, Silver, DWH and shared processing code | Preserve checkpoints and checkpoint compatibility |
 | 07_Machine_Learning/Datasets/contracts/ | Versioned forecast, source-vintage and supervised-data contracts | Contracts are versioned interfaces |
 | 07_Machine_Learning/Evaluation/ | Source audits, PIT joins, research cohort builders and validation | Research artifacts are not automatically operationally eligible |
 | 07_Machine_Learning/Training/ | Research trainers and task-scoped training gates | The legacy ml_train_pm25.json Databricks definition is deprecated |

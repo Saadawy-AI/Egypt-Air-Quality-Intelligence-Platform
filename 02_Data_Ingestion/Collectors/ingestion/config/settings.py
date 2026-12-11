@@ -10,7 +10,14 @@ from ingestion.config.kafka_security import default_bootstrap_servers
 # PROJECT PATHS
 # ==========================================
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = next(
+    (
+        parent
+        for parent in Path(__file__).resolve().parents
+        if (parent / "01_Data_Sources" / "Registry").is_dir()
+    ),
+    Path(__file__).resolve().parents[2],
+)
 
 load_dotenv(PROJECT_ROOT / ".env")
 

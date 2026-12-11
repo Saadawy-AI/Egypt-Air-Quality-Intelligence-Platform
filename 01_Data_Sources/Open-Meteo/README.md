@@ -1,13 +1,3 @@
 # Open-Meteo
 
-Air-quality and weather clients. CAMS Global domain selection is configured through the Open-Meteo adapter.
-
-## Current implementation
-
-- [ingestion/open_meteo_air_quality/](../../ingestion/open_meteo_air_quality/)
-- [ingestion/open_meteo_weather/](../../ingestion/open_meteo_weather/)
-- [ingestion/common/open_meteo_pipeline.py](../../ingestion/common/open_meteo_pipeline.py)
-
-## Compatibility boundary
-
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+Open-Meteo supplies air-quality/CAMS Global model output and meteorological forecast variables. Runtime API clients are in [Source Adapters](../../02_Data_Ingestion/Source_Adapters/). Governance metadata is in [Registry](../Registry/).
