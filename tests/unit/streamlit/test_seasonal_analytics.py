@@ -3,7 +3,7 @@ from __future__ import annotations
 import pandas as pd
 import pytest
 
-from streamlit.seasonal_analytics import (
+from seasonal_analytics import (
     build_daily_governorate_profile,
     build_national_daily_profile,
     build_season_coverage,
