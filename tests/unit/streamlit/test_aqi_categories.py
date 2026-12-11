@@ -1,4 +1,4 @@
-from streamlit.aqi import classify_project_aqi, classify_us_epa_aqi
+from aqi import classify_project_aqi, classify_us_epa_aqi
 
 
 def test_official_us_epa_aqi_bands():

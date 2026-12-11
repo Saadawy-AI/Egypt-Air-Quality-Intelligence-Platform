@@ -3,6 +3,7 @@ WORKDIR /app
 RUN pip install --no-cache-dir --default-timeout=120 --retries=10 streamlit==1.67.0 pandas==2.2.3 numpy==2.1.3 joblib==1.4.2 scikit-learn==1.6.1 catboost==1.2.8
 COPY 09_Consumption/Streamlit/app.py 09_Consumption/Streamlit/Analysis_Dashboard.py ./
 COPY 09_Consumption/Streamlit/ui.py ./ui.py
+COPY 09_Consumption/Streamlit/.streamlit/config.toml ./.streamlit/config.toml
 COPY 09_Consumption/Streamlit/research_forecast.py ./research_forecast.py
 COPY 09_Consumption/Streamlit/forecast_dashboard.py ./forecast_dashboard.py
 RUN mkdir -p ./pages ./07_Machine_Learning
