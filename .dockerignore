@@ -26,3 +26,6 @@ airflow/logs-local/
 **/*.log
 hs_err_pid*.log
 replay_pid*.log
+
+# Validated snapshots are bind-mounted into consumer containers, not baked into images.
+06_Lakehouse_Storage/Analytics_Data/
