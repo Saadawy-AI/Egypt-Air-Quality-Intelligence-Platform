@@ -27,7 +27,7 @@ for _eaqi_layer_path in (
     if str(_eaqi_layer_path) not in sys.path:
         sys.path.insert(0, str(_eaqi_layer_path))
 DEFAULT_APPROVAL_PATH = (
-    ROOT / "07_Machine_Learning" / "ml" / "training" / "training_release_approval.json"
+    ROOT / "07_Machine_Learning" / "Training" / "training_release_approval.json"
 )
 
 
