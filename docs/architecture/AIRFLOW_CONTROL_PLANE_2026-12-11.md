@@ -1,6 +1,6 @@
 # EAQI Airflow Control Plane
 
-**Reviewed:** 11 December 2026
+**Reviewed:** 12 December 2026
 **Timezone:** Africa/Cairo
 **Runtime:** Apache Airflow 3.0.6 / LocalExecutor
 
@@ -24,9 +24,8 @@ Airflow is the EAQI orchestration control plane. It schedules source ingestion, 
 | `eaqi_five_day_research_forecast` | Daily at 06:30 Africa/Cairo | NOAA GFS -> PM2.5/PM10 CatBoost inference -> validation -> atomic research-dashboard publication | Dedicated forecast virtual environment; 26-governorate research product; no production release or health-advisory claim |
 | `eaqi_monthly_pm25_analytics` | Manual only | CAMS monthly Silver -> monthly Gold -> ranking snapshot | 27 unique governorates, 324 Gold fact rows, validated atomic snapshot |
 | `eaqi_cams_eac4_gold_refresh` | Manual only | Qualified CAMS EAC4 hourly/daily/monthly Gold -> independent monthly verification -> Streamlit snapshot | Exact pre-created Job/task contract, no overlapping run, exact product row-count checks |
-| `eaqi_databricks_ml_training` | Manual only (`schedule=None`) | Candidate training orchestration | Fail-closed preconditions; training is not launched unless release evidence and approvals pass |
 
-All seven current DAGs are unpaused. Manual-only DAGs are intentionally not scheduled automatically. Old legacy DAG rows still visible in Airflow metadata are paused; their source files are no longer in the active DAG folder and their metadata is retained to preserve prior run history.
+All six current DAGs are unpaused. Manual-only DAGs are intentionally not scheduled automatically. Old legacy DAG rows still visible in Airflow metadata are paused; their source files are no longer in the active DAG folder and their metadata is retained to preserve prior run history.
 
 ## Project health checks
 
@@ -58,7 +57,7 @@ The same validator is used by the hourly export task and the project health DAG.
 
 ## ML release boundary
 
-The operational five-day PM forecast remains a separately gated research-to-production transition. It is not part of the hourly AQI publication chain. `eaqi_databricks_ml_training` is manual-only (`schedule=None`) and fail-closed; its precondition task must pass the exact approved dataset manifest, hashes, task scope and owner approval before any candidate training job can be submitted. A failed precondition is an intentional safety stop, not permission to bypass the gate.
+The operational five-day PM forecast remains a separately gated research-to-production transition. It is not part of the hourly AQI publication chain. Candidate training is intentionally not registered as an Airflow DAG. Research training remains available through explicit, task-scoped entrypoints protected by the authoritative training gate, immutable dataset manifests, hashes, and owner approval. The shared `ml_training_preconditions.py` helper remains available to the platform health policy check; it does not submit a training job.
 
 The separate `eaqi_five_day_research_forecast` DAG performs inference and publication only. It does not train models, change the release status, write to production Forecast Gold, or imply operational/health-advisory approval. The CatBoost models remain `TRAINED_RESEARCH_ONLY_NOT_OPERATIONAL`; their targets are CAMS EAC4 model-derived values rather than station measurements. The research dashboard must keep those limitations visible.
 
@@ -72,12 +71,12 @@ Docker Compose owns service lifecycle and container health checks. Airflow coord
 
 ## Verification performed — 11 December 2026
 
-- Airflow 3.0.6 discovered all seven current DAGs with **zero import errors**. Scheduler, DAG processor, API server, triggerer and both PostgreSQL services are healthy.
+- Airflow 3.0.6 discovered six current DAGs with **zero import errors** after retiring the dedicated candidate-training DAG. Scheduler, DAG processor, API server, triggerer and both PostgreSQL services are healthy.
 - Airflow API health returned HTTP 200. The main Streamlit app (`localhost:18501`) and Operations Center (`localhost:18502`) both returned HTTP 200.
 - The forecast virtual environment successfully imported NumPy, pandas, scikit-learn, CatBoost, ecCodes, OpenPyXL and Shapely. Both PM2.5/PM10 model artifacts loaded and the bundle retained its `TRAINED_RESEARCH_ONLY_NOT_OPERATIONAL` status. Required read-only assets were visible and the forecast, publication and log mounts were writable.
 - `eaqi_five_day_research_forecast` was manually triggered and succeeded. It revalidated/reused the current published research batch; the next scheduled run is **12 December 2026 at 06:30 Africa/Cairo**. The legacy Windows Scheduled Task was verified as **Disabled**, leaving Airflow as the single scheduler for this workflow.
 - `eaqi_local_ingestion` manual run succeeded. The same-day manual runs of `eaqi_monthly_pm25_analytics` and `eaqi_cams_eac4_gold_refresh` both succeeded. The manual and latest scheduled `eaqi_platform_health` runs passed.
-- `eaqi_databricks_ml_training` stopped at `verify_training_preconditions`; no candidate training job was submitted. This is the intended fail-closed behavior while the research model lacks production release approval.
+- The dedicated candidate-training DAG was retired on 12 December 2026. Research trainers and release-policy checks remain in the ML package; the daily research-forecast DAG continues to run inference only. No training job is started by Airflow.
 - The canonical-root `eaqi_databricks_data_pipeline` run was still executing its Event Hubs source-publication task at the last check; a previous scheduled run had failed in that same source-publication task. Do not treat the full cloud pipeline as green until the current run reaches snapshot export and the resulting health check passes.
 - The full repository unit suite passed **731 tests**, with **14 integration/data-fixture tests intentionally skipped** because they require containerized Spark workers, an isolated PostgreSQL DSN, or optional local research datasets. One non-blocking Joblib CPU-core detection warning remains on Windows. Ruff checks, Python AST validation, Docker Compose configuration validation and `git diff --check` passed.
 - The only active EAQI project directory is the canonical V2 repository. Other local project copies, backups, workspace artifacts and temporary audit files were consolidated under the ignored `.local_archive/` directory inside that repository. `.local_archive/` is excluded from both Git and Docker build contexts.

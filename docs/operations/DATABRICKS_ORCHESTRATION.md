@@ -1,75 +1,70 @@
 # Databricks Orchestration Runbook
 
-Date: 2026-12-07  
-Status: client and DAG wiring implemented; no Databricks workspace or Jobs deployed.
+**Reviewed:** 12 December 2026
+**Runtime:** Apache Airflow 3 / LocalExecutor
 
 ## 1. Architecture boundary
 
-Airflow remains local and uses LocalExecutor. It only orchestrates external work:
+Airflow orchestrates approved data and analytics workflows. The active Databricks data path is:
 
-- eaqi_local_ingestion publishes source records to the local Kafka development broker.
-- eaqi_databricks_data_pipeline submits the pre-created Azure Databricks Bronze, Silver and Gold Jobs sequentially.
-- eaqi_databricks_ml_training submits the candidate ML training/evaluation Job.
-- eaqi_platform_health performs read-only checks of required local Kafka topics.
+- eaqi_databricks_data_pipeline: submits and observes the Bronze, Silver, AQI Gold, and snapshot-export Jobs.
+- eaqi_monthly_pm25_analytics: manual monthly PM2.5 analytics workflow.
+- eaqi_cams_eac4_gold_refresh: manual CAMS EAC4 Gold refresh and validation.
+- eaqi_platform_health: read-only checks of configured Databricks Job definitions and published product contracts.
 
-The local ingestion DAG is a development workflow; it is not implicitly connected to the cloud Databricks DAG. Local Kafka data is not automatically copied to Azure. Production ingestion must use the approved Event Hubs/ADLS path. Spark transformations and ML training never run inside Airflow containers. Airflow does not connect directly to OLTP or OLAP.
+The eaqi_five_day_research_forecast DAG runs research-model inference and publishes its clearly labelled research snapshot. It does not train models or publish Forecast Gold.
 
-All DAGs are created paused. Do not unpause schedules until the workspace, identities, job definitions, source boundaries, idempotency and data contracts have been verified.
+**There is no dedicated Airflow DAG for candidate ML training.** Research training scripts remain in 07_Machine_Learning/Training/ and must be run only through their documented, task-scoped workflows. The authoritative training_gate.py validates the exact approval file, manifest hash, snapshot identity, feature contract, task scope, and referenced artifact hashes before training can proceed. Do not bypass or weaken this gate.
 
-## 2. Prerequisites
+## 2. Runtime boundaries
 
-- A deployed Azure Databricks workspace with the required SKU and networking.
-- ADLS Gen2 filesystems and permissions for the target Bronze, Silver, Gold and checkpoints locations.
-- Spark application code and ML code deployed to the workspace using the approved deployment mechanism.
-- Pre-created Databricks Jobs matching the job manifests under 12_Infrastructure_DevOps/Databricks/jobs/.
-- A least-privilege Azure identity with permission to run and inspect those jobs and read the required workspace resources.
+- Azure Event Hubs is the cloud event transport; local Kafka is a development broker.
+- Azure Databricks runs cloud PySpark transformations and owns the Bronze / Silver / Gold lakehouse path.
+- Airflow submits and monitors approved Databricks Jobs; it does not execute Spark transformations itself.
+- Docker Compose owns the local container lifecycle.
+- PostgreSQL is reserved for operational OLTP and Airflow metadata, not analytical warehousing.
 
-No Databricks workspace or job is created by Airflow. Azure deployment remains a separate, explicitly approved operation.
+## 3. Safety checks before a cloud Job
 
-## 3. Create the jobs once
+Before starting a Databricks Job, verify:
 
-The repository currently contains job manifests for the data layers and ML workflow. Review each manifest and its cluster, storage, library, code-location and identity settings before creating jobs. Record the numeric job_id returned by each creation operation.
+1. The intended Job is pre-created and its numeric ID is supplied through the correct environment variable.
+2. The Azure identity and workspace permissions are available and least-privilege.
+3. Source data, output paths, checkpoint compatibility, row-count contracts, and idempotency behavior are understood.
+4. The expected cost and cloud-side effects are approved.
+5. The workflow is triggered in a controlled window and its output snapshot is validated before consumers treat it as current.
 
-Do not assume that a manifest is production-ready merely because it is valid JSON. Validate its source paths, ADLS permissions, network access, runtime version, cost and data contract before use.
+Health checks inspect Job definitions through metadata GET requests only. They do not submit Jobs or start compute.
 
-## 4. Configure the Airflow scheduler
+## 4. ML research and release policy
 
-Provide these non-secret settings to the scheduler through the ignored local .env file (Compose passes them only to the scheduler where required):
+Research inference and candidate training are separate activities:
 
-- DATABRICKS_WORKSPACE_URL
-- DATABRICKS_BRONZE_JOB_ID
-- DATABRICKS_SILVER_JOB_ID
-- DATABRICKS_GOLD_JOB_ID
-- DATABRICKS_ML_JOB_ID
+- The daily research DAG performs inference using the existing research model bundle and publishes a research-only dashboard snapshot.
+- Research trainers are explicit entrypoints; they are not automatically scheduled by Airflow.
+- Training requires task-scoped human approval, an immutable dataset manifest, matching SHA-256 hashes, eligible source/target semantics, and the authoritative training gate.
+- Research artifacts do not become operational forecasts or production models merely because training or inference completes successfully.
+- CAMS EAC4 modeled reanalysis is not independent station ground truth and must not be described as a verified live operational forecast target.
 
-The job IDs must be numeric IDs for existing Jobs. The workspace URL must be an HTTPS workspace URL.
+## 5. Operational commands
 
-Local Airflow authentication is NOT configured or verified yet. The current scheduler does not receive an approved Entra ID credential source, and the Airflow image does not include Azure CLI. Do not add AZURE_CLIENT_SECRET, a Databricks PAT, SAS token, or storage account key. Before enabling cloud DAGs, implement and review a workload-identity federation bridge with a short-lived OIDC token file, pinned tenant/client/audience/subject, read-only token mount, expiry/rotation handling, and least-privilege Databricks job permissions. In Azure-hosted execution, use managed/workload identity. DefaultAzureCredential is the client credential chain, not proof that an identity is available.
+From the project root:
 
-## 5. Execution semantics
+    docker compose -p eaqi-v2-full exec -T airflow-scheduler airflow dags list
+    docker compose -p eaqi-v2-full exec -T airflow-scheduler airflow dags list-import-errors
+    docker compose -p eaqi-v2-full exec -T airflow-scheduler airflow dags list-runs
+    docker compose -p eaqi-v2-full ps
 
-- eaqi_databricks_data_pipeline is manual and runs Bronze, then Silver, then Gold. Each stage must succeed before the next is submitted.
-- eaqi_databricks_ml_training is scheduled for Sunday 03:00 UTC but remains paused by default. It submits a candidate workflow only; it does not promote a model.
-- Both cloud DAGs use a deterministic idempotency token derived from DAG ID, Airflow run ID and task ID, so an Airflow retry reuses the same Databricks run request.
-- The client submits through POST /api/2.1/jobs/run-now and polls GET /api/2.1/jobs/runs/get until success, failure or timeout.
-- A missing or non-numeric job ID fails before any cloud request is made.
+Run the targeted regression tests after orchestration changes:
 
-## 6. Verify before enabling
+    python -m pytest tests/unit/airflow -q
+    ruff check .
+    docker compose -p eaqi-v2-full config -q
 
-Offline checks:
+## 6. Data and platform safety
 
-- python -m pytest testing/unit/airflow -q
-- python -m compileall -q 05_Orchestration/Airflow/dags
-- docker compose -f docker-compose.yml config --quiet
-- docker compose config --quiet
-
-Live validation must be performed only after the identity, workspace, job IDs and target data contracts have been reviewed. Trigger the manual data pipeline first in a controlled test window and verify each Databricks run ID, input/output paths, row counts, manifests, lineage and DQ gates. Validate the ML candidate workflow independently. No live Databricks execution has been performed as part of this Airflow code rewrite.
-
-## 7. Safety
-
-- Do not unpause the data or ML DAGs until the Azure workspace and jobs are ready.
-- Do not use local Spark as a fallback executor for the Databricks workflows.
-- Do not let Airflow connect directly to OLTP or OLAP.
-- Do not deploy Azure resources, create Databricks jobs or change Azure permissions without separate approval.
-- Do not add database backup, lake snapshot, R2 upload or Docker lifecycle tasks to Airflow.
-- Do not remove or recreate the Airflow metadata volume during cutover.
+- Do not start Databricks compute, SQL Warehouses, Jobs, or Azure deployments without explicit approval.
+- Do not use local Spark as an automatic fallback for cloud Databricks workflows.
+- Preserve ADLS Delta tables, Unity Catalog objects, external locations, storage credentials, volumes, and checkpoints.
+- Do not delete Docker volumes or Airflow metadata during routine cleanup.
+- Do not give Airflow unrestricted Docker socket access.

@@ -119,7 +119,7 @@ The main analytics interface is split into focused pages:
 
 ## ⚙️ Airflow orchestration
 
-The Airflow control plane currently discovers seven EAQI DAGs:
+The Airflow control plane currently discovers six EAQI DAGs:
 
 | DAG | Schedule / mode | Role |
 |---|---|---|
@@ -129,7 +129,6 @@ The Airflow control plane currently discovers seven EAQI DAGs:
 | <code>eaqi_five_day_research_forecast</code> | Daily, 06:30 Africa/Cairo | Runs research inference and publishes the research dashboard snapshot. |
 | <code>eaqi_monthly_pm25_analytics</code> | Manual | Monthly PM2.5 analytics workflow. |
 | <code>eaqi_cams_eac4_gold_refresh</code> | Manual | CAMS EAC4 Gold refresh and validation. |
-| <code>eaqi_databricks_ml_training</code> | Manual, release-gated | Candidate training; remains fail-closed until required approvals and evidence exist. |
 
 Airflow coordinates data workflows and health checks. Docker Compose remains responsible for container lifecycle; this separation is intentional.
 

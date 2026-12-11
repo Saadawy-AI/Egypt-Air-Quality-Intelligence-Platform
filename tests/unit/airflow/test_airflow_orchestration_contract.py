@@ -63,7 +63,6 @@ def test_airflow_dags_orchestrate_ingestion_databricks_health_and_research_forec
     assert names == {
         "eaqi_local_ingestion.py",
         "eaqi_databricks_data_pipeline.py",
-        "eaqi_databricks_ml.py",
         "eaqi_platform_health.py",
         "eaqi_monthly_pm25_analytics.py",
         "eaqi_cams_eac4_gold_refresh.py",
@@ -73,7 +72,8 @@ def test_airflow_dags_orchestrate_ingestion_databricks_health_and_research_forec
         path.read_text(encoding="utf-8") for path in dags.glob("eaqi_*.py")
     )
     assert "from ingestion.main import run_ingestion" in source
-    assert "run_databricks_job" in source
+    assert "_submit_or_reuse" in source
+    assert "submit_or_reuse_run" in source
     assert "pyspark" not in source.lower()
     assert "spark-submit" not in source.lower()
     assert "OLAP_PG" not in source

@@ -5,7 +5,7 @@
 **Executor:** LocalExecutor
 **Runtime status:** Cutover completed; integrated Docker stack is running on LocalExecutor.
 
-> **Current inventory reconciliation (2026-12-09):** The active repository now defines six DAGs. The Databricks data pipeline is hourly; monthly CAMS analytics and CAMS EAC4 Gold refresh are manual. Local ingestion, platform health, and ML training remain paused. AQI and monthly export tasks retrieve Databricks notebook output, validate it, and atomically publish dashboard snapshots. The ML DAG remains paused. Five historical paused DAG records may still appear in Airflow metadata; they are not active repository DAGs.
+> **Historical note — 12 December 2026:** This runbook predates the latest orchestration cleanup. The dedicated candidate-training DAG has since been removed from the Airflow DAG folder. The current inventory has six DAGs; the existing research-forecast DAG performs inference only. Candidate training remains outside Airflow and is protected by the ML training release gate. The older runbook content below is retained for migration history and should not be treated as the current runtime schedule.\n\n> **Current inventory reconciliation (2026-12-09): The active repository now defines six DAGs. The Databricks data pipeline is hourly; monthly CAMS analytics and CAMS EAC4 Gold refresh are manual. Local ingestion, platform health, and ML training remain paused. AQI and monthly export tasks retrieve Databricks notebook output, validate it, and atomically publish dashboard snapshots. The ML DAG remains paused. Five historical paused DAG records may still appear in Airflow metadata; they are not active repository DAGs.
 
 ## 1. Responsibility boundary
 

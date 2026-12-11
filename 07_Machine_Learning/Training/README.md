@@ -1,12 +1,11 @@
 # Training
 
-Research trainers and explicit release-approval gates. Airflow ML orchestration remains gated/manual.
+Research trainers and explicit task-scoped release-approval gates. Candidate model training is not orchestrated by a dedicated Airflow DAG.
 
 ## Current implementation
 
 - [07_Machine_Learning/Training/](../../07_Machine_Learning/Training/)
-- [05_Orchestration/Airflow/dags/eaqi_databricks_ml.py](../../05_Orchestration/Airflow/dags/eaqi_databricks_ml.py)
 
 ## Compatibility boundary
 
-The linked implementation is intentionally kept at its current path. Do not move or rename it without updating Python imports, Docker build contexts and bind mounts, Airflow DAG paths, CI/test configuration, Databricks Workspace references and relevant tests together.
+Research training is run through explicit, task-scoped training entrypoints guarded by training_gate.py and immutable dataset-manifest checks. The daily Airflow research-forecast DAG performs inference and publication only; it does not train models. Do not weaken release gates or repurpose the inference DAG as a training scheduler.

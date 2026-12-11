@@ -202,18 +202,9 @@ def test_all_preconditions_present_only_reports_presence(preconditions, tmp_path
     assert "training_gate.py" in result["authoritative_decision"]
 
 
-def test_ml_dag_is_manual_and_preflight_gated():
-    source = (DAGS_DIR / "eaqi_databricks_ml.py").read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    dag_call = next(
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "DAG"
-    )
-    schedule = next(kw for kw in dag_call.keywords if kw.arg == "schedule")
-    assert ast.literal_eval(schedule.value) is None
-    assert "verify_training_preconditions" in source
-    assert "preflight >> train_evaluate" in source
+def test_candidate_training_dag_is_not_in_active_airflow_inventory():
+    assert not (DAGS_DIR / "eaqi_databricks_ml.py").exists()
+    assert (DAGS_DIR / "ml_training_preconditions.py").is_file()
 
 
 def test_pipeline_retries_reuse_runs_instead_of_resubmitting():

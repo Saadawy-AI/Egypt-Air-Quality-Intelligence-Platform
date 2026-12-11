@@ -7,6 +7,8 @@
 **Orchestration:** Apache Airflow  
 **Consumer:** Streamlit through validated, versioned snapshots
 
+> **Current-status note — 12 December 2026:** This is a dated readiness blueprint, not the current Airflow inventory. The dedicated candidate-training DAG was subsequently retired. Research model training remains available through task-scoped scripts and the release gate; the active daily research-forecast DAG performs inference only.
+
 ## 1. Purpose and boundary
 
 The ML platform will be built from zero as a separate Gold domain. It will not reuse the retired PostgreSQL OLAP/DWH design and will not mix ML datasets with Monthly Analytics Gold or AQI Monitoring Gold.

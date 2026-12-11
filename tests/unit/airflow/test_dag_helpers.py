@@ -38,7 +38,6 @@ def test_only_expected_orchestration_dags_exist():
     assert set(contracts) == {
         "eaqi_local_ingestion",
         "eaqi_databricks_data_pipeline",
-        "eaqi_databricks_ml_training",
         "eaqi_platform_health",
         "eaqi_monthly_pm25_analytics",
         "eaqi_cams_eac4_gold_refresh",
