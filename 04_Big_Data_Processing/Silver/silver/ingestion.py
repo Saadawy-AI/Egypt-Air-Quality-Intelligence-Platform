@@ -56,6 +56,7 @@ from spark.lake_paths import checkpoint_path, lake_path  # noqa: E402
 from spark.storage import ensure_directory, join_path  # noqa: E402
 
 logger = logging.getLogger("SilverIngestion")
+BATCH_SUMMARIES = []
 
 
 @udf(StringType())
@@ -716,8 +717,18 @@ def write_batch(
             count(when(col("_is_valid"), lit(1))).alias("valid_count"),
             count(when(~col("_is_valid"), lit(1))).alias("rejected_count"),
         ).first()
+        batch_summary = {
+            "dataset": dataset_name,
+            "batch_id": int(batch_id),
+            "input_rows": int(counts["total_count"]),
+            "valid_rows_before_dedup": int(counts["valid_count"]),
+            "rejected_rows": int(counts["rejected_count"]),
+            "persisted_valid_rows": 0,
+            "persisted_rejected_rows": 0,
+        }
 
         if counts["total_count"] == 0:
+            BATCH_SUMMARIES.append(batch_summary)
             logger.info(
                 "Skipped empty Silver batch | dataset=%s | batch=%s",
                 dataset_name,
@@ -823,6 +834,8 @@ def write_batch(
 
         # Verify durable Parquet output before publishing a notification.
         # A cached micro-batch count is not proof that every row reached disk.
+        persisted_valid_count = 0
+        persisted_rejected_count = 0
         if unique_valid_count:
             persisted_valid_count = spark.read.parquet(silver_batch_path).count()
             if persisted_valid_count != unique_valid_count:
@@ -840,6 +853,11 @@ def write_batch(
                     f"dataset={dataset_name}, batch={batch_id}, "
                     f"expected={counts['rejected_count']}, actual={persisted_rejected_count}"
                 )
+
+        batch_summary["valid_rows_after_dedup"] = int(unique_valid_count)
+        batch_summary["persisted_valid_rows"] = int(persisted_valid_count)
+        batch_summary["persisted_rejected_rows"] = int(persisted_rejected_count)
+        BATCH_SUMMARIES.append(batch_summary)
 
         logger.info(
             "Processed and verified Silver batch | dataset=%s | batch=%s | valid=%s | quarantined=%s",
@@ -932,18 +950,59 @@ def main():
     # Serverless uses Spark Connect; SparkContext/JVM access is unsupported.
     spark = create_spark_session()
     queries = []
+    execution_summary = []
+    BATCH_SUMMARIES.clear()
 
     try:
         for topic, dataset_name in DATASETS.items():
-            queries.append(create_stream(spark, topic, dataset_name))
+            queries.append(
+                (dataset_name, create_stream(spark, topic, dataset_name))
+            )
 
         if SILVER_TRIGGER_MODE == "available_now":
             # AvailableNow queries terminate normally after catching up. Wait
             # for every dataset so one fast/empty source cannot stop the others.
-            for query in queries:
+            for dataset_name, query in queries:
                 query.awaitTermination()
+                try:
+                    progress = query.lastProgress
+                    if progress is None:
+                        progress = {}
+                    else:
+                        progress_json = getattr(progress, "json", None)
+                        if callable(progress_json):
+                            progress = json.loads(progress_json())
+                        elif isinstance(progress_json, str):
+                            progress = json.loads(progress_json)
+                        elif isinstance(progress, str):
+                            progress = json.loads(progress)
+                        elif not isinstance(progress, dict):
+                            progress = {"progress": str(progress)}
+                except Exception as exc:
+                    progress = {
+                        "progress_read_error": f"{type(exc).__name__}: {exc}"
+                    }
+                execution_summary.append(
+                    {"dataset": dataset_name, "last_progress": progress}
+                )
+                logger.info(
+                    "Completed Silver AvailableNow query | dataset=%s | progress=%s",
+                    dataset_name,
+                    json.dumps(progress, ensure_ascii=False, default=str),
+                )
+            result = {
+                "status": "success",
+                "datasets": execution_summary,
+                "batches": list(BATCH_SUMMARIES),
+            }
+            logger.info(
+                "SILVER_AVAILABLE_NOW_SUMMARY %s",
+                json.dumps(result, ensure_ascii=False, default=str),
+            )
+            return result
         elif SILVER_TRIGGER_MODE == "processing_time":
             spark.streams.awaitAnyTermination()
+            return {"status": "running", "mode": "processing_time"}
         else:
             raise ValueError(
                 "SILVER_TRIGGER_MODE must be 'processing_time' or 'available_now'"
@@ -952,7 +1011,7 @@ def main():
         logger.exception("Silver ingestion failed.")
         raise
     finally:
-        for query in queries:
+        for _, query in queries:
             if query.isActive:
                 query.stop()
         spark.stop()

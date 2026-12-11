@@ -67,12 +67,15 @@ Always inspect the full JSON before deployment. Check the job name, notebook pat
 
 ## Local notebook source ownership
 
-- Hourly AQI Gold publisher: 04_Big_Data_Processing/Gold/AQI/publish_governorate_aqi_gold.py.
+- Bronze AvailableNow reader: 12_Infrastructure_DevOps/Databricks/Notebooks/bronze_available_now.py → /Shared/eaqi/notebooks/bronze_available_now.
+- Silver AvailableNow reader: 12_Infrastructure_DevOps/Databricks/Notebooks/silver_available_now.py → /Shared/eaqi/notebooks/silver_available_now.
+- Silver transformation module: 04_Big_Data_Processing/Silver/silver/ingestion.py → /Shared/eaqi/spark/silver/ingestion.py.
+- Hourly AQI Gold publisher: 04_Big_Data_Processing/Gold/AQI/publish_governorate_aqi_gold.py → /Shared/eaqi/notebooks/governorate_aqi_gold_v1.
 - Monthly PM2.5 Gold publisher: 04_Big_Data_Processing/Gold/Monthly/publish_governorate_monthly_gold.py.
-- AQI consumer snapshot exporter: 08_Analytics/AQI_Analytics/export_governorate_aqi_snapshot.py.
+- AQI consumer snapshot exporter: 08_Analytics/AQI_Analytics/export_governorate_aqi_snapshot.py → /Shared/eaqi/notebooks/export_governorate_aqi_snapshot.
 - Monthly ranking and CAMS EAC4 exporters: 08_Analytics/Aggregations/.
 
-These are local source-control paths, not live Workspace notebook paths. Existing /Shared/eaqi/notebooks/... paths, Job IDs, payloads and run history remain unchanged. Local relocation requires an explicitly reviewed Workspace sync before a deployed notebook could change.
+The Bronze and Silver workspace source files listed above are maintained in this repository and were deployed to the matching live workspace paths during the V2 runtime cutover. The Gold publisher and snapshot exporter remain separately managed deployments: review their workspace copies and source hashes before syncing changes. Existing /Shared/eaqi/notebooks/... paths, Job IDs, payloads and run history remain unchanged.
 
 ## Workspace path contract
 

@@ -1,0 +1,159 @@
+# Databricks notebook source
+# EAQI Silver Serverless AvailableNow: validate and persist Bronze occurrences.
+# Canonical source for /Shared/eaqi/notebooks/silver_available_now.
+import json
+import os
+import sys
+
+from pyspark.sql import functions as F
+
+SPARK_ROOT = "/Workspace/Shared/eaqi/spark"
+SHARED_ROOT = os.path.dirname(SPARK_ROOT)
+for _path in (SHARED_ROOT, SPARK_ROOT):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+BRONZE_URI = "abfss://bronze@egypthairqualitylake.dfs.core.windows.net/eaqi"
+SILVER_URI = "abfss://silver@egypthairqualitylake.dfs.core.windows.net/eaqi"
+QUARANTINE_URI = (
+    "abfss://silver@egypthairqualitylake.dfs.core.windows.net/eaqi/quarantine"
+)
+CHECKPOINT_URI = (
+    "abfss://checkpoints@egypthairqualitylake.dfs.core.windows.net/eaqi/silver"
+)
+
+os.environ.update(
+    {
+        "BRONZE_BASE_URI": BRONZE_URI,
+        "SILVER_BASE_URI": SILVER_URI,
+        "QUARANTINE_BASE_URI": QUARANTINE_URI,
+        "CHECKPOINT_BASE_URI": CHECKPOINT_URI,
+        "SILVER_TRIGGER_MODE": "available_now",
+        "SILVER_PUBLISH_NOTIFICATIONS": "false",
+        "SILVER_WATERMARK_DELAY": "48 hours",
+    }
+)
+
+# Spark Serverless runs on Spark Connect; use the notebook filesystem API.
+from spark.storage import configure_dbutils  # noqa: E402
+
+configure_dbutils(dbutils)
+
+from silver import ingestion as silver_ingestion  # noqa: E402
+
+# Explicitly inject cloud destinations into the driver module. The foreachBatch
+# closure captures these destinations for Spark Connect worker processes.
+silver_ingestion.BRONZE_BASE_PATH = BRONZE_URI
+silver_ingestion.SILVER_BASE_PATH = SILVER_URI
+silver_ingestion.QUARANTINE_BASE_PATH = QUARANTINE_URI
+silver_ingestion.CHECKPOINT_BASE_PATH = CHECKPOINT_URI
+
+
+def summarize_recent_path(root_uri, dataset, *, quarantine=False):
+    """Return a small source/freshness summary for the last three ingestion days."""
+    path = f"{root_uri.rstrip('/')}/{dataset}"
+    try:
+        frame = spark.read.parquet(path)
+        if "ingestion_date" in frame.columns:
+            frame = frame.filter(
+                F.col("ingestion_date") >= F.date_sub(F.current_date(), 3)
+            )
+
+        if "raw_value" in frame.columns:
+            frame = (
+                frame.withColumn(
+                    "source",
+                    F.get_json_object(F.col("raw_value"), "$.source"),
+                )
+                .withColumn(
+                    "retrieved_at_utc",
+                    F.to_timestamp(
+                        F.get_json_object(
+                            F.col("raw_value"),
+                            "$.metadata.retrieved_at_utc",
+                        )
+                    ),
+                )
+            )
+        elif "retrieved_at_utc" in frame.columns:
+            frame = frame.withColumn(
+                "retrieved_at_utc", F.to_timestamp(F.col("retrieved_at_utc"))
+            )
+
+        rows = frame.count()
+        if "source" in frame.columns:
+            grouped = (
+                frame.groupBy("source")
+                .agg(
+                    F.count("*").alias("rows"),
+                    F.min("retrieved_at_utc").alias("earliest_retrieval_utc"),
+                    F.max("retrieved_at_utc").alias("latest_retrieval_utc"),
+                )
+                .orderBy("source")
+                .collect()
+            )
+            by_source = [row.asDict(recursive=True) for row in grouped]
+        else:
+            by_source = []
+
+        validation_errors = []
+        if quarantine and "validation_errors" in frame.columns:
+            validation_errors = [
+                row.asDict(recursive=True)
+                for row in frame.groupBy("validation_errors")
+                .count()
+                .orderBy(F.desc("count"))
+                .limit(20)
+                .collect()
+            ]
+
+        return {
+            "path": path,
+            "recent_rows_last_3_days": rows,
+            "by_source": by_source,
+            "top_validation_errors": validation_errors,
+            "columns": frame.columns,
+        }
+    except Exception as exc:
+        return {
+            "path": path,
+            "read_error": f"{type(exc).__name__}: {exc}",
+        }
+
+
+def lake_diagnostics():
+    result = {}
+    for dataset in ("air_quality", "openaq_measurements", "weather"):
+        result[dataset] = {
+            "bronze": summarize_recent_path(BRONZE_URI, dataset),
+            "silver": summarize_recent_path(SILVER_URI, dataset),
+            "quarantine": summarize_recent_path(
+                QUARANTINE_URI, dataset, quarantine=True
+            ),
+        }
+    return result
+
+
+print("Silver Bronze source:", silver_ingestion.BRONZE_BASE_PATH)
+print("Silver output:", silver_ingestion.SILVER_BASE_PATH)
+print("Silver quarantine:", silver_ingestion.QUARANTINE_BASE_PATH)
+print("Silver checkpoint:", silver_ingestion.CHECKPOINT_BASE_PATH)
+
+before = lake_diagnostics()
+print(
+    "SILVER_LAKE_DIAGNOSTICS_BEFORE "
+    + json.dumps(before, ensure_ascii=False, default=str)
+)
+
+pipeline_summary = silver_ingestion.main()
+
+after = lake_diagnostics()
+result = {
+    "status": "success",
+    "before": before,
+    "pipeline": pipeline_summary,
+    "after": after,
+}
+result_json = json.dumps(result, ensure_ascii=False, default=str)
+print("SILVER_AVAILABLE_NOW_RESULT " + result_json)
+dbutils.notebook.exit(result_json)
