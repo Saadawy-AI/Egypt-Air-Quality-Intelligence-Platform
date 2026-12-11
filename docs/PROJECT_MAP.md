@@ -57,14 +57,14 @@ The numbered root folders (01_Data_Sources/ through 12_Infrastructure_DevOps/) a
 | ml/monitoring/ | Drift, performance and retraining recommendation calculations | Monitoring code does not automatically retrain |
 | 09_Consumption/Streamlit/ | Analytics, AQI, operations, research and forecast UI | Forecast UI consumes an approved snapshot; it does not run a research model |
 | 12_Infrastructure_DevOps/Azure/ | Azure Bicep foundation | Deployment flags default to false; network topology is incomplete |
-| infra/databricks/jobs/ | Local Databricks Jobs API JSON definitions | Not proof every JSON file is currently deployed |
+| 12_Infrastructure_DevOps/Databricks/jobs/ | Local Databricks Jobs API JSON definitions | Not proof every JSON file is currently deployed |
 | scripts/ | Audits, builders, validators, research runners and maintenance tools | Read arguments and side effects before execution |
 | data/ | Local snapshots, cached datasets, research panels and staging | Data snapshots/manifests are not disposable build output |
 | docs/architecture/ | Durable architecture and data contracts | Prefer these over old ad-hoc notes |
 | docs/reports/ | Dated evidence and experiment records | Older versions are retained as research lineage |
 | archive/, backups/ | Historical iterations, backups, exported workspace state | Preserve; not a cleanup target |
 
-More navigation: [scripts/README.md](../scripts/README.md), [ml/README.md](../ml/README.md), [infra/databricks/README.md](../infra/databricks/README.md), and [reports/README.md](reports/README.md).
+More navigation: [scripts/README.md](../scripts/README.md), [ml/README.md](../ml/README.md), [12_Infrastructure_DevOps/Databricks/README.md](../12_Infrastructure_DevOps/Databricks/README.md), and [reports/README.md](reports/README.md).
 
 ## 3. Deployed Azure resource observations
 
@@ -117,7 +117,7 @@ Local orchestration code:
 
 **Do not rename or move Workspace notebooks or Spark modules as a filesystem-only cleanup.** Any path change must update all Databricks task references and Airflow dependencies together. Preserve run history, Unity Catalog objects, external locations, storage credentials, volumes, secrets, staged CAMS files, and checkpoints.
 
-The local JSON definitions in infra/databricks/jobs/ are maintained configuration artifacts. They are not guaranteed to be a complete or current mirror of the live Jobs inventory. ml_train_pm25.json is marked deprecated/forbidden and must not be deployed.
+The local JSON definitions in 12_Infrastructure_DevOps/Databricks/jobs/ are maintained configuration artifacts. They are not guaranteed to be a complete or current mirror of the live Jobs inventory. ml_train_pm25.json is marked deprecated/forbidden and must not be deployed.
 
 ## 5. ML status — five-day PM forecast
 

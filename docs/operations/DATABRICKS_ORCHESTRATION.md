@@ -21,7 +21,7 @@ All DAGs are created paused. Do not unpause schedules until the workspace, ident
 - A deployed Azure Databricks workspace with the required SKU and networking.
 - ADLS Gen2 filesystems and permissions for the target Bronze, Silver, Gold and checkpoints locations.
 - Spark application code and ML code deployed to the workspace using the approved deployment mechanism.
-- Pre-created Databricks Jobs matching the job manifests under infra/databricks/jobs/.
+- Pre-created Databricks Jobs matching the job manifests under 12_Infrastructure_DevOps/Databricks/jobs/.
 - A least-privilege Azure identity with permission to run and inspect those jobs and read the required workspace resources.
 
 No Databricks workspace or job is created by Airflow. Azure deployment remains a separate, explicitly approved operation.

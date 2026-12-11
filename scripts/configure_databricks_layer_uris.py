@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1] / "infra" / "databricks" / "jobs"
+ROOT = Path(__file__).resolve().parents[1] / "12_Infrastructure_DevOps" / "Databricks" / "jobs"
 STORAGE = "__STORAGE_ACCOUNT__"
 BASE = f"abfss://{{filesystem}}@{STORAGE}.dfs.core.windows.net/eaqi"
 UPDATES = {

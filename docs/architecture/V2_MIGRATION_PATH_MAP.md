@@ -31,7 +31,7 @@ The v2 staging repository was copied from the working tree of `audit/streamlit-p
 | `monitoring/notifications/` | `10_Notifications/` | Keep notification worker and platform collector responsibilities distinct. |
 | Remaining `monitoring/` | `11_Monitoring_Quality/` | Separate quality, pipeline health, logging, and validation modules. |
 | `infra/azure/` | `12_Infrastructure_DevOps/Azure/` | COMPLETED: Bicep module-relative references preserved; CI, root docs, approved architecture and layer navigation updated. |
-| `infra/databricks/` | `12_Infrastructure_DevOps/Databricks/` | Keep workspace notebook paths and job IDs distinct from local repository paths. |
+| `infra/databricks/` | `12_Infrastructure_DevOps/Databricks/` | COMPLETED: local JSON/job maintenance script paths and active docs updated; Workspace notebook paths and job IDs deliberately unchanged. |
 | `infra/docker/` | `12_Infrastructure_DevOps/Docker/` | COMPLETED: all Compose dockerfile paths, test contracts and active documentation updated; root Compose entry points intentionally remain at root. |
 | `.github/workflows/` | `12_Infrastructure_DevOps/CI_CD/` | GitHub Actions requires workflows under root `.github/workflows`; retain this mandatory GitHub path and document it in the CI/CD layer. |
 | `postgres/` | `04_Big_Data_Processing/DWH/` for warehouse-related assets; operational OLTP assets stay under a clearly named OLTP sub-area | Do not misclassify OLTP as analytical DWH; update init, migrations, tests, Compose mounts, and backup paths. |

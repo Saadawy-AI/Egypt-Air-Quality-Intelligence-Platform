@@ -5,7 +5,7 @@ CAMS Global access through Open-Meteo and separate CAMS EAC4 analytics/research 
 ## Current implementation
 
 - [ingestion/open_meteo_air_quality/](../../ingestion/open_meteo_air_quality/)
-- [infra/databricks/jobs/cams_analytics_silver.json](../../infra/databricks/jobs/cams_analytics_silver.json)
+- [infra/databricks/jobs/cams_analytics_silver.json](../../12_Infrastructure_DevOps/Databricks/jobs/cams_analytics_silver.json)
 - [docs/architecture/](../../docs/architecture/)
 
 ## Compatibility boundary

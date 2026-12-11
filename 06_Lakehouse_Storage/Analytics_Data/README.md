@@ -5,7 +5,7 @@ AQI/monthly analytics Gold tables and locally exported validated consumer snapsh
 ## Current implementation
 
 - [data/analytics/](../../data/analytics/)
-- [infra/databricks/jobs/aqi_gold_serverless.json](../../infra/databricks/jobs/aqi_gold_serverless.json)
+- [infra/databricks/jobs/aqi_gold_serverless.json](../../12_Infrastructure_DevOps/Databricks/jobs/aqi_gold_serverless.json)
 - [airflow/dags/eaqi_databricks_data_pipeline.py](../../airflow/dags/eaqi_databricks_data_pipeline.py)
 
 ## Compatibility boundary

@@ -50,6 +50,12 @@
 - Kept Compose build contexts at repository root; Dockerfile COPY source paths remain root-relative and unchanged.
 - No images were built and no containers were started or restarted.
 
+## Completed physical migration: Databricks job definitions
+
+- Moved local Databricks job JSON definitions and their detailed README from `infra/databricks/` to `12_Infrastructure_DevOps/Databricks/`.
+- Updated root documentation, project map, operational orchestration guide, numbered layer navigation, and the three maintenance scripts that resolve job JSON paths.
+- Preserved job IDs, workspace notebook paths, job payload contents and deployment semantics. No Databricks Workspace reads/writes, deployments or job runs were performed.
+
 ## Validation evidence after the three migrations
 
 | Check | Result | Scope |
@@ -86,7 +92,7 @@ The test run required CI-only placeholder values for both Kafka SASL environment
 
 ## Remaining acceptance gates
 
-1. Commit and review the Docker runtime definitions migration.
+1. Commit and review the Databricks local job-definition migration.
 2. Complete dependency mapping and migrate ingestion, Spark, Airflow, ML, monitoring, infrastructure and PostgreSQL one subsystem at a time.
 3. Update all Python imports, Dockerfiles, Compose mounts, Airflow DAG paths, CI workflows, Databricks packaging paths, scripts and tests for each moved subsystem.
 4. Keep PostgreSQL OLTP separate from the analytical DWH assets.

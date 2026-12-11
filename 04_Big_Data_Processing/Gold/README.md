@@ -4,8 +4,8 @@ Databricks Gold publishers and product-specific AQI/monthly aggregations.
 
 ## Current implementation
 
-- [infra/databricks/jobs/aqi_gold_serverless.json](../../infra/databricks/jobs/aqi_gold_serverless.json)
-- [infra/databricks/jobs/gold_aggregation.json](../../infra/databricks/jobs/gold_aggregation.json)
+- [infra/databricks/jobs/aqi_gold_serverless.json](../../12_Infrastructure_DevOps/Databricks/jobs/aqi_gold_serverless.json)
+- [infra/databricks/jobs/gold_aggregation.json](../../12_Infrastructure_DevOps/Databricks/jobs/gold_aggregation.json)
 - [airflow/dags/eaqi_databricks_data_pipeline.py](../../airflow/dags/eaqi_databricks_data_pipeline.py)
 
 ## Compatibility boundary

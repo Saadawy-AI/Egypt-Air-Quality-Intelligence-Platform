@@ -241,7 +241,7 @@ The latest listed runs for the seven Airflow-integrated Jobs were successful dur
 | Monthly PM2.5 Gold publisher | `823616020007830` |
 | Monthly ranking snapshot export | `15471607376558` |
 
-The local JSON files in `infra/databricks/jobs/` are maintained deployment/configuration artifacts, not a complete or guaranteed-current export of the workspace. Review notebook paths, task definitions, compute mode, and permissions before deploying any JSON.
+The local JSON files in `12_Infrastructure_DevOps/Databricks/jobs/` are maintained deployment/configuration artifacts, not a complete or guaranteed-current export of the workspace. Review notebook paths, task definitions, compute mode, and permissions before deploying any JSON.
 
 ### Azure Infrastructure as Code status
 
@@ -249,7 +249,7 @@ The local JSON files in `infra/databricks/jobs/` are maintained deployment/confi
 
 The previous portal warning about reduced default Databricks compute size is **not resolved by the resource inventory**. A current regional quota/compute-startup investigation is still required. No compute, SQL Warehouse, or Databricks Job was started during this repository review.
 
-See [Azure infrastructure notes](12_Infrastructure_DevOps/Azure/README.md), [Databricks job/workspace notes](infra/databricks/README.md), and the [project runtime map](docs/PROJECT_MAP.md).
+See [Azure infrastructure notes](12_Infrastructure_DevOps/Azure/README.md), [Databricks job/workspace notes](12_Infrastructure_DevOps/Databricks/README.md), and the [project runtime map](docs/PROJECT_MAP.md).
 
 ## Local development
 
@@ -373,7 +373,7 @@ The 11 December 2026 local validation on the audit branch completed with **696 p
 | [Timezone policy](docs/architecture/TIMEZONE_POLICY.md) | Cairo-local reporting and UTC event-time rules |
 | [DWH star schema](docs/architecture/dwh/GOVERNORATE_POLLUTION_STAR_SCHEMA_V1.md) | Monthly analytical model and aggregation rules |
 | [ML workspace guide](ml/README.md) | Contracts, training, inference, monitoring and release gates |
-| [Databricks workspace guide](infra/databricks/README.md) | Job definitions, workspace paths and live configuration |
+| [Databricks workspace guide](12_Infrastructure_DevOps/Databricks/README.md) | Job definitions, workspace paths and live configuration |
 | [Azure infrastructure guide](12_Infrastructure_DevOps/Azure/README.md) | Bicep modules, deployment switches, drift and readiness |
 | [Scripts index](scripts/README.md) | Audit, builder, validation and operational scripts |
 | [Evidence index](docs/reports/README.md) | Dated audits, source qualification and research reports |
