@@ -117,6 +117,20 @@ The main analytics interface is split into focused pages:
 | [Seasonal Air Quality Trends](09_Consumption/Streamlit/pages/07_Seasonal_Air_Quality_Trends.py) | Seasonal and temporal patterns. |
 | [Platform Operations Center](09_Consumption/Streamlit/pages/03_Platform_Operations.py) | Platform health, services, alerts, notifications, and audit visibility. |
 
+### Public Streamlit Community Cloud deployment
+
+A separate, cloud-ready public app is maintained at cloud_app/streamlit_app.py. It is designed for Streamlit Community Cloud and serves read-only, versioned analytics snapshots without requiring access to the private Docker, Airflow, PostgreSQL, or Databricks runtime.
+
+| Setting | Value |
+|---|---|
+| GitHub repository | Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform |
+| Branch | main |
+| Main file | cloud_app/streamlit_app.py |
+| Dependencies | cloud_app/requirements.txt |
+| Preferred public subdomain | eaqi-egypt.streamlit.app |
+
+The public app includes national AQI monitoring, annual governorate PM2.5 ranking, historical CAMS EAC4 analysis, and data-quality transparency. Internal Platform Operations and the private experimental five-day model runtime are intentionally excluded. It is snapshot-backed, not a live connection to the workstation or cloud services. The custom URL becomes active only after the app is created in Streamlit Community Cloud and the subdomain is accepted.
+
 ## ⚙️ Airflow orchestration
 
 The Airflow control plane currently discovers six EAQI DAGs:

@@ -10,3 +10,7 @@ Canonical home for the EAQI analytics dashboard and the separately scoped OLTP o
 - assets/ and components/: application static assets and reusable UI components.
 
 Docker build definitions remain in 12_Infrastructure_DevOps/Docker and copy from this directory. Compose bind mounts and CI formatting checks use this canonical path.
+
+## Public Community Cloud app
+
+The deployment-ready public app lives in the repository-level cloud_app/ directory. It is deliberately separate from the workstation Streamlit runtime and consumes only versioned, validated snapshots. See cloud_app/README.md for its entrypoint, dependency set, deployment settings, and public-scope boundaries.
