@@ -15,7 +15,6 @@ COPY 07_Machine_Learning/Inference ./07_Machine_Learning/Inference
 ENV PYTHONPATH=/app/07_Machine_Learning
 COPY 09_Consumption/Streamlit/pages/01_Live_AQI_Monitoring.py ./pages/01_Live_AQI_Monitoring.py
 COPY 09_Consumption/Streamlit/pages/02_Five_Day_AI_Air_Quality_Forecast.py ./pages/02_Five_Day_AI_Air_Quality_Forecast.py
-COPY 09_Consumption/Streamlit/pages/03_Published_AI_Air_Quality_Forecast.py ./pages/03_Published_AI_Air_Quality_Forecast.py
 COPY 09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Explorer.py ./pages/04_CAMS_Global_Forecast_Explorer.py
 COPY 09_Consumption/Streamlit/pages/05_Historical_CAMS_EAC4_Analysis.py ./pages/05_Historical_CAMS_EAC4_Analysis.py
 COPY 09_Consumption/Streamlit/pages/06_Multi_Source_Air_Quality_Analytics.py ./pages/06_Multi_Source_Air_Quality_Analytics.py

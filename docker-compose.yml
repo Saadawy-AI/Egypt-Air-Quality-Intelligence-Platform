@@ -738,7 +738,6 @@ services:
       - ./09_Consumption/Streamlit/forecast_dashboard.py:/app/forecast_dashboard.py:ro
       - ./07_Machine_Learning/Inference/forecast_product.py:/app/07_Machine_Learning/Inference/forecast_product.py:ro
       - ./09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Explorer.py:/app/pages/04_CAMS_Global_Forecast_Explorer.py:ro
-      - ./09_Consumption/Streamlit/pages/03_Published_AI_Air_Quality_Forecast.py:/app/pages/03_Published_AI_Air_Quality_Forecast.py:ro
       - ./09_Consumption/Streamlit/pages/02_Five_Day_AI_Air_Quality_Forecast.py:/app/pages/02_Five_Day_AI_Air_Quality_Forecast.py:ro
       - ./09_Consumption/Streamlit/assets/five_day_model_diagnostics.json:/app/five_day_model_diagnostics.json:ro
       - ./09_Consumption/Streamlit/research_daily_forecast.py:/app/research_daily_forecast.py:ro

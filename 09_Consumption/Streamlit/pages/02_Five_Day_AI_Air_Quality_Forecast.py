@@ -13,7 +13,6 @@ from ui import (
     apply_branding,
     csv_download,
     page_header,
-    provenance_banner,
     reset_filters_button,
     safe_technical_details,
     source_footer,
@@ -183,19 +182,7 @@ st.set_page_config(
     layout="wide",
 )
 apply_branding()
-page_header(
-    "Experimental Five-Day PM2.5/PM10",
-    "Governorate-level research concentration outlook refreshed from the latest available forecast cycle.",
-    section="RESEARCH FORECAST",
-    badge="Experimental · Not Approved",
-    badge_type="research",
-)
-provenance_banner("RESEARCH FORECAST · EXPERIMENTAL · NOT APPROVED", "research")
-st.caption(
-    "Model status: Experimental. The model estimates CAMS EAC4 model-derived concentrations using NOAA GFS weather inputs; "
-    "it has not been validated against ground-station measurements or approved for official reporting or health alerts. "
-    "The provider's original publication time for the selected weather cycle is not yet independently verified."
-)
+page_header("Five-Day AI Air Quality Forecast", "", section="FORECASTING")
 
 try:
     candidates = _forecast_candidates()

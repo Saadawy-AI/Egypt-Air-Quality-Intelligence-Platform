@@ -12,7 +12,6 @@ EXPECTED_TITLES = [
     "Analysis Dashboard",
     "Live AQI Monitoring",
     "Five Day AI Air Quality Forecast",
-    "Published AI Air Quality Forecast",
     "CAMS Global Forecast Explorer",
     "Historical CAMS EAC4 Analysis",
     "Multi Source Air Quality Analytics",
@@ -48,7 +47,6 @@ def test_cloud_navigation_uses_canonical_local_scripts() -> None:
     for filename in (
         "01_Live_AQI_Monitoring.py",
         "02_Five_Day_AI_Air_Quality_Forecast.py",
-        "03_Published_AI_Air_Quality_Forecast.py",
         "04_CAMS_Global_Forecast_Explorer.py",
         "05_Historical_CAMS_EAC4_Analysis.py",
         "06_Multi_Source_Air_Quality_Analytics.py",

@@ -16,12 +16,11 @@ This deployment runs the **same original Streamlit application and page implemen
 
 ## Dashboard contents and navigation
 
-The main landing view and seven pages match the local port 18501 dashboard. The Cloud entrypoint uses `st.navigation` with explicit labels that mirror Streamlit's local `Analysis_Dashboard.py` and `pages/` filenames. This prevents the hosted root page from appearing as the generic `app` item and keeps the page order and labels consistent:
+The main landing view and six pages match the local port 18501 dashboard. The Cloud entrypoint uses `st.navigation` with explicit labels that mirror Streamlit's local `Analysis_Dashboard.py` and `pages/` filenames. This prevents the hosted root page from appearing as the generic `app` item and keeps the page order and labels consistent:
 
 - Egypt Overview
 - AQI Snapshot & Hourly Outlook
-- Approved Five-Day Forecast
-- Experimental Five-Day PM2.5/PM10
+- Five-Day AI Air Quality Forecast
 - CAMS Model Research Explorer
 - Historical CAMS EAC4
 - Cross-Source Analytics

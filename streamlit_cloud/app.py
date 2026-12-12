@@ -82,10 +82,6 @@ navigation_pages = [
         title="Five Day AI Air Quality Forecast",
     ),
     st.Page(
-        str(STREAMLIT_SOURCE / "pages" / "03_Published_AI_Air_Quality_Forecast.py"),
-        title="Published AI Air Quality Forecast",
-    ),
-    st.Page(
         str(STREAMLIT_SOURCE / "pages" / "04_CAMS_Global_Forecast_Explorer.py"),
         title="CAMS Global Forecast Explorer",
     ),

@@ -119,7 +119,6 @@ The main analytics interface is split into focused pages:
 |---|---|
 | [AQI Snapshot & Hourly Outlook](09_Consumption/Streamlit/pages/01_Live_AQI_Monitoring.py) | Validated governorate-level US AQI snapshot, pollutant sub-indices, and hourly outlook. |
 | [Experimental Five-Day PM2.5/PM10](09_Consumption/Streamlit/pages/02_Five_Day_AI_Air_Quality_Forecast.py) | Research-only five-day concentration experiment; not operationally approved. |
-| [Approved Five-Day Forecast](09_Consumption/Streamlit/pages/03_Published_AI_Air_Quality_Forecast.py) | Displays only a separately validated and release-approved Forecast Gold snapshot. |
 | [CAMS Model Research Explorer](09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Explorer.py) | Archived CAMS forecast-vintage research models and held-out comparisons. |
 | [Historical CAMS EAC4](09_Consumption/Streamlit/pages/05_Historical_CAMS_EAC4_Analysis.py) | Historical reanalysis, seasonal profiles, and monthly analytics. |
 | [Cross-Source Analytics](09_Consumption/Streamlit/pages/06_Multi_Source_Air_Quality_Analytics.py) | Exploratory comparisons across station and atmospheric-model sources. |
