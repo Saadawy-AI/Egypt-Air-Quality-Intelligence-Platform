@@ -9,6 +9,11 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
+from cams_eac4_research_data import (
+    load_cams_eac4_map_dates,
+    load_cams_eac4_map_frame,
+    load_cams_eac4_map_periods,
+)
 from ui import apply_branding
 
 
@@ -77,37 +82,9 @@ def load_snapshot(path_text: str, modified_ns: int):
     return payload, hourly, daily, monthly
 
 
-@st.cache_data(ttl=300)
 def load_research_map_data(path_text: str, modified_ns: int) -> pd.DataFrame:
-    del modified_ns
-    path = Path(path_text)
-    if not path.is_file():
-        raise FileNotFoundError(f"Research map extension is unavailable at {path}.")
-    frame = pd.read_csv(path_text, dtype={"governorate_code": "string"})
-    required = {
-        "valid_time_utc",
-        "valid_time_cairo",
-        "local_date",
-        "local_hour",
-        "local_period_code",
-        "local_period_label",
-        "governorate_code",
-        "governorate_name",
-        "pm25_ug_m3",
-        "spatial_coverage_percent",
-        "matched_grid_cells",
-        "source_year",
-    }
-    missing = sorted(required - set(frame.columns))
-    if missing:
-        raise ValueError(f"Research map extension is missing columns: {missing}.")
-    frame["governorate_code"] = frame["governorate_code"].astype("string").str.zfill(2)
-    frame["local_date"] = frame["local_date"].astype(str)
-    frame["pm25_ug_m3"] = pd.to_numeric(frame["pm25_ug_m3"], errors="coerce")
-    frame["local_hour"] = pd.to_numeric(frame["local_hour"], errors="coerce")
-    if frame.empty or frame["pm25_ug_m3"].notna().sum() == 0:
-        raise ValueError("Research map extension contains no usable PM2.5 values.")
-    return frame
+    """Return the shared read-only CAMS frame (filtered copies are made below)."""
+    return load_cams_eac4_map_frame(path_text, modified_ns)
 
 
 @st.cache_data(ttl=300)
@@ -248,11 +225,18 @@ if MAP_RESEARCH_PATH.is_file() and MAP_RESEARCH_MANIFEST_PATH.is_file():
         )
 
 map_left, map_right = st.columns([1, 2])
-map_dates = (
-    sorted(map_hourly["local_date"].dropna().astype(str).unique().tolist())
-    if "local_date" in map_hourly.columns
-    else []
-)
+if map_data_mode == "Research-stage 2024–2025 extension":
+    map_dates = list(
+        load_cams_eac4_map_dates(
+            str(MAP_RESEARCH_PATH), MAP_RESEARCH_PATH.stat().st_mtime_ns
+        )
+    )
+else:
+    map_dates = (
+        sorted(map_hourly["local_date"].dropna().astype(str).unique().tolist())
+        if "local_date" in map_hourly.columns
+        else []
+    )
 if not map_dates:
     st.info("No local dates are available to build the map.")
 else:
@@ -284,7 +268,11 @@ else:
         )
         period_labels = ["All Periods"]
         period_code_by_label = {}
-        if "local_period_code" in map_hourly.columns:
+        if map_data_mode == "Research-stage 2024–2025 extension":
+            period_options = load_cams_eac4_map_periods(
+                str(MAP_RESEARCH_PATH), MAP_RESEARCH_PATH.stat().st_mtime_ns
+            )
+        elif "local_period_code" in map_hourly.columns:
             period_frame = (
                 map_hourly[
                     ["local_period_code"]
@@ -298,16 +286,22 @@ else:
                 .drop_duplicates()
                 .sort_values("local_period_code")
             )
-            for _, row in period_frame.iterrows():
-                code = str(row["local_period_code"])
-                label = (
+            period_options = tuple(
+                (
+                    str(row["local_period_code"]),
                     str(row["local_period_label"])
                     if "local_period_label" in row.index
-                    else code
+                    else str(row["local_period_code"]),
                 )
-                if label not in period_code_by_label:
-                    period_labels.append(label)
-                    period_code_by_label[label] = code
+                for _, row in period_frame.iterrows()
+            )
+        else:
+            period_options = ()
+
+        for code, label in period_options:
+            if label not in period_code_by_label:
+                period_labels.append(label)
+                period_code_by_label[label] = code
         map_period = st.selectbox("Local Period", period_labels, key="cams_map_period")
 
     st.caption(f"Map source: {map_data_mode} | Selected date: {map_date}")
@@ -329,7 +323,12 @@ else:
                     "limitations": map_extension_manifest.get("limitations"),
                 }
             )
-    map_rows = map_hourly[map_hourly["local_date"].astype(str) == str(map_date)].copy()
+    if map_data_mode == "Research-stage 2024–2025 extension":
+        map_rows = map_hourly[map_hourly["local_date"] == str(map_date)].copy()
+    else:
+        map_rows = map_hourly[
+            map_hourly["local_date"].astype(str) == str(map_date)
+        ].copy()
     selected_period_code = None
     if map_period != "All Periods" and period_code_by_label:
         selected_period_code = period_code_by_label[map_period]
@@ -365,7 +364,12 @@ else:
         else 0
     )
 
-    geo_path = Path("/opt/eaqi-analytics/capmas_governorates_2017_validated.geojson")
+    geo_path = Path(
+        os.getenv(
+            "EAQI_CAPMAS_GEOJSON_PATH",
+            "/opt/eaqi-analytics/capmas_governorates_2017_validated.geojson",
+        )
+    )
     if not geo_path.is_file():
         st.error(
             "The validated CAPMAS governorate-boundary file is unavailable in the Streamlit analytics volume."

@@ -1,16 +1,18 @@
 # EAQI — Canonical Streamlit Cloud Deployment
 
-This folder deploys the **same Streamlit application and page implementations** used by the local Docker service at `http://127.0.0.1:18501/`.
-
-The files here are thin launch wrappers only. They call the canonical application code in `09_Consumption/Streamlit`; they do not fork or reimplement dashboard pages.
+This deployment runs the **same original Streamlit application and page implementations** as the local Docker dashboard at `http://127.0.0.1:18501/`. The page code and visual system remain in `09_Consumption/Streamlit`; this folder contains only the cloud entrypoint and its deployment dependencies.
 
 ## Streamlit Community Cloud settings
 
 - Repository: `Saadawy-AI/Egypt-Air-Quality-Intelligence-Platform`
 - Branch: `main`
-- Main file path for the existing app URL: `cloud_app/streamlit_app.py`
-- Python: `3.11`
+- Main file path: `streamlit_cloud/app.py`
+- Python version: **3.13**
+- Dependency file: `streamlit_cloud/requirements.txt`
 - Secrets: none required for the read-only dashboard
+- Public access: `This app is public and searchable`
+
+**Important for the already-created app:** Community Cloud cannot change the Python version of an existing deployment in place. The current instance reports Python 3.14.11. To move it to Python 3.13, record the app URL and settings, delete only the Streamlit app instance, then redeploy the same repository, branch, entrypoint, and custom subdomain with Python 3.13 selected in Advanced settings. Do not delete or modify the GitHub repository.
 
 ## Dashboard contents
 
@@ -29,8 +31,14 @@ The separate Platform Operations dashboard is intentionally excluded. Locally, i
 
 ## Runtime and data scope
 
-The original Streamlit page code, visual system, model loaders and data-validation logic are reused. The entrypoint maps each original `/opt/eaqi-*` data path to the corresponding repository artifact for Community Cloud.
+The original Streamlit page code, visual system, model loaders, and data-validation logic are reused. The entrypoint maps the original `/opt/eaqi-*` paths to the versioned repository artifacts for Community Cloud.
 
-The cloud deployment uses the versioned snapshots and research model artifacts committed to this repository. It does not start Docker, Airflow, PostgreSQL, Spark, Kafka, or Databricks services. New source data appears in the hosted dashboard after the corresponding artifacts are updated in the repository and the app restarts.
+The hosted dashboard does not start Docker, Airflow, PostgreSQL, Spark, Kafka, or Databricks services. It uses versioned snapshots and research artifacts committed to the repository. New source data appears after the corresponding artifacts are updated in GitHub and the app restarts.
 
-The Five-Day AI Air Quality Forecast remains research-only and keeps its existing experimental-status and provenance notices.
+The Five-Day AI Air Quality Forecast and CAMS Global Forecast Explorer retain their existing research-only status and provenance notices.
+
+## Resource-conscious runtime
+
+The Streamlit Cloud dependency set contains only libraries imported by the deployed dashboard and its saved sklearn pipelines. CatBoost is intentionally excluded: the public dashboard reads the pre-published five-day forecast and the CAMS Global Explorer loads sklearn pipelines, so CatBoost is not needed at runtime.
+
+The 2024–2025 CAMS EAC4 research map is loaded once into a shared read-only cache, using only the required CSV columns. Seasonal daily profiles, national summaries, and coverage metrics are cached by source file version so widget interactions do not repeat the expensive group-by work. Cache entry limits prevent older source versions from accumulating in memory.

@@ -44,7 +44,7 @@ REQUIRED_COLUMNS = {
 }
 
 
-@st.cache_data(ttl=300, show_spinner="Loading cross-source analytics artifacts...")
+@st.cache_data(ttl=600, max_entries=1, show_spinner="Loading cross-source analytics artifacts...")
 def _load_artifacts(
     root_text: str, artifact_signature: tuple[tuple[str, int, int], ...]
 ):
@@ -99,10 +99,12 @@ artifact_signature = tuple(
 
 try:
     kpi, tables = _load_artifacts(str(ROOT), artifact_signature)
-    weather_join = tables["weather_join"].copy()
-    weather_corr = tables["weather_corr"].copy()
-    cams_join = tables["cams_join"].copy()
-    cams_global = tables["cams_global"].copy()
+    # st.cache_data returns isolated dataframe copies; additional .copy() calls
+    # here would double transient memory use on every widget rerun.
+    weather_join = tables["weather_join"]
+    weather_corr = tables["weather_corr"]
+    cams_join = tables["cams_join"]
+    cams_global = tables["cams_global"]
     if "name_en" in cams_global.columns:
         cams_global["name_en"] = cams_global["name_en"].astype("string").str.strip()
 except (FileNotFoundError, json.JSONDecodeError, OSError, ValueError) as exc:

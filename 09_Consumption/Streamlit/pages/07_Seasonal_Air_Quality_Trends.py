@@ -9,6 +9,7 @@ import pandas as pd
 import pydeck as pdk
 import streamlit as st
 
+from cams_eac4_research_data import load_cams_eac4_map_frame
 from seasonal_analytics import (
     SEASON_ORDER,
     build_daily_governorate_profile,
@@ -35,28 +36,57 @@ GEO_PATH = Path(
 NATIONAL_LABEL = "Egypt — unweighted mean across 27 governorates"
 
 
-@st.cache_data(ttl=600)
 def load_seasonal_source(
-    csv_path: str, csv_mtime_ns: int, manifest_path: str, manifest_mtime_ns: int
+    csv_path: str,
+    csv_mtime_ns: int,
+    manifest_path: str,
+    manifest_mtime_ns: int,
 ) -> tuple[pd.DataFrame, dict]:
-    del csv_mtime_ns, manifest_mtime_ns
+    """Validate provenance and return the process-shared, read-only CAMS frame."""
+    del manifest_mtime_ns
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     expected_status = "RESEARCH_ONLY_NOT_VALIDATED_GOLD_NOT_PRODUCTION"
     if manifest.get("status") != expected_status:
         raise ValueError(
             "Seasonal source is not explicitly classified as research-only."
         )
-    frame = pd.read_csv(csv_path, dtype={"governorate_code": "string"})
+    frame = load_cams_eac4_map_frame(csv_path, csv_mtime_ns)
     expected_rows = int(manifest.get("row_count", -1))
     if expected_rows <= 0 or len(frame) != expected_rows:
         raise ValueError(
             f"Source row-count mismatch: expected {expected_rows:,}, found {len(frame):,}."
         )
-    if frame["governorate_code"].astype(str).str.zfill(2).nunique() != 27:
+    if frame["governorate_code"].nunique() != 27:
         raise ValueError("Seasonal source must contain all 27 governorates.")
     if frame["local_date"].nunique() != int(manifest.get("unique_dates", -1)):
         raise ValueError("Source date count does not match its provenance manifest.")
     return frame, manifest
+
+
+@st.cache_resource(
+    ttl=3600,
+    max_entries=1,
+    show_spinner="Preparing cached seasonal CAMS analytics...",
+)
+def load_seasonal_dashboard_data(
+    csv_path: str,
+    csv_mtime_ns: int,
+    manifest_path: str,
+    manifest_mtime_ns: int,
+) -> tuple[dict, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Compute the 2024–2025 seasonal aggregates once per published source version."""
+    hourly, source_manifest = load_seasonal_source(
+        csv_path, csv_mtime_ns, manifest_path, manifest_mtime_ns
+    )
+    daily = build_daily_governorate_profile(hourly)
+    del hourly  # Release the large source frame after creating the compact daily data.
+    if daily["governorate_code"].nunique() != 27:
+        raise ValueError("The daily source does not contain all 27 governorates.")
+    national_daily = build_national_daily_profile(daily)
+    season_coverage = build_season_coverage(daily)
+    # Cached dataframes are shared resources: page code below must use copies
+    # whenever it needs to modify a dataframe.
+    return source_manifest, daily, national_daily, season_coverage
 
 
 def _season_color(value: float, lower: float, upper: float) -> list[int]:
@@ -108,17 +138,14 @@ if not DATA_PATH.is_file() or not MANIFEST_PATH.is_file():
     st.stop()
 
 try:
-    hourly, source_manifest = load_seasonal_source(
-        str(DATA_PATH),
-        DATA_PATH.stat().st_mtime_ns,
-        str(MANIFEST_PATH),
-        MANIFEST_PATH.stat().st_mtime_ns,
+    source_manifest, daily, national_daily, season_coverage = (
+        load_seasonal_dashboard_data(
+            str(DATA_PATH),
+            DATA_PATH.stat().st_mtime_ns,
+            str(MANIFEST_PATH),
+            MANIFEST_PATH.stat().st_mtime_ns,
+        )
     )
-    daily = build_daily_governorate_profile(hourly)
-    if daily["governorate_code"].nunique() != 27:
-        raise ValueError("The daily source does not contain all 27 governorates.")
-    national_daily = build_national_daily_profile(daily)
-    season_coverage = build_season_coverage(daily)
 except Exception as exc:
     logger.error("Seasonal CAMS EAC4 analytics could not be prepared")
     st.error("The seasonal research dataset failed its validation checks.")

@@ -1,11 +1,12 @@
-# EAQI Streamlit Community Cloud Compatibility Entrypoint
+# EAQI legacy Streamlit Cloud compatibility entrypoint
 
-This folder preserves the original Community Cloud entrypoint path so the existing deployed URL can continue to work without recreating the Streamlit app.
+This directory preserves an earlier Streamlit Community Cloud entrypoint for compatibility with older app registrations.
 
-- Main file: `cloud_app/streamlit_app.py`
-- Dependencies: `cloud_app/requirements.txt`
-- Multipage wrappers: `cloud_app/pages/`
+**The current deployment uses `streamlit_cloud/app.py`**, not this compatibility wrapper.
 
-The entrypoint forwards to `streamlit_cloud/app.py`. Each page wrapper forwards to the matching `streamlit_cloud/pages/` wrapper, which in turn executes the original page implementation under `09_Consumption/Streamlit/pages/`.
+- Current main file: `streamlit_cloud/app.py`
+- Current dependency file: `streamlit_cloud/requirements.txt`
+- Current runtime: Python 3.13
+- Current public URL: https://egypt-air-quality-intelligence-platform.streamlit.app
 
-Do not delete or rename this compatibility path while the deployed app is configured to use it.
+The compatibility entrypoint forwards to `streamlit_cloud/app.py`, and its page wrappers forward to the canonical dashboard implementations in `09_Consumption/Streamlit`. Keep this folder while legacy deployments may still reference it, but do not select it when creating the current Community Cloud app.
