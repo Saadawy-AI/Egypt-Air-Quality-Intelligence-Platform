@@ -12,4 +12,4 @@ Docker build definitions remain in `12_Infrastructure_DevOps/Docker` and copy th
 
 ## Streamlit Community Cloud
 
-Deploy the full port 18501 application using `streamlit_cloud/app.py` as the Community Cloud main file. The wrappers in `streamlit_cloud/pages/` execute these canonical page implementations without copying or rewriting them. See `streamlit_cloud/README.md` for deployment settings and the exact hosted scope.
+Deploy the full port 18501 application using `streamlit_cloud/app.py` as the Community Cloud main file. The Cloud entrypoint registers the original page scripts in this directory directly, with explicit labels matching the local `Analysis_Dashboard.py` entrypoint and `pages/` filenames. No page implementation is copied or forked. See `streamlit_cloud/README.md` for deployment settings and the exact hosted scope.

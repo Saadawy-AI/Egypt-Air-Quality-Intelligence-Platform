@@ -1,6 +1,6 @@
 # EAQI — Canonical Streamlit Cloud Deployment
 
-This deployment runs the **same original Streamlit application and page implementations** as the local Docker dashboard at `http://127.0.0.1:18501/`. The page code and visual system remain in `09_Consumption/Streamlit`; this folder contains only the cloud entrypoint and its deployment dependencies.
+This deployment runs the **same original Streamlit application and page implementations** as the local Docker dashboard at `http://127.0.0.1:18501/`. The page code and visual system remain in `09_Consumption/Streamlit`; this folder contains only the Cloud entrypoint, deployment dependencies, and deployment notes.
 
 ## Streamlit Community Cloud settings
 
@@ -14,24 +14,24 @@ This deployment runs the **same original Streamlit application and page implemen
 
 **Important for the already-created app:** Community Cloud cannot change the Python version of an existing deployment in place. The current instance reports Python 3.14.11. To move it to Python 3.13, record the app URL and settings, delete only the Streamlit app instance, then redeploy the same repository, branch, entrypoint, and custom subdomain with Python 3.13 selected in Advanced settings. Do not delete or modify the GitHub repository.
 
-## Dashboard contents
+## Dashboard contents and navigation
 
-The main landing view and seven pages match the local port 18501 dashboard:
+The main landing view and seven pages match the local port 18501 dashboard. The Cloud entrypoint uses `st.navigation` with explicit labels that mirror Streamlit's local `Analysis_Dashboard.py` and `pages/` filenames. This prevents the hosted root page from appearing as the generic `app` item and keeps the page order and labels consistent:
 
-- Governorate PM2.5 Ranking (main view)
+- Analysis Dashboard (Governorate PM2.5 Ranking)
 - Live AQI Monitoring
-- Five-Day AI Air Quality Forecast
+- Five Day AI Air Quality Forecast
 - Published AI Air Quality Forecast
 - CAMS Global Forecast Explorer
 - Historical CAMS EAC4 Analysis
-- Multi-Source Air Quality Analytics
+- Multi Source Air Quality Analytics
 - Seasonal Air Quality Trends
 
 The separate Platform Operations dashboard is intentionally excluded. Locally, it runs in its own container on port 18502 and depends on private PostgreSQL/Airflow services; it is not part of the port 18501 application.
 
 ## Runtime and data scope
 
-The original Streamlit page code, visual system, model loaders, and data-validation logic are reused. The entrypoint maps the original `/opt/eaqi-*` paths to the versioned repository artifacts for Community Cloud.
+The original Streamlit page code, visual system, model loaders, and data-validation logic are reused directly from `09_Consumption/Streamlit`. The Cloud entrypoint maps repository artifacts to the same runtime paths used by the local dashboard.
 
 The hosted dashboard does not start Docker, Airflow, PostgreSQL, Spark, Kafka, or Databricks services. It uses versioned snapshots and research artifacts committed to the repository. New source data appears after the corresponding artifacts are updated in GitHub and the app restarts.
 
