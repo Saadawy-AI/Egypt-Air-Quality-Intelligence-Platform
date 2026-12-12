@@ -10,7 +10,12 @@ import streamlit as st
 from ui import apply_branding
 
 
-from research_forecast import load_research_assets, predict_h48, sha256_file
+from research_forecast import (
+    load_research_assets,
+    predict_h48,
+    sha256_file,
+    text_manifest_sha256_matches,
+)
 
 MODEL_DIR = Path(os.getenv("EAQI_RESEARCH_MODEL_DIR", "/opt/eaqi-research-models"))
 SAMPLES_PATH = Path(
@@ -263,8 +268,9 @@ try:
         raise FileNotFoundError("Extension model manifest or summary is missing.")
     extension_manifest = json.loads(extension_manifest_path.read_text(encoding="utf-8"))
     extension_summary = json.loads(extension_summary_path.read_text(encoding="utf-8"))
-    if sha256_file(EXTENSION_SOURCE_MANIFEST_PATH) != extension_manifest.get(
-        "source_manifest_sha256"
+    if not text_manifest_sha256_matches(
+        EXTENSION_SOURCE_MANIFEST_PATH,
+        extension_manifest.get("source_manifest_sha256", ""),
     ):
         raise ValueError("Extension source manifest checksum mismatch.")
     if extension_summary.get("source_manifest_sha256") != extension_manifest.get(

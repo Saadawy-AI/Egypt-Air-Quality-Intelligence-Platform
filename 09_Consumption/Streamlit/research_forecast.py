@@ -47,6 +47,27 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def text_manifest_sha256_matches(path: Path, expected_sha256: str) -> bool:
+    """Match a text manifest checksum independently of checkout line endings.
+
+    Source manifests are ordinary Git text files, so Git may check them out as
+    LF on Linux and CRLF on Windows. Model bundles can have been created on
+    either platform; accept the raw bytes and both normalized newline forms.
+    Binary model artifacts continue to use the strict byte-for-byte sha256_file.
+    """
+    payload = Path(path).read_bytes()
+    lf_payload = payload.replace(bytes((13, 10)), bytes((10,))).replace(
+        bytes((13,)), bytes((10,))
+    )
+    crlf_payload = lf_payload.replace(bytes((10,)), bytes((13, 10)))
+    expected = str(expected_sha256).strip().lower()
+    return expected in {
+        hashlib.sha256(payload).hexdigest(),
+        hashlib.sha256(lf_payload).hexdigest(),
+        hashlib.sha256(crlf_payload).hexdigest(),
+    }
+
+
 def validate_bundle(
     model_dir: Path,
     source_manifest_path: Path | None = None,
@@ -96,7 +117,9 @@ def validate_bundle(
             raise FileNotFoundError(
                 "Original CAMS forecast source manifest is not mounted."
             )
-        if sha256_file(source_manifest_path) != manifest.get("source_manifest_sha256"):
+        if not text_manifest_sha256_matches(
+            source_manifest_path, manifest.get("source_manifest_sha256", "")
+        ):
             raise ValueError(
                 "Original CAMS source manifest SHA-256 does not match the approved model cohort."
             )

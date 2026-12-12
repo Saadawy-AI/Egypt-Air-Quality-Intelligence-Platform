@@ -16,6 +16,7 @@ from research_forecast import (  # noqa: E402
     COHORT_ID,
     FEATURE_COLUMNS,
     predict_h48,
+    text_manifest_sha256_matches,
     validate_bundle,
 )
 
@@ -28,6 +29,20 @@ class FakeModel:
     def predict(self, frame: pd.DataFrame):
         self.received_columns = list(frame.columns)
         return [self.value]
+
+
+def test_text_manifest_checksum_is_portable_across_line_endings(tmp_path: Path):
+    lf_manifest = tmp_path / "manifest_lf.json"
+    crlf_manifest = tmp_path / "manifest_crlf.json"
+    lf_bytes = b'{"cohort": "cams"}' + bytes([10])
+    crlf_bytes = lf_bytes.replace(bytes([10]), bytes([13, 10]))
+    lf_manifest.write_bytes(lf_bytes)
+    crlf_manifest.write_bytes(crlf_bytes)
+
+    windows_checksum = hashlib.sha256(crlf_bytes).hexdigest()
+    assert text_manifest_sha256_matches(lf_manifest, windows_checksum)
+    assert text_manifest_sha256_matches(crlf_manifest, windows_checksum)
+    assert not text_manifest_sha256_matches(lf_manifest, "0" * 64)
 
 
 def test_predict_h48_uses_exact_training_feature_order_and_persistence():
