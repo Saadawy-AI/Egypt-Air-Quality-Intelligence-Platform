@@ -43,3 +43,8 @@ def test_shared_period_filters_both_map_and_governorate_deep_dive() -> None:
 def test_research_map_provenance_qa_expander_is_not_rendered() -> None:
     source = PAGE_PATH.read_text(encoding="utf-8")
     assert "Research Map Provenance & QA Notes" not in source
+
+
+def test_interactive_map_canvas_uses_compact_height() -> None:
+    source = PAGE_PATH.read_text(encoding="utf-8")
+    assert 'st.pydeck_chart(deck, width="stretch", height=400)' in source
