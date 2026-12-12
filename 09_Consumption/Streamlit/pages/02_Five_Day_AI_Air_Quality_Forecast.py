@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 
@@ -14,21 +15,27 @@ from research_daily_forecast import (
     load_period_research_forecast,
 )
 
-DATA_PATH = Path(
-    os.getenv(
-        "EAQI_RESEARCH_DAILY_FORECAST_PATH",
-        "/opt/eaqi-research-current/current_eaqi_daily_pm25_pm10_aqi_5day_all_governorates.csv",
-    )
+LOGGER = logging.getLogger(__name__)
+REPO_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_FORECAST_DIR = REPO_ROOT / "06_Lakehouse_Storage" / "Forecasts_Data" / "current"
+DEFAULT_DATA_PATH = DEFAULT_FORECAST_DIR / "current_eaqi_daily_pm25_pm10_aqi_5day_all_governorates.csv"
+DEFAULT_MANIFEST_PATH = DEFAULT_FORECAST_DIR / "run_manifest.json"
+LEGACY_DATA_PATH = Path(
+    "/opt/eaqi-research-current/"
+    "current_eaqi_daily_pm25_pm10_aqi_5day_all_governorates.csv"
 )
+DATA_PATH = Path(os.getenv("EAQI_RESEARCH_DAILY_FORECAST_PATH", str(DEFAULT_DATA_PATH)))
 MANIFEST_PATH = Path(
     os.getenv(
         "EAQI_RESEARCH_DAILY_MANIFEST_PATH",
         str(DATA_PATH.with_name("run_manifest.json")),
     )
 )
-PERIOD_PATH = DATA_PATH.with_name("current_eaqi_period_pm25_pm10_5day_predictions.csv")
+PERIOD_FILENAME = "current_eaqi_period_pm25_pm10_5day_predictions.csv"
 XLSX_PATH = DATA_PATH.with_suffix(".xlsx")
-MODEL_DIAGNOSTICS_PATH = Path(__file__).resolve().parent.parent / "five_day_model_diagnostics.json"
+MODEL_DIAGNOSTICS_PATH = (
+    Path(__file__).resolve().parent.parent / "five_day_model_diagnostics.json"
+)
 
 PERIOD_LABELS = {
     "morning": "Morning · 06:00–12:00",
@@ -40,6 +47,39 @@ DAILY_COLUMNS = {
     "PM25_daily_mean_24h_ug_m3": "PM2.5 daily mean",
     "PM10_daily_mean_24h_ug_m3": "PM10 daily mean",
 }
+
+
+def _forecast_candidates() -> tuple[tuple[Path, Path], ...]:
+    """Return configured, repository-packaged, then legacy forecast locations."""
+    candidates = (
+        (DATA_PATH, MANIFEST_PATH),
+        (DEFAULT_DATA_PATH, DEFAULT_MANIFEST_PATH),
+        (LEGACY_DATA_PATH, LEGACY_DATA_PATH.with_name("run_manifest.json")),
+    )
+    unique: list[tuple[Path, Path]] = []
+    seen: set[tuple[str, str]] = set()
+    for daily_path, manifest_path in candidates:
+        key = (str(daily_path).casefold(), str(manifest_path).casefold())
+        if key not in seen:
+            seen.add(key)
+            unique.append((daily_path, manifest_path))
+    return tuple(unique)
+
+
+def _signature_paths(candidates: tuple[tuple[Path, Path], ...]) -> tuple[Path, ...]:
+    paths: list[Path] = []
+    for daily_path, manifest_path in candidates:
+        period_path = daily_path.with_name(PERIOD_FILENAME)
+        paths.extend(
+            (
+                daily_path,
+                manifest_path,
+                manifest_path.with_name("run_manifest.sha256"),
+                period_path,
+                period_path.with_suffix(period_path.suffix + ".sha256"),
+            )
+        )
+    return tuple(paths)
 
 
 def _file_signature(paths: tuple[Path, ...]) -> tuple[tuple[str, int, int], ...]:
@@ -55,19 +95,57 @@ def _file_signature(paths: tuple[Path, ...]) -> tuple[tuple[str, int, int], ...]
 
 @st.cache_data(ttl=300, show_spinner="Loading and validating the five-day forecast...")
 def _load_batch(
-    daily_path: str,
-    manifest_path: str,
-    period_path: str,
+    candidates: tuple[tuple[str, str], ...],
     signature: tuple[tuple[str, int, int], ...],
 ):
     del signature
-    daily_frame, run_manifest = load_daily_research_forecast(
-        Path(daily_path), Path(manifest_path)
+    failures: list[str] = []
+    complete_candidates = 0
+    for daily_text, manifest_text in candidates:
+        daily_path = Path(daily_text)
+        manifest_path = Path(manifest_text)
+        period_path = daily_path.with_name(PERIOD_FILENAME)
+        required_files = (
+            daily_path,
+            manifest_path,
+            manifest_path.with_name("run_manifest.sha256"),
+            period_path,
+            period_path.with_suffix(period_path.suffix + ".sha256"),
+        )
+        missing = [str(path) for path in required_files if not path.is_file()]
+        if missing:
+            failures.append(
+                f"{daily_path}: missing required artifact(s): {', '.join(missing)}"
+            )
+            continue
+
+        complete_candidates += 1
+        try:
+            daily_frame, run_manifest = load_daily_research_forecast(
+                daily_path, manifest_path
+            )
+            period_frame, _ = load_period_research_forecast(
+                period_path, daily_path, manifest_path
+            )
+            return (
+                daily_frame,
+                run_manifest,
+                period_frame,
+                str(daily_path),
+                str(manifest_path),
+            )
+        except Exception as exc:
+            failures.append(f"{daily_path}: {type(exc).__name__}: {exc}")
+
+    details = " | ".join(failures)
+    if complete_candidates == 0:
+        raise FileNotFoundError(
+            "No complete five-day forecast artifact bundle was found. " + details
+        )
+    raise ValueError(
+        "No available five-day forecast bundle passed integrity and data-quality "
+        f"validation. {details}"
     )
-    period_frame, _ = load_period_research_forecast(
-        Path(period_path), Path(daily_path), Path(manifest_path)
-    )
-    return daily_frame, run_manifest, period_frame
 
 
 @st.cache_data
@@ -105,29 +183,40 @@ st.caption(
 )
 
 try:
-    signatures = _file_signature(
-        (
+    candidates = _forecast_candidates()
+    candidate_text = tuple(
+        (str(daily_path), str(manifest_path))
+        for daily_path, manifest_path in candidates
+    )
+    signatures = _file_signature(_signature_paths(candidates))
+    daily, manifest, periods, resolved_daily_path, resolved_manifest_path = _load_batch(
+        candidate_text, signatures
+    )
+    DATA_PATH = Path(resolved_daily_path)
+    MANIFEST_PATH = Path(resolved_manifest_path)
+    XLSX_PATH = DATA_PATH.with_suffix(".xlsx")
+    if DATA_PATH != candidates[0][0]:
+        LOGGER.warning(
+            "Configured five-day forecast path %s was unavailable or invalid; "
+            "the dashboard loaded the validated fallback bundle at %s.",
+            candidates[0][0],
             DATA_PATH,
-            MANIFEST_PATH,
-            MANIFEST_PATH.with_name("run_manifest.sha256"),
-            PERIOD_PATH,
-            PERIOD_PATH.with_suffix(PERIOD_PATH.suffix + ".sha256"),
         )
-    )
-    daily, manifest, periods = _load_batch(
-        str(DATA_PATH), str(MANIFEST_PATH), str(PERIOD_PATH), signatures
-    )
-except FileNotFoundError:
+except FileNotFoundError as exc:
+    LOGGER.warning("Five-day research forecast artifacts are unavailable: %s", exc)
     st.info(
         "A complete five-day forecast batch is not currently available. "
         "The page will populate automatically after the next successful publication."
     )
     st.stop()
-except Exception:
+except Exception as exc:
+    LOGGER.exception("All five-day forecast artifact bundles failed validation.")
     st.error(
         "The latest forecast could not pass its integrity and data-quality checks. "
         "The dashboard has withheld the affected data."
     )
+    with st.expander("Technical details"):
+        st.code(str(exc))
     st.stop()
 
 for frame in (daily, periods):
