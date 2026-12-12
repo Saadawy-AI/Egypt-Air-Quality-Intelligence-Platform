@@ -3,7 +3,7 @@
 Canonical home for the EAQI analytics dashboard and the separately scoped OLTP operations dashboard.
 
 - `app.py`: Egypt Overview governorate PM2.5 ranking dashboard (main view of local port 18501).
-- `pages/`: AQI Snapshot & Hourly Outlook, Five-Day AI Air Quality Forecast, CAMS Model Research Explorer, Historical CAMS EAC4, Cross-Source Analytics, Seasonal PM2.5 Trends, and the separate Platform Operations page.
+- `pages/`: AQI Snapshot & Hourly Outlook, Five-Day AI Air Quality Forecast, CAMS Global Forecast Explorer, Historical CAMS EAC4, Cross-Source Analytics, Seasonal PM2.5 Trends, and the separate Platform Operations page.
 - `ui.py`: shared visual system and branding.
 - `research_forecast.py`, `research_daily_forecast.py`, `forecast_dashboard.py`, and `seasonal_analytics.py`: shared data validation and research helpers.
 - `assets/` and `components/`: application assets and reusable UI components.

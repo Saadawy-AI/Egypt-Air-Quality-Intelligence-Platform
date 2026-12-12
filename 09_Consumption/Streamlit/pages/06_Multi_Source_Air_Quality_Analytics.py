@@ -34,7 +34,7 @@ page_header(
     badge_type="model",
 )
 provenance_banner(
-    "MIXED-SOURCE RESEARCH · OBSERVATIONS AND MODELS ARE NOT REGULATORY MEASUREMENTS",
+    "MIXED-SOURCE ANALYTICS · OBSERVATIONS AND MODELS HAVE DIFFERENT SPATIAL SUPPORT",
     "model",
 )
 
@@ -179,7 +179,7 @@ tabs = st.tabs(
 
 with tabs[0]:
     provenance_banner(
-        "OpenAQ observations + weather model · research relationship", "research"
+        "OpenAQ observations + weather model · exploratory relationship", "model"
     )
     st.subheader("PM2.5 vs meteorological variables")
     if weather_join.empty:
@@ -311,7 +311,7 @@ with tabs[0]:
 
 with tabs[1]:
     provenance_banner(
-        "OpenAQ observations + CAMS EAC4 reanalysis · correlation only", "research"
+        "OpenAQ observations + CAMS EAC4 reanalysis · correlation comparison", "model"
     )
     st.subheader("Cairo OpenAQ sensor vs governorate-area CAMS EAC4")
     if cams_join.empty:
@@ -373,9 +373,7 @@ with tabs[1]:
     )
 
 with tabs[2]:
-    provenance_banner(
-        "CAMS Global monthly research series · separate from CAMS EAC4", "research"
-    )
+    provenance_banner("CAMS Global monthly series · separate from CAMS EAC4", "model")
     st.subheader("CAMS Global monthly coverage")
     st.write(
         {

@@ -21,7 +21,7 @@ The main landing view and six pages match the local port 18501 dashboard. The Cl
 - Egypt Overview
 - AQI Snapshot & Hourly Outlook
 - Five-Day AI Air Quality Forecast
-- CAMS Model Research Explorer
+- CAMS Global Forecast Explorer
 - Historical CAMS EAC4
 - Cross-Source Analytics
 - Seasonal PM2.5 Trends
@@ -34,7 +34,7 @@ The original Streamlit page code, visual system, model loaders, and data-validat
 
 The hosted dashboard does not start Docker, Airflow, PostgreSQL, Spark, Kafka, or Databricks services. It uses versioned snapshots and research artifacts committed to the repository. New source data appears after the corresponding artifacts are updated in GitHub and the app restarts.
 
-The Five-Day AI Air Quality Forecast and CAMS Global Forecast Explorer retain their existing research-only status and provenance notices.
+The Five-Day AI Air Quality Forecast and CAMS Global Forecast Explorer use archived, versioned model artifacts and retain their existing data-validation logic.
 
 ## Resource-conscious runtime
 

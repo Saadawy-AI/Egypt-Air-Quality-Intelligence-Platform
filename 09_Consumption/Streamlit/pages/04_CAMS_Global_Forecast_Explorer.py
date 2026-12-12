@@ -14,7 +14,6 @@ from ui import (
     apply_branding,
     csv_download,
     page_header,
-    provenance_banner,
     reset_filters_button,
     safe_technical_details,
     source_footer,
@@ -87,7 +86,7 @@ def _asset_signature(paths: tuple[Path, ...]) -> tuple[tuple[str, int, int], ...
 
 
 @st.cache_resource(
-    ttl=300, show_spinner="Verifying research artifacts and loading models..."
+    ttl=300, show_spinner="Verifying model artifacts and loading models..."
 )
 def _cached_research_assets(
     model_dir_text: str,
@@ -108,17 +107,9 @@ st.set_page_config(
 )
 apply_branding()
 page_header(
-    "CAMS Model Research Explorer",
-    "Explore archived CAMS-vintage research models and their +48h governorate predictions.",
-    section="MODEL RESEARCH",
-    badge="Research Only",
-    badge_type="research",
-)
-provenance_banner("RESEARCH ONLY · NOT APPROVED · NOT FOR OPERATIONAL USE", "research")
-
-st.info(
-    "RESEARCH ONLY — these are not operational forecasts or air-quality alerts. "
-    "The models learn to emulate CAMS outputs and are not trained or validated against independent ground-monitoring stations."
+    "CAMS Global Forecast Explorer",
+    "Explore archived CAMS forecast cycles and compare +48-hour governorate model estimates.",
+    section="MODEL ANALYTICS",
 )
 
 try:
@@ -132,33 +123,27 @@ try:
         MODEL_DIR / "test_predictions.csv",
         SOURCE_MANIFEST_PATH,
     )
-    manifest, summary, cases, models, metrics, test_predictions = (
-        _cached_research_assets(
-            str(MODEL_DIR),
-            str(SAMPLES_PATH),
-            str(SOURCE_MANIFEST_PATH),
-            _asset_signature(bundle_files),
-        )
+    _, _, cases, models, metrics, test_predictions = _cached_research_assets(
+        str(MODEL_DIR),
+        str(SAMPLES_PATH),
+        str(SOURCE_MANIFEST_PATH),
+        _asset_signature(bundle_files),
     )
 except Exception as exc:
-    st.error("Unable to load the research model bundle or pass its integrity checks.")
+    st.error("Unable to load the CAMS model bundle or pass its integrity checks.")
     safe_technical_details("Technical details", exc)
     st.stop()
 
-st.success(
-    f"Model and data artifacts verified — Cohort: {summary['cohort_id']} | "
-    f"Source SHA-256: {manifest['source_manifest_sha256'][:16]}…"
-)
 st.caption(
     "Data source: CAMS Global Atmospheric Composition Forecasts | "
     "Period: 10–17 November 2026 | Initialization cycles: 00 and 12 UTC | "
     "Spatial coverage: 26 of 27 governorates; Damietta is excluded because no grid-cell center falls within its boundary."
 )
 top_metadata(
-    refresh="Archived research cohort",
+    refresh="Archived CAMS cohort",
     timezone="UTC / Africa/Cairo",
     coverage="26 governorates · 10–17 Nov 2026",
-    data_type="Research ML model vs persistence",
+    data_type="ML model vs persistence",
 )
 
 # This page deliberately browses archived forecast vintages; it does not call a live API.
@@ -212,10 +197,9 @@ feature_cols[2].metric("Temperature", f"{selected['t2m_init_k']:.2f} K")
 feature_cols[3].metric("Surface Pressure", f"{selected['sp_init_pa'] / 100:.1f} hPa")
 
 predictions = predict_h48(models, selected)
-st.subheader("+48h Comparison: Research ML vs Persistence Baseline")
+st.subheader("+48h Comparison: ML vs Persistence Baseline")
 st.caption(
-    "Persistence assumes the concentration remains at its initialization level. ML outputs are research candidates only, "
-    "and are not used for decisions or AQI classification."
+    "Persistence assumes the concentration remains at its initialization level. The comparison is not an AQI classification."
 )
 
 p1, p2 = st.columns(2)
@@ -226,7 +210,7 @@ for column, pollutant, label in [
     values = predictions[pollutant]
     delta = values["research_model_ug_m3"] - values["persistence_ug_m3"]
     column.metric(
-        f"{label} — Research ML at +48h",
+        f"{label} — ML estimate at +48h",
         f"{values['research_model_ug_m3']:.2f} µg/m³",
         f"{delta:+.2f} vs Persistence",
     )
@@ -235,11 +219,6 @@ for column, pollutant, label in [
         f"{values['persistence_ug_m3']:.2f} µg/m³",
     )
 
-st.info(
-    "Research finding: only the +48h models passed the requirement to outperform Persistence on both MAE and RMSE "
-    "on the held-out test set. This does not establish operational readiness; the pilot covers eight days "
-    "and the final test contains only two days."
-)
 
 st.divider()
 st.subheader("Held-out Test Performance — 16–17 November 2026")
@@ -252,7 +231,7 @@ display_metrics = metrics.rename(
         "rmse": "Model RMSE",
         "persistence_mae": "Persistence MAE",
         "persistence_rmse": "Persistence RMSE",
-        "recommendation_status": "Research Decision",
+        "recommendation_status": "Model Decision",
     }
 )
 st.dataframe(
@@ -265,7 +244,7 @@ st.dataframe(
             "Model RMSE",
             "Persistence MAE",
             "Persistence RMSE",
-            "Research Decision",
+            "Model Decision",
         ]
     ].round(3),
     width="stretch",
@@ -388,12 +367,12 @@ try:
             "bias": "Bias",
             "persistence_mae": "Persistence MAE",
             "persistence_rmse": "Persistence RMSE",
-            "recommendation_status": "Research Recommendation",
+            "recommendation_status": "Model Recommendation",
         }
     )
     st.dataframe(extension_display.round(3), width="stretch", hide_index=True)
     st.caption(
-        "Extension findings: PM2.5 +48h and PM10 +24h/+48h remain research candidates; "
+        "Extension comparison: PM2.5 +48h and PM10 +24h/+48h remain candidates for further evaluation; "
         "Persistence is preferred for PM2.5 +24h. The held-out test spans only two days, "
         "and the targets are CAMS outputs rather than independent station measurements."
     )
@@ -415,6 +394,6 @@ st.markdown(
     """
 )
 source_footer(
-    "CAMS Global archived forecast vintages + verified research artifacts",
-    limitation="Research emulation only; not operational, not station-validated, and not approved for health decisions.",
+    "CAMS Global archived forecast vintages + verified model artifacts",
+    limitation="Model estimates are shown as concentrations and are not converted to AQI.",
 )

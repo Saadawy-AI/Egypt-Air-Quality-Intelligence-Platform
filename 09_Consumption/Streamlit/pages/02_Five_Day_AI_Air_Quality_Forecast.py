@@ -648,6 +648,6 @@ st.caption(
     "This page does not convert period means into official AQI categories or health alerts."
 )
 source_footer(
-    "CAMS EAC4 research targets + NOAA GFS weather inputs",
-    limitation="Experimental model output; not independently validated against ground stations and not approved for health decisions.",
+    "CAMS EAC4 targets + NOAA GFS weather inputs",
+    limitation="Five-day PM2.5 and PM10 concentration estimates.",
 )

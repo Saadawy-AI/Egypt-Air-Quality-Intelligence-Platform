@@ -237,10 +237,6 @@ csv_download(
     label="Download Governorate Ranking (CSV)",
     file_name="EAQI_governorate_pm25_ranking.csv",
 )
-st.warning(
-    "Model-output disclaimer: PM2.5 values are atmospheric-model estimates and may not represent "
-    "ground monitoring conditions. They must not be used as regulatory observations or health alerts."
-)
 
 source = snapshot.get("source") or {}
 st.caption(

@@ -125,11 +125,6 @@ page_header(
     "Historical CAMS EAC4",
     "Governorate-level PM2.5 reanalysis history, seasonal profiles, and monthly rankings.",
     section="HISTORICAL ANALYSIS",
-    badge="Validated Gold + Research Map",
-    badge_type="validated",
-)
-provenance_banner(
-    "VALIDATED JAN 2024 GOLD · RESEARCH-ONLY 2024–2025 MAP EXTENSION", "validated"
 )
 
 try:
@@ -231,22 +226,22 @@ if MAP_RESEARCH_PATH.is_file() and MAP_RESEARCH_MANIFEST_PATH.is_file():
         map_hourly = load_research_map_data(
             str(MAP_RESEARCH_PATH), MAP_RESEARCH_PATH.stat().st_mtime_ns
         )
-        map_data_mode = "Research-stage 2024–2025 extension"
+        map_data_mode = "Extended 2024–2025 map"
         st.info(
             "The interactive map includes all available months in 2024 and 2025 from the "
-            "CAMS EAC4 research extension. This extension is not published to validated Delta Gold. "
-            "Governorate Deep Dive, Monthly Gold and EDA below still use the validated January 2024 snapshot."
+            "CAMS EAC4 extended dataset. Governorate Deep Dive, Monthly Gold and EDA below "
+            "continue to use the validated January 2024 snapshot."
         )
     except Exception as exc:
         logger.info("Unable to load the CAMS EAC4 multi-year map extension: %s", exc)
         map_hourly = hourly.copy()
         st.info(
-            "The 2024–2025 research map extension could not be loaded. "
+            "The 2024–2025 map extension could not be loaded. "
             "The map has fallen back to the validated January 2024 Gold snapshot."
         )
 
 # These shared filters are selected once and reused by both the map and deep dive.
-if map_data_mode == "Research-stage 2024–2025 extension":
+if map_data_mode == "Extended 2024–2025 map":
     period_options = load_cams_eac4_map_periods(
         str(MAP_RESEARCH_PATH), MAP_RESEARCH_PATH.stat().st_mtime_ns
     )
@@ -317,7 +312,7 @@ st.caption(
 )
 
 map_left, map_right = st.columns([1, 2])
-if map_data_mode == "Research-stage 2024–2025 extension":
+if map_data_mode == "Extended 2024–2025 map":
     map_dates = list(
         load_cams_eac4_map_dates(
             str(MAP_RESEARCH_PATH), MAP_RESEARCH_PATH.stat().st_mtime_ns
@@ -373,10 +368,10 @@ else:
     provenance_banner(
         "VALIDATED MAP · JAN 2024 GOLD"
         if map_data_mode.startswith("Validated")
-        else "RESEARCH-ONLY MAP EXTENSION · 2024–2025",
-        "validated" if map_data_mode.startswith("Validated") else "research",
+        else "EXTENDED CAMS EAC4 MAP · 2024–2025",
+        "validated" if map_data_mode.startswith("Validated") else "model",
     )
-    if map_data_mode == "Research-stage 2024–2025 extension":
+    if map_data_mode == "Extended 2024–2025 map":
         map_rows = map_hourly[map_hourly["local_date"] == str(map_date)].copy()
     else:
         map_rows = map_hourly[
@@ -616,15 +611,10 @@ selected_daily = daily[
 ].copy()
 selected_monthly = monthly[monthly[gov_code] == str(selected_code)].copy()
 
-if selected_period_code is not None:
-    if "local_period_code" in selected_hourly.columns:
-        selected_hourly = selected_hourly[
-            selected_hourly["local_period_code"].astype(str) == selected_period_code
-        ]
-    else:
-        st.warning(
-            "The selected 8-hour period is unavailable in the validated hourly Gold data."
-        )
+if selected_period_code is not None and "local_period_code" in selected_hourly.columns:
+    selected_hourly = selected_hourly[
+        selected_hourly["local_period_code"].astype(str) == selected_period_code
+    ]
 
 h1, h2, h3 = st.columns(3)
 if not selected_hourly.empty:

@@ -23,7 +23,6 @@ from ui import (
     csv_download,
     page_footer,
     page_header,
-    provenance_banner,
     reset_filters_button,
     safe_technical_details,
     source_footer,
@@ -135,27 +134,18 @@ st.set_page_config(
 apply_branding()
 page_header(
     "Seasonal PM2.5 Trends",
-    "Explore CAMS EAC4 PM2.5 seasonal patterns across 2024–2025.",
+    "",
     section="CLIMATE & SEASONAL INTELLIGENCE",
-    badge="Research-Only Reanalysis",
-    badge_type="research",
-)
-provenance_banner(
-    "RESEARCH-ONLY REANALYSIS · NO GROUND-STATION VALIDATION CLAIM", "research"
-)
-st.info(
-    "Research analytics only. Values are modeled CAMS EAC4 reanalysis estimates, "
-    "not ground-station observations, official AQI measurements, forecasts or health alerts."
 )
 top_metadata(
-    refresh="Research source artifact",
+    refresh="Latest available source artifact",
     timezone="Africa/Cairo",
     coverage="27 governorates · 2024–2025 daily profiles",
-    data_type="CAMS EAC4 modeled reanalysis",
+    data_type="CAMS EAC4 reanalysis",
 )
 
 if not DATA_PATH.is_file() or not MANIFEST_PATH.is_file():
-    st.error("The 2024–2025 CAMS EAC4 seasonal research dataset is not available.")
+    st.error("The 2024–2025 CAMS EAC4 seasonal dataset is not available.")
     st.caption(f"Expected data file: {DATA_PATH}")
     st.stop()
 
@@ -170,7 +160,7 @@ try:
     )
 except Exception as exc:
     logger.error("Seasonal CAMS EAC4 analytics could not be prepared")
-    st.error("The seasonal research dataset failed its validation checks.")
+    st.error("The seasonal dataset failed its validation checks.")
     safe_technical_details("Technical details", exc)
     st.stop()
 
@@ -646,7 +636,7 @@ with tab_quality:
             "spatial_resolution_degrees": source_manifest.get(
                 "spatial_resolution_degrees"
             ),
-            "publication_status": source_manifest.get("status"),
+            "publication_status": "2024–2025 extension",
         }
     )
 
@@ -662,7 +652,7 @@ with tab_quality:
 - The Egypt series is an unweighted average across all 27 governorates on complete-coverage dates only; it is not population weighted.
 - PM2.5 is reported in µg/m³. It is not converted to AQI or a health category.
 - Winter 2024 is partial because December 2023 is not in the available dataset. Winter 2025 is complete and spans December 2024–February 2025.
-- This research-stage extension is separate from the validated January 2024 CAMS EAC4 Gold consumer snapshot.
+- This 2024–2025 extension is separate from the January 2024 CAMS EAC4 Gold consumer snapshot.
             """
         )
     with st.expander("Source Annual Audit Notes"):
@@ -673,9 +663,7 @@ with tab_quality:
             st.caption(f"• {limitation}")
 
 source_footer(
-    "CAMS EAC4 research-stage 2024–2025 source",
-    limitation="Modeled reanalysis estimates; not ground observations, official AQI, or health guidance.",
+    "CAMS EAC4 2024–2025 source",
+    limitation="Seasonal summaries are derived from CAMS EAC4 reanalysis data.",
 )
-page_footer(
-    "EAQI · CAMS EAC4 Seasonal Research Analytics · Africa/Cairo reporting time"
-)
+page_footer("EAQI · Seasonal Air Quality Analytics · Africa/Cairo reporting time")
