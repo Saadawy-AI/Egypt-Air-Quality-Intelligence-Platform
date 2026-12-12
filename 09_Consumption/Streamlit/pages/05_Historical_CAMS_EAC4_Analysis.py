@@ -200,10 +200,10 @@ st.caption(
 
 map_hourly = hourly.copy()
 map_data_mode = "Validated January 2024 Gold snapshot"
-map_extension_manifest = None
 if MAP_RESEARCH_PATH.is_file() and MAP_RESEARCH_MANIFEST_PATH.is_file():
     try:
-        map_extension_manifest = load_research_map_manifest(
+        # Keep the research-only provenance check, but do not render internal QA notes.
+        load_research_map_manifest(
             str(MAP_RESEARCH_MANIFEST_PATH),
             MAP_RESEARCH_MANIFEST_PATH.stat().st_mtime_ns,
         )
@@ -223,6 +223,66 @@ if MAP_RESEARCH_PATH.is_file() and MAP_RESEARCH_MANIFEST_PATH.is_file():
             "The 2024–2025 research map extension could not be loaded. "
             "The map has fallen back to the validated January 2024 Gold snapshot."
         )
+
+# These shared filters are selected once and reused by both the map and deep dive.
+if map_data_mode == "Research-stage 2024–2025 extension":
+    period_options = load_cams_eac4_map_periods(
+        str(MAP_RESEARCH_PATH), MAP_RESEARCH_PATH.stat().st_mtime_ns
+    )
+elif "local_period_code" in map_hourly.columns:
+    period_frame = (
+        map_hourly[
+            ["local_period_code"]
+            + (
+                ["local_period_label"]
+                if "local_period_label" in map_hourly.columns
+                else []
+            )
+        ]
+        .dropna()
+        .drop_duplicates()
+        .sort_values("local_period_code")
+    )
+    period_options = tuple(
+        (
+            str(row["local_period_code"]),
+            str(row["local_period_label"])
+            if "local_period_label" in row.index
+            else str(row["local_period_code"]),
+        )
+        for _, row in period_frame.iterrows()
+    )
+else:
+    period_options = ()
+
+period_labels = ["All Periods"]
+period_code_by_label = {}
+for code, label in period_options:
+    if label not in period_code_by_label:
+        period_labels.append(label)
+        period_code_by_label[label] = code
+
+st.markdown("**Shared Analysis Filters**")
+filter_governorate, filter_period = st.columns(2)
+with filter_governorate:
+    selected_code = st.selectbox(
+        "Select Governorate",
+        governorates[gov_code].astype(str).tolist(),
+        format_func=lambda code: labels.get(str(code), str(code)),
+        key="cams_selected_governorate",
+    )
+with filter_period:
+    selected_period = st.selectbox(
+        "Local 8-hour Period",
+        period_labels,
+        key="cams_shared_period",
+    )
+selected_period_code = period_code_by_label.get(selected_period)
+st.caption(
+    "The selected governorate is used in the deep dive, and the selected 8-hour period "
+    "is shared by the map and the 3-hourly analysis. Daily and monthly Gold summaries "
+    "retain their full-day/month aggregation."
+)
 
 map_left, map_right = st.columns([1, 2])
 if map_data_mode == "Research-stage 2024–2025 extension":
@@ -266,72 +326,17 @@ else:
             format_func=lambda date: pd.to_datetime(date).strftime("%d %B %Y"),
             key="cams_map_date",
         )
-        period_labels = ["All Periods"]
-        period_code_by_label = {}
-        if map_data_mode == "Research-stage 2024–2025 extension":
-            period_options = load_cams_eac4_map_periods(
-                str(MAP_RESEARCH_PATH), MAP_RESEARCH_PATH.stat().st_mtime_ns
-            )
-        elif "local_period_code" in map_hourly.columns:
-            period_frame = (
-                map_hourly[
-                    ["local_period_code"]
-                    + (
-                        ["local_period_label"]
-                        if "local_period_label" in map_hourly.columns
-                        else []
-                    )
-                ]
-                .dropna()
-                .drop_duplicates()
-                .sort_values("local_period_code")
-            )
-            period_options = tuple(
-                (
-                    str(row["local_period_code"]),
-                    str(row["local_period_label"])
-                    if "local_period_label" in row.index
-                    else str(row["local_period_code"]),
-                )
-                for _, row in period_frame.iterrows()
-            )
-        else:
-            period_options = ()
-
-        for code, label in period_options:
-            if label not in period_code_by_label:
-                period_labels.append(label)
-                period_code_by_label[label] = code
-        map_period = st.selectbox("Local Period", period_labels, key="cams_map_period")
-
-    st.caption(f"Map source: {map_data_mode} | Selected date: {map_date}")
-    if map_extension_manifest is not None:
-        with st.expander("Research Map Provenance & QA Notes"):
-            st.write(
-                {
-                    "status": map_extension_manifest.get("status"),
-                    "date_range": (
-                        map_extension_manifest.get("date_start"),
-                        map_extension_manifest.get("date_end"),
-                    ),
-                    "records": map_extension_manifest.get("row_count"),
-                    "governorates": map_extension_manifest.get("governorates"),
-                    "months_available": len(
-                        map_extension_manifest.get("months_available", [])
-                    ),
-                    "source_summaries": map_extension_manifest.get("source_summaries"),
-                    "limitations": map_extension_manifest.get("limitations"),
-                }
-            )
+    st.caption(
+        f"Map source: {map_data_mode} | Selected date: {map_date} | "
+        f"Shared 8-hour period: {selected_period}"
+    )
     if map_data_mode == "Research-stage 2024–2025 extension":
         map_rows = map_hourly[map_hourly["local_date"] == str(map_date)].copy()
     else:
         map_rows = map_hourly[
             map_hourly["local_date"].astype(str) == str(map_date)
         ].copy()
-    selected_period_code = None
-    if map_period != "All Periods" and period_code_by_label:
-        selected_period_code = period_code_by_label[map_period]
+    if selected_period_code is not None:
         map_rows = map_rows[
             map_rows["local_period_code"].astype(str) == selected_period_code
         ]
@@ -554,11 +559,8 @@ else:
                 )
 
 st.divider()
-st.subheader("Governorate Deep Dive")
-selected_code = st.selectbox(
-    "Select Governorate",
-    governorates[gov_code].astype(str).tolist(),
-    format_func=lambda code: labels.get(str(code), str(code)),
+st.subheader(
+    f"Governorate Deep Dive — {labels.get(str(selected_code), str(selected_code))}"
 )
 selected_hourly = hourly[
     hourly["governorate_code"].astype(str) == str(selected_code)
@@ -568,18 +570,15 @@ selected_daily = daily[
 ].copy()
 selected_monthly = monthly[monthly[gov_code] == str(selected_code)].copy()
 
-period_column = first_column(hourly, ["local_period_label", "local_period_code"])
-if period_column and not selected_hourly.empty:
-    period_values = sorted(
-        selected_hourly[period_column].dropna().astype(str).unique().tolist()
-    )
-    selected_period = st.selectbox(
-        "Local 8-hour Period", ["All Periods"] + period_values
-    )
-    if selected_period != "All Periods":
+if selected_period_code is not None:
+    if "local_period_code" in selected_hourly.columns:
         selected_hourly = selected_hourly[
-            selected_hourly[period_column].astype(str) == selected_period
+            selected_hourly["local_period_code"].astype(str) == selected_period_code
         ]
+    else:
+        st.warning(
+            "The selected 8-hour period is unavailable in the validated hourly Gold data."
+        )
 
 h1, h2, h3 = st.columns(3)
 if not selected_hourly.empty:
