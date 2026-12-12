@@ -47,4 +47,4 @@ def test_research_map_provenance_qa_expander_is_not_rendered() -> None:
 
 def test_interactive_map_canvas_uses_compact_height() -> None:
     source = PAGE_PATH.read_text(encoding="utf-8")
-    assert 'st.pydeck_chart(deck, width="stretch", height=400)' in source
+    assert 'st.pydeck_chart(deck, width="stretch", height=133)' in source

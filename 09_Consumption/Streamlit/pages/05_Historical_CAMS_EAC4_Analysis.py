@@ -548,7 +548,7 @@ else:
                         "style": {"backgroundColor": "white", "color": "#202124"},
                     },
                 )
-                st.pydeck_chart(deck, width="stretch", height=400)
+                st.pydeck_chart(deck, width="stretch", height=133)
                 st.caption(
                     f"Fixed color scale: {vmin:.0f}–{vmax:.0f} µg/m³ across dates and periods; "
                     f"values above {vmax:.0f} use the highest color. Gray indicates no valid value."
