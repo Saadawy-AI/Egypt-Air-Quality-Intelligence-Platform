@@ -1,4 +1,5 @@
 """Regression checks for the single shared filter row in Historical CAMS EAC4."""
+
 from __future__ import annotations
 
 import ast
@@ -37,7 +38,7 @@ def test_governorate_and_local_period_are_selected_once() -> None:
 
 def test_shared_period_filters_both_map_and_governorate_deep_dive() -> None:
     source = PAGE_PATH.read_text(encoding="utf-8")
-    assert source.count('== selected_period_code') == 2
+    assert source.count("== selected_period_code") == 2
 
 
 def test_research_map_provenance_qa_expander_is_not_rendered() -> None:
@@ -48,3 +49,23 @@ def test_research_map_provenance_qa_expander_is_not_rendered() -> None:
 def test_interactive_map_canvas_uses_compact_height() -> None:
     source = PAGE_PATH.read_text(encoding="utf-8")
     assert 'st.pydeck_chart(deck, width="stretch", height=133)' in source
+
+
+def test_eda_histogram_names_its_interval_column_for_plotly() -> None:
+    source = PAGE_PATH.read_text(encoding="utf-8")
+    tree = ast.parse(source)
+
+    assert 'rename_axis("Concentration bin")' in source
+    assert any(
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr == "reset_index"
+        and any(
+            keyword.arg == "name"
+            and isinstance(keyword.value, ast.Constant)
+            and keyword.value.value == "Frequency"
+            for keyword in node.keywords
+        )
+        for node in ast.walk(tree)
+    )
+    assert 'columns={"index": "Concentration bin"}' not in source

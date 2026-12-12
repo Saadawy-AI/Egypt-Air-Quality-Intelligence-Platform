@@ -868,30 +868,36 @@ with eda_tabs[0]:
         .to_frame("PM2.5 (µg/m³)")
     )
     st.dataframe(_desc, width="stretch")
-    _hist = eda_hourly["pm25_ug_m3"].dropna()
-    _hist_bins = pd.cut(_hist, bins=30).value_counts().sort_index()
-    _hist_frame = pd.DataFrame(
-        {"Frequency": _hist_bins.values}, index=_hist_bins.index.astype(str)
-    )
+    _hist = pd.to_numeric(eda_hourly["pm25_ug_m3"], errors="coerce").dropna()
     st.markdown("**PM2.5 Concentration Distribution — 30 Bins**")
-    _hist_plot = _hist_frame.reset_index().rename(
-        columns={"index": "Concentration bin"}
-    )
-    _hist_fig = px.bar(
-        _hist_plot,
-        x="Concentration bin",
-        y="Frequency",
-        labels={"Concentration bin": "PM2.5 bin", "Frequency": "Frequency"},
-    )
-    _hist_fig.update_layout(
-        height=280, template="plotly_white", xaxis={"tickangle": -45}
-    )
-    st.plotly_chart(_hist_fig, width="stretch")
-    csv_download(
-        _hist_plot,
-        label="Download PM2.5 Distribution (CSV)",
-        file_name="EAQI_cams_eac4_pm25_distribution.csv",
-    )
+    if _hist.empty:
+        st.info(
+            "No valid PM2.5 values are available for the concentration distribution."
+        )
+    else:
+        _hist_bins = pd.cut(_hist, bins=30).value_counts().sort_index()
+        # Keep the interval index under an explicit column name. reset_index()
+        # otherwise inherits the Series name (pm25_ug_m3), so Plotly cannot find
+        # the requested "Concentration bin" x-axis field.
+        _hist_plot = _hist_bins.rename_axis("Concentration bin").reset_index(
+            name="Frequency"
+        )
+        _hist_plot["Concentration bin"] = _hist_plot["Concentration bin"].astype(str)
+        _hist_fig = px.bar(
+            _hist_plot,
+            x="Concentration bin",
+            y="Frequency",
+            labels={"Concentration bin": "PM2.5 bin", "Frequency": "Frequency"},
+        )
+        _hist_fig.update_layout(
+            height=280, template="plotly_white", xaxis={"tickangle": -45}
+        )
+        st.plotly_chart(_hist_fig, width="stretch")
+        csv_download(
+            _hist_plot,
+            label="Download PM2.5 Distribution (CSV)",
+            file_name="EAQI_cams_eac4_pm25_distribution.csv",
+        )
     st.caption(
         "These statistics describe January 2024 only; they do not represent annual or seasonal distributions."
     )
