@@ -69,3 +69,26 @@ def test_eda_histogram_names_its_interval_column_for_plotly() -> None:
         for node in ast.walk(tree)
     )
     assert 'columns={"index": "Concentration bin"}' not in source
+
+
+def test_eda_descriptive_statistics_render_explicit_statistic_and_value_columns() -> (
+    None
+):
+    source = PAGE_PATH.read_text(encoding="utf-8")
+    assert '.reset_index(name="PM2.5 (µg/m³)")' in source
+    assert "st.table(_desc)" in source
+    assert "No valid PM2.5 observations are available" in source
+
+
+def test_eda_iqr_outliers_are_calculated_within_each_governorate() -> None:
+    source = PAGE_PATH.read_text(encoding="utf-8")
+    assert 'groupby("governorate_code")' in source
+    assert "Governorate-level IQR flags" in source
+    assert "Global IQR flags" not in source
+    assert "st.table(_qa_summary)" in source
+    assert (
+        "st.write("
+        not in source[
+            source.index("with eda_tabs[3]:") : source.index("with eda_tabs[4]:")
+        ]
+    )

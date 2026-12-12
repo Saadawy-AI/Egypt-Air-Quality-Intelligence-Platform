@@ -862,13 +862,25 @@ eda_tabs = st.tabs(
 
 with eda_tabs[0]:
     st.subheader("PM2.5 Descriptive Statistics")
-    _desc = (
-        eda_hourly["pm25_ug_m3"]
-        .describe(percentiles=[0.05, 0.25, 0.5, 0.75, 0.95])
-        .to_frame("PM2.5 (µg/m³)")
-    )
-    st.dataframe(_desc, width="stretch")
-    _hist = pd.to_numeric(eda_hourly["pm25_ug_m3"], errors="coerce").dropna()
+    _pm25_values = pd.to_numeric(eda_hourly["pm25_ug_m3"], errors="coerce").dropna()
+    if _pm25_values.empty:
+        st.info("No valid PM2.5 observations are available for descriptive statistics.")
+    else:
+        _desc = (
+            _pm25_values.describe(percentiles=[0.05, 0.25, 0.5, 0.75, 0.95])
+            .rename_axis("Statistic")
+            .reset_index(name="PM2.5 (µg/m³)")
+        )
+        _desc["PM2.5 (µg/m³)"] = [
+            f"{value:,.0f}" if statistic == "count" else f"{value:,.3f}"
+            for statistic, value in zip(
+                _desc["Statistic"], _desc["PM2.5 (µg/m³)"], strict=True
+            )
+        ]
+        # Use a plain two-column table so the statistic labels and numeric values
+        # are explicit instead of relying on an implicit pandas index.
+        st.table(_desc)
+    _hist = _pm25_values
     st.markdown("**PM2.5 Concentration Distribution — 30 Bins**")
     if _hist.empty:
         st.info(
@@ -1026,63 +1038,104 @@ with eda_tabs[2]:
 
 with eda_tabs[3]:
     st.subheader("Quality Audit & Outlier Review")
-    _pm = eda_hourly["pm25_ug_m3"].dropna()
-    _q1, _q3 = _pm.quantile(0.25), _pm.quantile(0.75)
+    _pm = pd.to_numeric(eda_hourly["pm25_ug_m3"], errors="coerce")
+    _grouped_pm = eda_hourly.assign(_pm25_numeric=_pm).groupby("governorate_code")[
+        "_pm25_numeric"
+    ]
+    _q1 = _grouped_pm.transform(lambda values: values.quantile(0.25))
+    _q3 = _grouped_pm.transform(lambda values: values.quantile(0.75))
     _iqr = _q3 - _q1
-    _global_flags = (eda_hourly["pm25_ug_m3"] < _q1 - 1.5 * _iqr) | (
-        eda_hourly["pm25_ug_m3"] > _q3 + 1.5 * _iqr
+    _iqr_lower = _q1 - 1.5 * _iqr
+    _iqr_upper = _q3 + 1.5 * _iqr
+    _iqr_flags = ((_pm < _iqr_lower) | (_pm > _iqr_upper)).fillna(False)
+
+    _missing_pm25 = int(_pm.isna().sum())
+    _duplicate_keys = int(
+        eda_hourly.duplicated(["valid_time_utc", "governorate_code"]).sum()
     )
-    _quality_cols = [
-        c
-        for c in [
+    _negative_pm25 = int((_pm < 0).sum())
+    _coverage_mean = (
+        pd.to_numeric(eda_hourly["spatial_coverage_percent"], errors="coerce").mean()
+        if "spatial_coverage_percent" in eda_hourly
+        else float("nan")
+    )
+    _grid_cells_mean = (
+        pd.to_numeric(eda_hourly["effective_grid_cells"], errors="coerce").mean()
+        if "effective_grid_cells" in eda_hourly
+        else float("nan")
+    )
+    _qa1, _qa2, _qa3 = st.columns(3)
+    _qa1.metric("Missing PM2.5", f"{_missing_pm25:,}")
+    _qa2.metric("Duplicate time/governorate keys", f"{_duplicate_keys:,}")
+    _qa3.metric("Governorate-level IQR flags", f"{int(_iqr_flags.sum()):,}")
+
+    _qa_summary = pd.DataFrame(
+        [
+            {
+                "Audit check": "Negative PM2.5 observations",
+                "Result": f"{_negative_pm25:,}",
+            },
+            {
+                "Audit check": "Minimum PM2.5 (µg/m³)",
+                "Result": f"{_pm.min():,.3f}" if _pm.notna().any() else "—",
+            },
+            {
+                "Audit check": "Maximum PM2.5 (µg/m³)",
+                "Result": f"{_pm.max():,.3f}" if _pm.notna().any() else "—",
+            },
+            {
+                "Audit check": "Mean spatial coverage (%)",
+                "Result": f"{_coverage_mean:,.2f}" if pd.notna(_coverage_mean) else "—",
+            },
+            {
+                "Audit check": "Mean effective grid cells",
+                "Result": f"{_grid_cells_mean:,.3f}"
+                if pd.notna(_grid_cells_mean)
+                else "—",
+            },
+        ]
+    )
+    st.table(_qa_summary)
+
+    _out_details = eda_hourly.assign(
+        _iqr_lower_bound=_iqr_lower,
+        _iqr_upper_bound=_iqr_upper,
+    )
+    _out_columns = [
+        column
+        for column in [
+            "valid_time_cairo",
+            "governorate_name",
+            "pm25_ug_m3",
+            "_iqr_lower_bound",
+            "_iqr_upper_bound",
             "spatial_coverage_percent",
             "effective_grid_cells",
-            "valid_cell_count",
         ]
-        if c in eda_hourly.columns
+        if column in _out_details.columns
     ]
-    _qa1, _qa2, _qa3 = st.columns(3)
-    _qa1.metric("Missing PM2.5", f"{int(eda_hourly['pm25_ug_m3'].isna().sum()):,}")
-    _qa2.metric(
-        "Duplicate time/governorate keys",
-        f"{int(eda_hourly.duplicated(['valid_time_utc', 'governorate_code']).sum()):,}",
+    _out_view = (
+        _out_details.loc[_iqr_flags, _out_columns]
+        .sort_values("pm25_ug_m3", ascending=False)
+        .rename(
+            columns={
+                "valid_time_cairo": "Cairo local time",
+                "governorate_name": "Governorate",
+                "pm25_ug_m3": "PM2.5 (µg/m³)",
+                "_iqr_lower_bound": "Governorate IQR lower bound",
+                "_iqr_upper_bound": "Governorate IQR upper bound",
+                "spatial_coverage_percent": "Spatial coverage (%)",
+                "effective_grid_cells": "Effective grid cells",
+            }
+        )
     )
-    _qa3.metric("Global IQR flags", f"{int(_global_flags.sum()):,}")
-    st.write(
-        {
-            "negative_pm25": int((eda_hourly["pm25_ug_m3"] < 0).sum()),
-            "minimum_pm25": float(_pm.min()) if not _pm.empty else None,
-            "maximum_pm25": float(_pm.max()) if not _pm.empty else None,
-            "mean_spatial_coverage_percent": float(
-                eda_hourly["spatial_coverage_percent"].mean()
-            )
-            if "spatial_coverage_percent" in eda_hourly
-            else None,
-            "mean_effective_grid_cells": float(
-                eda_hourly["effective_grid_cells"].mean()
-            )
-            if "effective_grid_cells" in eda_hourly
-            else None,
-        }
-    )
-    _out_view = eda_hourly.loc[
-        _global_flags,
-        [
-            c
-            for c in [
-                "valid_time_cairo",
-                "governorate_name",
-                "pm25_ug_m3",
-                "spatial_coverage_percent",
-                "effective_grid_cells",
-            ]
-            if c in eda_hourly.columns
-        ],
-    ].sort_values("pm25_ug_m3", ascending=False)
-    st.markdown("**IQR Flags for Contextual Review — No Automatic Removal**")
-    st.dataframe(_out_view, width="stretch", hide_index=True)
+    st.markdown("**Governorate-level IQR Flags for Contextual Review**")
+    if _out_view.empty:
+        st.info("No governorate-level IQR outliers were identified in this snapshot.")
+    else:
+        st.dataframe(_out_view, width="stretch", hide_index=True)
     st.caption(
-        "A statistical outlier is not necessarily an error; it may represent a genuine pollution event."
+        "IQR limits are calculated separately for each governorate. Flags are statistical review candidates, not automatic data errors, and no observations are removed."
     )
 
 with eda_tabs[4]:
