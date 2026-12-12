@@ -17,9 +17,13 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 STREAMLIT_SOURCE = REPO_ROOT / "09_Consumption" / "Streamlit"
 ML_SOURCE = REPO_ROOT / "07_Machine_Learning"
 
-for candidate in (str(STREAMLIT_SOURCE), str(ML_SOURCE)):
-    if candidate not in sys.path:
-        sys.path.insert(0, candidate)
+# Keep the dashboard's own modules ahead of ML helpers and any similarly
+# named modules supplied by the runtime. Streamlit navigation executes source
+# pages from a separate directory, so this order must be explicit.
+for candidate in (str(ML_SOURCE), str(STREAMLIT_SOURCE)):
+    if candidate in sys.path:
+        sys.path.remove(candidate)
+    sys.path.insert(0, candidate)
 
 ANALYTICS = REPO_ROOT / "06_Lakehouse_Storage" / "Analytics_Data"
 CURRENT_FORECAST = REPO_ROOT / "06_Lakehouse_Storage" / "Forecasts_Data" / "current"
