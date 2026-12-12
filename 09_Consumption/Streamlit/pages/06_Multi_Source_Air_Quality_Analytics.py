@@ -246,34 +246,62 @@ with tabs[0]:
             label="Download OpenAQ–Weather Join (CSV)",
             file_name="EAQI_openaq_weather_join.csv",
         )
+        # Build the multi-series charts in explicit long form. This avoids Plotly
+        # Express wide-form inference edge cases when CSV columns contain nullable
+        # numeric values or mixed pandas dtypes.
         st.markdown("**Temperature and dew point (°C)**")
-        _temp_fig = px.line(
-            weather_join,
-            x="timestamp",
-            y=["temperature_2m", "dew_point_2m"],
-            labels={
-                "timestamp": "UTC time",
-                "value": "Temperature (°C)",
-                "variable": "Variable",
-            },
-            markers=True,
+        _temp_long = (
+            weather_join[["timestamp", "temperature_2m", "dew_point_2m"]]
+            .melt(
+                id_vars="timestamp",
+                var_name="Variable",
+                value_name="Temperature (°C)",
+            )
+            .dropna(subset=["Temperature (°C)"])
         )
-        _temp_fig.update_layout(height=240, template="plotly_white")
-        st.plotly_chart(_temp_fig, width="stretch")
+        if _temp_long.empty:
+            st.info(
+                "Temperature and dew-point values are unavailable in this weather join."
+            )
+        else:
+            _temp_fig = px.line(
+                _temp_long,
+                x="timestamp",
+                y="Temperature (°C)",
+                color="Variable",
+                markers=True,
+            )
+            _temp_fig.update_layout(
+                height=300, template="plotly_white", xaxis_title="UTC time"
+            )
+            st.plotly_chart(_temp_fig, width="stretch")
+
         st.markdown("**Relative humidity and cloud cover (%)**")
-        _humidity_fig = px.line(
-            weather_join,
-            x="timestamp",
-            y=["relative_humidity_2m", "cloud_cover"],
-            labels={
-                "timestamp": "UTC time",
-                "value": "Percent (%)",
-                "variable": "Variable",
-            },
-            markers=True,
+        _humidity_long = (
+            weather_join[["timestamp", "relative_humidity_2m", "cloud_cover"]]
+            .melt(
+                id_vars="timestamp",
+                var_name="Variable",
+                value_name="Percent (%)",
+            )
+            .dropna(subset=["Percent (%)"])
         )
-        _humidity_fig.update_layout(height=240, template="plotly_white")
-        st.plotly_chart(_humidity_fig, width="stretch")
+        if _humidity_long.empty:
+            st.info(
+                "Relative-humidity and cloud-cover values are unavailable in this weather join."
+            )
+        else:
+            _humidity_fig = px.line(
+                _humidity_long,
+                x="timestamp",
+                y="Percent (%)",
+                color="Variable",
+                markers=True,
+            )
+            _humidity_fig.update_layout(
+                height=300, template="plotly_white", xaxis_title="UTC time"
+            )
+            st.plotly_chart(_humidity_fig, width="stretch")
         st.markdown("**Wind speed (m/s)**")
         _wind_fig = px.line(
             weather_join,
