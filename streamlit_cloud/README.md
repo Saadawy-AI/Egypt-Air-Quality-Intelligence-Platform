@@ -39,6 +39,6 @@ The Five-Day AI Air Quality Forecast and CAMS Global Forecast Explorer retain th
 
 ## Resource-conscious runtime
 
-The Streamlit Cloud dependency set contains only libraries imported by the deployed dashboard and its saved sklearn pipelines. CatBoost is intentionally excluded: the public dashboard reads the pre-published five-day forecast and the CAMS Global Explorer loads sklearn pipelines, so CatBoost is not needed at runtime.
+The Streamlit Cloud dependency set contains only libraries imported by the deployed dashboard and its saved sklearn pipelines. CatBoost is intentionally excluded: the public dashboard reads the pre-published five-day forecast and the CAMS Global Explorer loads sklearn pipelines, so CatBoost is not needed at runtime. Uvicorn is pinned to 0.56.0 to keep the async server runtime compatible with the resolved WebSockets 17.x dependency.
 
 The 2024–2025 CAMS EAC4 research map is loaded once into a shared read-only cache, using only the required CSV columns. Seasonal daily profiles, national summaries, and coverage metrics are cached by source file version so widget interactions do not repeat the expensive group-by work. Cache entry limits prevent older source versions from accumulating in memory.
