@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -10,12 +12,32 @@ import streamlit as st
 from ui import apply_branding
 
 
-from research_forecast import (
-    load_research_assets,
-    predict_h48,
-    sha256_file,
-    text_manifest_sha256_matches,
+# Load this helper from its exact sibling path under a unique module name.
+# This avoids collisions with any unrelated/stale module named
+# "research_forecast" that may already be present in Streamlit Cloud's
+# long-lived Python process or site-packages.
+_RESEARCH_FORECAST_PATH = Path(__file__).resolve().parents[1] / "research_forecast.py"
+_RESEARCH_FORECAST_MODULE_NAME = "_eaqi_cams_research_forecast"
+_RESEARCH_FORECAST_SPEC = importlib.util.spec_from_file_location(
+    _RESEARCH_FORECAST_MODULE_NAME, _RESEARCH_FORECAST_PATH
 )
+if _RESEARCH_FORECAST_SPEC is None or _RESEARCH_FORECAST_SPEC.loader is None:
+    raise ImportError(
+        f"Cannot create an import loader for CAMS research helper: {_RESEARCH_FORECAST_PATH}"
+    )
+
+_research_forecast_module = importlib.util.module_from_spec(_RESEARCH_FORECAST_SPEC)
+sys.modules[_RESEARCH_FORECAST_MODULE_NAME] = _research_forecast_module
+try:
+    _RESEARCH_FORECAST_SPEC.loader.exec_module(_research_forecast_module)
+except Exception:
+    sys.modules.pop(_RESEARCH_FORECAST_MODULE_NAME, None)
+    raise
+
+load_research_assets = _research_forecast_module.load_research_assets
+predict_h48 = _research_forecast_module.predict_h48
+sha256_file = _research_forecast_module.sha256_file
+text_manifest_sha256_matches = _research_forecast_module.text_manifest_sha256_matches
 
 MODEL_DIR = Path(os.getenv("EAQI_RESEARCH_MODEL_DIR", "/opt/eaqi-research-models"))
 SAMPLES_PATH = Path(
