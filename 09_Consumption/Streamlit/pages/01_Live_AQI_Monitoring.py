@@ -7,8 +7,19 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import plotly.express as px
+import plotly.graph_objects as go
 
-from ui import apply_branding
+from ui import (
+    apply_branding,
+    csv_download,
+    page_header,
+    provenance_banner,
+    reset_filters_button,
+    safe_technical_details,
+    source_footer,
+    top_metadata,
+)
 
 
 logger = logging.getLogger("EAQIAQIMonitoring")
@@ -166,12 +177,14 @@ st.set_page_config(
     layout="wide",
 )
 apply_branding()
-
-st.title("Live Air Quality Monitoring Across Egypt")
-st.caption(
-    "Monitor the US AQI feed from Open-Meteo, powered by the CAMS Global model, "
-    "including pollutant sub-indices and the available hourly outlook."
+page_header(
+    "AQI Snapshot & Hourly Outlook",
+    "Governorate-level US AQI and pollutant sub-indices from the latest published CAMS Global model cycle.",
+    section="OPERATIONAL MONITORING",
+    badge="Validated Snapshot",
+    badge_type="validated",
 )
+provenance_banner("VALIDATED PUBLICATION · PUBLISHED MODEL SNAPSHOT", "validated")
 
 try:
     snapshot, current, series = load_snapshot(
@@ -185,12 +198,15 @@ except Exception as exc:
         "AQI data is sourced from Silver Delta. Transformations, classifications, and aggregations "
         "are processed in Azure Databricks Serverless with PySpark."
     )
-    st.code(str(exc))
+    safe_technical_details("Technical details", exc)
     st.stop()
 
 timezone_name = snapshot.get("reporting_timezone", "Africa/Cairo")
-st.caption(
-    f"Last system refresh: {snapshot.get('generated_at_cairo', '—')} ({timezone_name})"
+top_metadata(
+    refresh=snapshot.get("generated_at_cairo") or "Not recorded",
+    timezone=timezone_name,
+    coverage="27 governorates · latest common model hour",
+    data_type="CAMS Global modeled US AQI",
 )
 st.info(
     f"Latest common model hour across governorates: "
@@ -269,6 +285,37 @@ ranking["Dominant Pollutant"] = (
     ranking["Dominant Pollutant"].map(POLLUTANT_LABELS).fillna("Not specified")
 )
 st.dataframe(ranking, width="stretch", hide_index=True)
+ranking_plot = current.dropna(subset=["overall_aqi"]).sort_values(
+    "overall_aqi", ascending=True
+)
+if not ranking_plot.empty:
+    fig = px.bar(
+        ranking_plot,
+        x="overall_aqi",
+        y="name_en",
+        orientation="h",
+        color="overall_aqi",
+        color_continuous_scale=["#087f8c", "#e5b84b", "#d66a45", "#9b3657"],
+        labels={"overall_aqi": "US AQI", "name_en": "Governorate"},
+        title="Current Governorate US AQI Ranking",
+    )
+    fig.update_layout(
+        height=760,
+        template="plotly_white",
+        margin={"l": 120, "r": 25, "t": 65, "b": 55},
+        coloraxis_colorbar={"title": "US AQI"},
+    )
+    fig.update_traces(
+        texttemplate="%{x:.0f}",
+        textposition="outside",
+        hovertemplate="<b>%{y}</b><br>US AQI: %{x:.0f}<extra></extra>",
+    )
+    st.plotly_chart(fig, width="stretch")
+csv_download(
+    ranking,
+    label="Download AQI Ranking (CSV)",
+    file_name="EAQI_governorate_aqi_snapshot.csv",
+)
 
 st.divider()
 st.subheader("Governorate Details & Hourly Outlook")
@@ -280,6 +327,11 @@ selected_governorate = st.selectbox(
     "Select Governorate",
     governorate_options,
     index=governorate_options.index(default_governorate),
+    key="live_selected_governorate",
+)
+reset_filters_button(
+    {"live_selected_governorate": default_governorate},
+    key="reset_live_governorate",
 )
 selected = current.loc[current["name_en"] == selected_governorate].iloc[0]
 selected_code = selected["governorate_code"]
@@ -312,6 +364,11 @@ st.dataframe(pd.DataFrame(subindices), width="stretch", hide_index=True)
 selected_series = series.loc[series["governorate_code"] == selected_code].copy()
 if not selected_series.empty:
     selected_series = selected_series.sort_values("event_time_utc")
+    csv_download(
+        selected_series,
+        label="Download Governorate Hourly Series (CSV)",
+        file_name=f"EAQI_governorate_hourly_{selected_code}.csv",
+    )
     selected_series["Cairo Time"] = selected_series["event_time_cairo"]
     selected_series["Historical / Current"] = selected_series.apply(
         lambda row: row["overall_aqi"] if not bool(row.get("is_forecast")) else None,
@@ -325,7 +382,38 @@ if not selected_series.empty:
         ["Historical / Current", "Forecast"]
     ]
     st.markdown("**Hourly Model History & Forecast — Cairo Time**")
-    st.line_chart(chart, height=320)
+    chart = chart.reset_index()
+    chart["Cairo Time"] = pd.to_datetime(chart["Cairo Time"], utc=True, errors="coerce")
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=chart["Cairo Time"],
+            y=chart["Historical / Current"],
+            mode="lines+markers",
+            name="Published / current",
+            line={"color": "#087f8c", "width": 3},
+            hovertemplate="%{x|%d %b %H:%M} Cairo<br>US AQI %{y:.0f}<extra></extra>",
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=chart["Cairo Time"],
+            y=chart["Forecast"],
+            mode="lines+markers",
+            name="Hourly outlook",
+            line={"color": "#d49a32", "width": 2, "dash": "dot"},
+            hovertemplate="%{x|%d %b %H:%M} Cairo<br>US AQI %{y:.0f}<extra></extra>",
+        )
+    )
+    fig.update_layout(
+        height=340,
+        template="plotly_white",
+        hovermode="x unified",
+        xaxis_title="Africa/Cairo",
+        yaxis_title="US AQI (dimensionless)",
+        margin={"l": 35, "r": 25, "t": 35, "b": 45},
+    )
+    st.plotly_chart(fig, width="stretch")
 else:
     st.info("No time series is available for this governorate.")
 
@@ -350,3 +438,7 @@ source = snapshot.get("source") or {}
 reference_uri = source.get("reference_uri")
 if reference_uri:
     st.caption(f"Source documentation: {reference_uri}")
+source_footer(
+    "Open-Meteo / CAMS Global; Delta Gold snapshot",
+    limitation="Modeled US AQI and forecast outlook; not ground observations or regulatory measurements.",
+)

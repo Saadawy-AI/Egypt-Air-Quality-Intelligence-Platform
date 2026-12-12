@@ -7,8 +7,18 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
+import plotly.express as px
+import pydeck as pdk
 
-from ui import apply_branding
+from ui import (
+    apply_branding,
+    page_header,
+    provenance_banner,
+    reset_filters_button,
+    safe_technical_details,
+    source_footer,
+    top_metadata,
+)
 
 
 from forecast_dashboard import (
@@ -48,11 +58,14 @@ st.set_page_config(
     layout="wide",
 )
 apply_branding()
-
-st.title("Published AI Air Quality Forecast")
-st.caption(
-    "Five-day rolling PM2.5 and PM10 outlook for Egyptian governorates, split into three daily periods."
+page_header(
+    "Approved Five-Day Forecast",
+    "Published PM2.5 and PM10 outlook for validated, release-approved forecast batches.",
+    section="APPROVED ANALYTICS",
+    badge="Approved Publication",
+    badge_type="validated",
 )
+provenance_banner("APPROVED PUBLICATION · VALIDATED RELEASE SNAPSHOT", "validated")
 
 st.info(
     "Only forecast batches that pass data validation and the publication approval gate are displayed. "
@@ -86,7 +99,7 @@ except FileNotFoundError:
     st.stop()
 except Exception as exc:
     st.error("Forecast Gold validation failed; forecast display has been stopped.")
-    st.code(str(exc))
+    safe_technical_details("Technical details", exc)
     st.stop()
 
 snapshot = product.snapshot
@@ -103,6 +116,14 @@ metadata_mid.metric("Target Semantics", snapshot.get("target_semantics", "—"))
 metadata_right.metric("Complete Forecast Days", f"{len(available_dates)} / 5")
 st.caption(
     f"Last successful refresh: {snapshot.get('generated_at_cairo') or snapshot.get('generated_at_utc') or 'Not recorded'}"
+)
+top_metadata(
+    refresh=snapshot.get("generated_at_cairo")
+    or snapshot.get("generated_at_utc")
+    or "Not recorded",
+    timezone=snapshot.get("reporting_timezone", "Africa/Cairo"),
+    coverage=f"{len(snapshot.get('governorate_codes') or []) or 27} governorates × 5 dates × 3 periods × PM2.5/PM10",
+    data_type="Release-approved modeled concentration",
 )
 
 with st.expander("Batch Quality Report", expanded=False):
@@ -142,24 +163,42 @@ if set(codes) != set(
 
 st.subheader("Forecast Selection")
 col_gov, col_date, col_period = st.columns([1.3, 1, 1.3])
+for key, value in (
+    ("published_forecast_governorate", codes[0]),
+    ("published_forecast_date", available_dates[0]),
+    ("published_forecast_period", list(PERIOD_LABELS)[0]),
+):
+    st.session_state.setdefault(key, value)
 with col_gov:
     selected_code = st.selectbox(
         "Governorate",
         codes,
         format_func=lambda code: governorate_names.get(code, code),
+        key="published_forecast_governorate",
     )
 with col_date:
     selected_date = st.selectbox(
         "Date",
         available_dates,
         format_func=lambda value: datetime.fromisoformat(value).strftime("%Y-%m-%d"),
+        key="published_forecast_date",
     )
 with col_period:
     selected_period = st.selectbox(
         "Period",
         list(PERIOD_LABELS),
         format_func=lambda value: PERIOD_LABELS[value],
+        key="published_forecast_period",
     )
+reset_filters_button(
+    {
+        "published_forecast_governorate": codes[0],
+        "published_forecast_date": available_dates[0],
+        "published_forecast_period": list(PERIOD_LABELS)[0],
+        "published_map_pollutant": "PM25",
+    },
+    key="reset_published_forecast_filters",
+)
 
 selected_rows = filter_forecast_records(
     records,
@@ -247,7 +286,22 @@ if not trend.empty:
     trend_chart = trend.pivot_table(
         index="slot", columns="pollutant", values="prediction", aggfunc="first"
     )
-    st.line_chart(trend_chart)
+    trend_long = trend_chart.reset_index().melt(
+        id_vars="slot", var_name="Pollutant", value_name="Concentration (µg/m³)"
+    )
+    fig = px.line(
+        trend_long,
+        x="slot",
+        y="Concentration (µg/m³)",
+        color="Pollutant",
+        markers=True,
+        color_discrete_map={"PM25": "#087f8c", "PM10": "#d49a32"},
+    )
+    fig.update_layout(height=380, template="plotly_white", hovermode="x unified")
+    fig.update_traces(
+        hovertemplate="%{x}<br>%{y:.2f} µg/m³<extra>%{fullData.name}</extra>"
+    )
+    st.plotly_chart(fig, width="stretch")
     st.download_button(
         "Download Governorate Forecast (CSV)",
         data=trend.drop(columns=["period_order"], errors="ignore")
@@ -281,6 +335,7 @@ map_pollutant = st.radio(
     ["PM25", "PM10"],
     horizontal=True,
     format_func=lambda value: POLLUTANT_LABELS[value],
+    key="published_map_pollutant",
 )
 map_records = [
     row
@@ -306,7 +361,83 @@ for row in map_records:
         )
 if map_rows:
     map_frame = pd.DataFrame(map_rows)
-    st.map(map_frame, latitude="lat", longitude="lon", size=12)
+    map_min = float(map_frame["prediction"].min())
+    map_max = float(map_frame["prediction"].max())
+    map_frame["radius"] = 14000 + 26000 * (
+        (map_frame["prediction"] - map_min) / (map_max - map_min)
+        if map_max > map_min
+        else 0.0
+    )
+    normalized = (
+        (map_frame["prediction"] - map_min) / (map_max - map_min)
+        if map_max > map_min
+        else pd.Series(0.0, index=map_frame.index)
+    )
+    map_frame["fill_red"] = normalized.map(
+        lambda value: (
+            72
+            if value <= 0.25
+            else 8
+            if value <= 0.50
+            else 227
+            if value <= 0.75
+            else 217
+        )
+    )
+    map_frame["fill_green"] = normalized.map(
+        lambda value: (
+            152
+            if value <= 0.25
+            else 127
+            if value <= 0.50
+            else 179
+            if value <= 0.75
+            else 95
+        )
+    )
+    map_frame["fill_blue"] = normalized.map(
+        lambda value: (
+            210
+            if value <= 0.25
+            else 145
+            if value <= 0.50
+            else 34
+            if value <= 0.75
+            else 68
+        )
+    )
+    layer = pdk.Layer(
+        "ScatterplotLayer",
+        data=map_frame,
+        get_position="[lon, lat]",
+        get_radius="radius",
+        get_fill_color="[fill_red, fill_green, fill_blue, 215]",
+        pickable=True,
+        stroked=True,
+        filled=True,
+        line_width_min_pixels=1,
+    )
+    deck = pdk.Deck(
+        layers=[layer],
+        initial_view_state=pdk.ViewState(
+            latitude=26.8,
+            longitude=30.2,
+            zoom=5.2,
+            pitch=0,
+        ),
+        map_style=None,
+        tooltip={
+            "html": "<b>{governorate}</b><br/>"
+            f"{POLLUTANT_LABELS[map_pollutant]}: "
+            "{prediction} µg/m³",
+            "style": {"backgroundColor": "#ffffff", "color": "#14243b"},
+        },
+    )
+    st.pydeck_chart(deck, width="stretch", height=520)
+    st.caption(
+        f"Forecast map scale: {map_min:.2f}–{map_max:.2f} µg/m³ "
+        f"for {POLLUTANT_LABELS[map_pollutant]} on the selected date and period."
+    )
     st.dataframe(
         map_frame.sort_values("prediction", ascending=False),
         width="stretch",
@@ -334,7 +465,22 @@ if shap_rows:
         shap_frame = shap_frame.sort_values("abs_contribution", ascending=False).head(
             12
         )
-        st.bar_chart(shap_frame.set_index("feature")["contribution"])
+        shap_frame = shap_frame.sort_values("contribution", ascending=True)
+        fig = px.bar(
+            shap_frame,
+            x="contribution",
+            y="feature",
+            orientation="h",
+            color="contribution",
+            color_continuous_scale=["#d66a45", "#cbd6df", "#087f8c"],
+            labels={"contribution": "SHAP contribution", "feature": "Feature"},
+        )
+        fig.update_layout(
+            height=420,
+            template="plotly_white",
+            margin={"l": 140, "r": 25, "t": 35, "b": 55},
+        )
+        st.plotly_chart(fig, width="stretch")
     st.dataframe(shap_frame, width="stretch", hide_index=True)
 else:
     st.info(
@@ -375,4 +521,8 @@ with st.expander("Model Performance Monitoring"):
 st.caption(
     "Important: PM2.5 and PM10 values are period concentration forecasts, not official AQI values. "
     "This page does not convert six- or twelve-hour period means into health categories or official alerts."
+)
+source_footer(
+    "Release-approved Forecast Gold snapshot",
+    limitation="Modeled concentration forecasts are not ground observations or health alerts.",
 )

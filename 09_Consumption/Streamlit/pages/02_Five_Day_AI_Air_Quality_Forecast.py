@@ -7,8 +7,18 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import plotly.express as px
 
-from ui import apply_branding
+from ui import (
+    apply_branding,
+    csv_download,
+    page_header,
+    provenance_banner,
+    reset_filters_button,
+    safe_technical_details,
+    source_footer,
+    top_metadata,
+)
 from research_daily_forecast import (
     PERIOD_ORDER,
     load_daily_research_forecast,
@@ -18,7 +28,9 @@ from research_daily_forecast import (
 LOGGER = logging.getLogger(__name__)
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_FORECAST_DIR = REPO_ROOT / "06_Lakehouse_Storage" / "Forecasts_Data" / "current"
-DEFAULT_DATA_PATH = DEFAULT_FORECAST_DIR / "current_eaqi_daily_pm25_pm10_aqi_5day_all_governorates.csv"
+DEFAULT_DATA_PATH = (
+    DEFAULT_FORECAST_DIR / "current_eaqi_daily_pm25_pm10_aqi_5day_all_governorates.csv"
+)
 DEFAULT_MANIFEST_PATH = DEFAULT_FORECAST_DIR / "run_manifest.json"
 LEGACY_DATA_PATH = Path(
     "/opt/eaqi-research-current/"
@@ -171,11 +183,14 @@ st.set_page_config(
     layout="wide",
 )
 apply_branding()
-
-st.title("Five-Day AI Air Quality Forecast")
-st.caption(
-    "Governorate-level PM2.5 and PM10 concentration outlook, refreshed from the latest available forecast cycle."
+page_header(
+    "Experimental Five-Day PM2.5/PM10",
+    "Governorate-level research concentration outlook refreshed from the latest available forecast cycle.",
+    section="RESEARCH FORECAST",
+    badge="Experimental · Not Approved",
+    badge_type="research",
 )
+provenance_banner("RESEARCH FORECAST · EXPERIMENTAL · NOT APPROVED", "research")
 st.caption(
     "Model status: Experimental. The model estimates CAMS EAC4 model-derived concentrations using NOAA GFS weather inputs; "
     "it has not been validated against ground-station measurements or approved for official reporting or health alerts. "
@@ -215,8 +230,7 @@ except Exception as exc:
         "The latest forecast could not pass its integrity and data-quality checks. "
         "The dashboard has withheld the affected data."
     )
-    with st.expander("Technical details"):
-        st.code(str(exc))
+    safe_technical_details("Technical details", exc)
     st.stop()
 
 for frame in (daily, periods):
@@ -237,6 +251,12 @@ st.caption(
     f"Last generated: {generated:%d %b %Y, %H:%M} UTC  ·  "
     f"Reporting timezone: {manifest.get('timezone', 'Africa/Cairo')}"
 )
+top_metadata(
+    refresh=f"{generated:%d %b %Y, %H:%M} UTC",
+    timezone=manifest.get("timezone", "Africa/Cairo"),
+    coverage="26 governorates × 5 dates × 3 periods × PM2.5/PM10",
+    data_type="Experimental modeled concentration",
+)
 st.caption(
     "Coverage: 26 governorates × 5 dates × 3 daily periods × 2 pollutants. "
     "Damietta is not included because the current spatial workflow has not qualified coverage there."
@@ -246,25 +266,44 @@ st.divider()
 st.subheader("Explore the Forecast")
 governorates = sorted(daily["governorate_name"].unique().tolist())
 dates = [str(value) for value in forecast_dates]
+forecast_governorate_default = "Minya" if "Minya" in governorates else governorates[0]
+forecast_date_default = dates[0]
+forecast_period_default = PERIOD_ORDER[0]
+for key, value in (
+    ("forecast_governorate", forecast_governorate_default),
+    ("forecast_date", forecast_date_default),
+    ("forecast_period", forecast_period_default),
+):
+    st.session_state.setdefault(key, value)
 select_a, select_b, select_c = st.columns([1.3, 1, 1.3])
 with select_a:
     selected_governorate = st.selectbox(
         "Governorate",
         governorates,
-        index=governorates.index("Minya") if "Minya" in governorates else 0,
+        key="forecast_governorate",
     )
 with select_b:
     selected_date = st.selectbox(
         "Forecast date",
         dates,
         format_func=_display_date,
+        key="forecast_date",
     )
 with select_c:
     selected_period = st.selectbox(
         "Daily period",
         PERIOD_ORDER,
         format_func=lambda value: PERIOD_LABELS[value],
+        key="forecast_period",
     )
+reset_filters_button(
+    {
+        "forecast_governorate": forecast_governorate_default,
+        "forecast_date": forecast_date_default,
+        "forecast_period": forecast_period_default,
+    },
+    key="reset_forecast_filters",
+)
 
 selected_period_rows = periods[
     (periods["governorate_name"] == selected_governorate)
@@ -272,8 +311,13 @@ selected_period_rows = periods[
     & (periods["period"] == selected_period)
 ].copy()
 selected_values = selected_period_rows.set_index("pollutant")["prediction_ug_m3"]
-if len(selected_period_rows) != 2 or set(selected_period_rows["pollutant"]) != {"PM25", "PM10"}:
-    st.error("Both PM2.5 and PM10 values are required for this selection; incomplete results are withheld.")
+if len(selected_period_rows) != 2 or set(selected_period_rows["pollutant"]) != {
+    "PM25",
+    "PM10",
+}:
+    st.error(
+        "Both PM2.5 and PM10 values are required for this selection; incomplete results are withheld."
+    )
     st.stop()
 
 st.subheader(f"{selected_governorate} · {_display_date(selected_date)}")
@@ -309,11 +353,29 @@ daily_cards[1].metric(
 daily_chart = daily_selected.set_index("forecast_date")[
     ["PM25_daily_mean_24h_ug_m3", "PM10_daily_mean_24h_ug_m3"]
 ].rename(columns=DAILY_COLUMNS)
-st.line_chart(daily_chart, y_label="Concentration · µg/m³")
+daily_long = daily_chart.reset_index().melt(
+    id_vars="forecast_date", var_name="Pollutant", value_name="Concentration (µg/m³)"
+)
+fig = px.line(
+    daily_long,
+    x="forecast_date",
+    y="Concentration (µg/m³)",
+    color="Pollutant",
+    markers=True,
+    color_discrete_map={"PM2.5 daily mean": "#087f8c", "PM10 daily mean": "#d49a32"},
+)
+fig.update_layout(height=340, template="plotly_white", hovermode="x unified")
+fig.update_traces(hovertemplate="%{x}<br>%{y:.2f} µg/m³<extra>%{fullData.name}</extra>")
+st.plotly_chart(fig, width="stretch")
+csv_download(
+    daily_selected,
+    label="Download Daily Outlook (CSV)",
+    file_name=f"EAQI_{selected_governorate}_5day_daily.csv",
+)
 st.dataframe(
-    daily_selected[["forecast_date", *DAILY_COLUMNS]].rename(
-        columns={"forecast_date": "Forecast date", **DAILY_COLUMNS}
-    ).round(2),
+    daily_selected[["forecast_date", *DAILY_COLUMNS]]
+    .rename(columns={"forecast_date": "Forecast date", **DAILY_COLUMNS})
+    .round(2),
     width="stretch",
     hide_index=True,
 )
@@ -329,8 +391,41 @@ for tab, pollutant in zip(pattern_tabs, ("PM25", "PM10")):
             .pivot(index="forecast_date", columns="period", values="prediction_ug_m3")
             .reindex(columns=PERIOD_ORDER)
         )
-        pollutant_pattern.columns = [PERIOD_LABELS[item] for item in pollutant_pattern.columns]
-        st.line_chart(pollutant_pattern, y_label="µg/m³")
+        pollutant_pattern.columns = [
+            PERIOD_LABELS[item] for item in pollutant_pattern.columns
+        ]
+        pattern_long = pollutant_pattern.reset_index().melt(
+            id_vars="forecast_date",
+            var_name="Period",
+            value_name="Concentration (µg/m³)",
+        )
+        pattern_long["forecast_date"] = pd.to_datetime(
+            pattern_long["forecast_date"], errors="coerce"
+        )
+        pattern_fig = px.line(
+            pattern_long,
+            x="forecast_date",
+            y="Concentration (µg/m³)",
+            color="Period",
+            markers=True,
+            title=f"{pollutant} intra-day pattern",
+            color_discrete_map={
+                PERIOD_LABELS[item]: "#087f8c" if item == PERIOD_ORDER[0] else "#d49a32"
+                for item in PERIOD_ORDER
+            },
+        )
+        pattern_fig.update_layout(
+            height=300, template="plotly_white", hovermode="x unified"
+        )
+        pattern_fig.update_traces(
+            hovertemplate="%{x|%d %b}<br>%{y:.2f} µg/m³<extra>%{fullData.name}</extra>"
+        )
+        st.plotly_chart(pattern_fig, width="stretch")
+        csv_download(
+            pattern_long,
+            label=f"Download {pollutant} Intra-Day Pattern (CSV)",
+            file_name=f"EAQI_{selected_governorate}_intra_day_{pollutant}.csv",
+        )
 
 st.divider()
 st.subheader("Compare Egyptian Governorates")
@@ -350,19 +445,46 @@ comparison_tabs = st.tabs(["PM2.5 ranking", "PM10 ranking"])
 for tab, pollutant, label in zip(comparison_tabs, ("PM25", "PM10"), ("PM2.5", "PM10")):
     with tab:
         ranked = comparison.sort_values(pollutant, ascending=False).copy()
-        st.bar_chart(
-            ranked.set_index("governorate_name")[[pollutant]],
-            y_label="µg/m³",
+        ranked = ranked.sort_values(pollutant, ascending=True)
+        fig = px.bar(
+            ranked,
+            x=pollutant,
+            y="governorate_name",
+            orientation="h",
+            color=pollutant,
+            color_continuous_scale=["#48b6c4", "#087f8c", "#d49a32"],
+            labels={pollutant: f"{label} (µg/m³)", "governorate_name": "Governorate"},
         )
+        fig.update_layout(
+            height=720,
+            template="plotly_white",
+            margin={"l": 120, "r": 25, "t": 35, "b": 55},
+        )
+        fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x:.2f} µg/m³<extra></extra>")
+        st.plotly_chart(fig, width="stretch")
         st.dataframe(
-            ranked[["governorate_name", pollutant]].rename(
+            ranked[["governorate_name", pollutant]]
+            .rename(
                 columns={
                     "governorate_name": "Governorate",
                     pollutant: f"{label} (µg/m³)",
                 }
-            ).round(2),
+            )
+            .round(2),
             width="stretch",
             hide_index=True,
+        )
+        csv_download(
+            ranked[["governorate_name", pollutant]]
+            .rename(
+                columns={
+                    "governorate_name": "Governorate",
+                    pollutant: f"{label} (µg/m³)",
+                }
+            )
+            .round(2),
+            label=f"Download {label} Governorate Ranking (CSV)",
+            file_name=f"EAQI_governorate_ranking_{pollutant}_{selected_date}_{selected_period}.csv",
         )
 
 st.divider()
@@ -403,8 +525,33 @@ if model_metrics:
             importance = diagnostics.get("feature_importance", {}).get(pollutant, [])
             if importance:
                 importance_frame = pd.DataFrame(importance)
-                importance_frame = importance_frame.sort_values("importance", ascending=True)
-                st.bar_chart(importance_frame.set_index("feature")["importance"])
+                importance_frame = importance_frame.sort_values(
+                    "importance", ascending=True
+                )
+                importance_fig = px.bar(
+                    importance_frame,
+                    x="importance",
+                    y="feature",
+                    orientation="h",
+                    labels={"importance": "Feature importance", "feature": "Feature"},
+                )
+                importance_fig.update_layout(
+                    height=420,
+                    template="plotly_white",
+                    margin={"l": 160, "r": 20, "t": 35, "b": 55},
+                )
+                importance_fig.update_traces(
+                    hovertemplate="<b>%{y}</b><br>%{x:.4f}<extra></extra>",
+                    marker_color="#087f8c",
+                )
+                st.plotly_chart(importance_fig, width="stretch")
+                csv_download(
+                    importance_frame.rename(
+                        columns={"feature": "Feature", "importance": "Importance"}
+                    ),
+                    label=f"Download {pollutant} Feature Importance (CSV)",
+                    file_name=f"EAQI_feature_importance_{pollutant}.csv",
+                )
                 st.caption(
                     "CatBoost feature-importance scores indicate model reliance, not causal effects."
                 )
@@ -454,19 +601,27 @@ with st.expander("Forecast Details & Data Lineage"):
         [
             {
                 "Check": "Production approval",
-                "Status": "Approved" if release_gates.get("production_release_approved") is True else "Not approved",
+                "Status": "Approved"
+                if release_gates.get("production_release_approved") is True
+                else "Not approved",
             },
             {
                 "Check": "Operational forecast eligibility",
-                "Status": "Eligible" if release_gates.get("operational_forecast_eligible") is True else "Not eligible",
+                "Status": "Eligible"
+                if release_gates.get("operational_forecast_eligible") is True
+                else "Not eligible",
             },
             {
                 "Check": "Weather provider availability",
-                "Status": "Verified" if source_metadata.get("provider_availability_verified") is True else "Not verified",
+                "Status": "Verified"
+                if source_metadata.get("provider_availability_verified") is True
+                else "Not verified",
             },
             {
                 "Check": "Official Egyptian AQI",
-                "Status": "Approved" if release_gates.get("official_egypt_aqi") is True else "Not approved",
+                "Status": "Approved"
+                if release_gates.get("official_egypt_aqi") is True
+                else "Not approved",
             },
         ]
     )
@@ -504,4 +659,8 @@ with download_c:
 st.caption(
     "PM2.5 and PM10 are shown as concentration estimates in µg/m³. "
     "This page does not convert period means into official AQI categories or health alerts."
+)
+source_footer(
+    "CAMS EAC4 research targets + NOAA GFS weather inputs",
+    limitation="Experimental model output; not independently validated against ground stations and not approved for health decisions.",
 )

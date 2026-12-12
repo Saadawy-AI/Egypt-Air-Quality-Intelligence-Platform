@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import streamlit as st
+import html
 
 
 _CSS = """
@@ -186,6 +187,71 @@ hr {
     font-size: .68rem;
     margin-bottom: .35rem;
 }
+.eaqi-status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin: .15rem 0 .75rem;
+}
+.eaqi-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: .28rem .68rem;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .02em;
+    border: 1px solid transparent;
+}
+.eaqi-badge.validated { background: #e8f5f2; color: #087f68; border-color: #b9ddd4; }
+.eaqi-badge.model { background: #edf3f8; color: #254b70; border-color: #cad8e6; }
+.eaqi-badge.research { background: #fff4dc; color: #8a5a12; border-color: #ecd49a; }
+.eaqi-badge.unavailable { background: #fbeaea; color: #9b3d3d; border-color: #eac0c0; }
+.eaqi-provenance {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: .5rem 0 .9rem;
+    padding: .72rem .85rem;
+    border-radius: 12px;
+    border: 1px solid var(--eaqi-line);
+    background: #fff;
+    font-size: .78rem;
+    font-weight: 750;
+}
+.eaqi-provenance.validated { border-left: 5px solid #087f68; color: #087f68; background: #eef8f5; }
+.eaqi-provenance.research { border-left: 5px solid #d49a32; color: #7a5010; background: #fff7e6; }
+.eaqi-provenance.model { border-left: 5px solid #087f8c; color: #254b70; background: #eef4f8; }
+.eaqi-provenance.unavailable { border-left: 5px solid #9b3d3d; color: #7a2e2e; background: #fdf0f0; }
+.eaqi-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .55rem;
+    margin: .25rem 0 1rem;
+}
+.eaqi-meta-item {
+    min-height: 58px;
+    padding: .65rem .75rem;
+    background: rgba(255,255,255,.78);
+    border: 1px solid var(--eaqi-line);
+    border-radius: 12px;
+}
+.eaqi-meta-item span {
+    display: block;
+    color: var(--eaqi-muted);
+    font-size: .65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+.eaqi-meta-item strong {
+    display: block;
+    margin-top: .25rem;
+    color: var(--eaqi-ink);
+    font-size: .82rem;
+    line-height: 1.25;
+}
 .eaqi-footer {
     margin-top: 2.5rem;
     padding: 1rem 0 .25rem;
@@ -201,6 +267,50 @@ hr {
     }
     [data-testid="stMetric"] {
         padding: .8rem;
+    }
+    .eaqi-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .eaqi-topbar span:last-child { display: none; }
+}
+@media (max-width: 375px), (max-width: 768px) {
+    [data-testid="stHorizontalBlock"] {
+        flex-direction: column;
+        align-items: stretch;
+        gap: .55rem;
+    }
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+    }
+    [data-testid="stMetric"] {
+        min-width: 100%;
+    }
+    [data-testid="stTabs"] [role="tab"] {
+        padding-left: .55rem;
+        padding-right: .55rem;
+        font-size: .78rem;
+    }
+    .eaqi-meta {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .eaqi-meta-item {
+        min-height: 52px;
+        padding: .55rem;
+    }
+    .js-plotly-plot {
+        max-width: 100%;
+    }
+}
+@media (max-width: 375px) {
+    [data-testid="stMainBlockContainer"] {
+        padding-left: .65rem;
+        padding-right: .65rem;
+    }
+    h1 { font-size: 1.55rem !important; }
+    h2 { font-size: 1.22rem !important; }
+    .eaqi-meta { grid-template-columns: 1fr; }
+    .eaqi-topbar { font-size: .62rem; }
+    [data-testid="stCaptionContainer"] {
+        line-height: 1.35;
     }
 }
 </style>
@@ -232,13 +342,122 @@ def apply_branding() -> None:
 
 
 def page_header(
-    title: str, subtitle: str, *, section: str = "AIR QUALITY INTELLIGENCE"
+    title: str,
+    subtitle: str,
+    *,
+    section: str = "AIR QUALITY INTELLIGENCE",
+    badge: str | None = None,
+    badge_type: str = "model",
 ) -> None:
     """Render a compact, consistent page introduction."""
     st.markdown(f'<div class="eaqi-kicker">{section}</div>', unsafe_allow_html=True)
     st.title(title)
+    if badge:
+        status_badge(badge, badge_type)
     if subtitle:
         st.caption(subtitle)
+
+
+def status_badge(label: str, kind: str = "model") -> None:
+    """Render a compact status label using the EAQI visual vocabulary."""
+    allowed = {"validated", "model", "research", "unavailable"}
+    kind = kind if kind in allowed else "model"
+    st.markdown(
+        f'<div class="eaqi-status-row"><span class="eaqi-badge {kind}">'
+        f"{html.escape(label)}</span></div>",
+        unsafe_allow_html=True,
+    )
+
+
+def provenance_banner(label: str, kind: str = "model") -> None:
+    """Render a persistent, high-contrast provenance block for mixed-source pages."""
+    allowed = {"validated", "model", "research", "unavailable"}
+    kind = kind if kind in allowed else "model"
+    st.markdown(
+        f'<div class="eaqi-provenance {kind}">{html.escape(label)}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _apply_widget_defaults(defaults: dict[str, object]) -> None:
+    """Apply widget defaults in a Streamlit callback before the next script run."""
+    for widget_key, value in defaults.items():
+        st.session_state[widget_key] = value
+
+
+def reset_filters_button(
+    defaults: dict[str, object], *, key: str = "reset_filters"
+) -> None:
+    """Reset named widget keys to documented defaults and rerun the page."""
+    st.button(
+        "Reset filters",
+        key=key,
+        type="secondary",
+        on_click=_apply_widget_defaults,
+        args=(defaults,),
+    )
+
+
+def top_metadata(
+    *,
+    refresh: str = "Not recorded",
+    timezone: str = "Africa/Cairo",
+    coverage: str = "See page coverage",
+    data_type: str = "Model / analytics",
+) -> None:
+    """Render consistent refresh, timezone, coverage, and data-type metadata."""
+    items = (
+        ("Refresh", refresh),
+        ("Timezone", timezone),
+        ("Coverage", coverage),
+        ("Data type", data_type),
+    )
+    cards = "".join(
+        f'<div class="eaqi-meta-item"><span>{html.escape(label)}</span>'
+        f"<strong>{html.escape(str(value))}</strong></div>"
+        for label, value in items
+    )
+    st.markdown(f'<div class="eaqi-meta">{cards}</div>', unsafe_allow_html=True)
+
+
+def source_footer(
+    source: str,
+    *,
+    limitation: str = "Model-derived outputs are not ground-station observations or regulatory measurements.",
+) -> None:
+    """Render a concise provenance and limitation footer."""
+    st.markdown(
+        '<div class="eaqi-footer">'
+        f"<strong>Source:</strong> {html.escape(source)}<br>"
+        f"<strong>Limitation:</strong> {html.escape(limitation)}"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def safe_technical_details(summary: str, error: object) -> None:
+    """Expose a sanitized technical exception only behind a user-facing details block."""
+    message = str(error).strip()
+    if not message:
+        message = "Technical details are not available."
+    with st.expander(summary, expanded=False):
+        st.code(message[:1200], language="text")
+
+
+def csv_download(
+    frame,
+    *,
+    label: str,
+    file_name: str,
+) -> None:
+    """Render a consistent UTF-8 CSV download for a pandas-compatible frame."""
+    st.download_button(
+        label,
+        data=frame.to_csv(index=False).encode("utf-8-sig"),
+        file_name=file_name,
+        mime="text/csv",
+        key=f"download_{file_name}",
+    )
 
 
 def page_footer(

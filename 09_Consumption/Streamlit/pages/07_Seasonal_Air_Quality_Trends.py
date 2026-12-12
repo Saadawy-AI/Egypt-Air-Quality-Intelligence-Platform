@@ -8,6 +8,7 @@ from pathlib import Path
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
+import plotly.express as px
 
 from cams_eac4_research_data import load_cams_eac4_map_frame
 from seasonal_analytics import (
@@ -17,7 +18,17 @@ from seasonal_analytics import (
     build_season_coverage,
     season_label,
 )
-from ui import apply_branding, page_footer, page_header
+from ui import (
+    apply_branding,
+    csv_download,
+    page_footer,
+    page_header,
+    provenance_banner,
+    reset_filters_button,
+    safe_technical_details,
+    source_footer,
+    top_metadata,
+)
 
 logger = logging.getLogger("EAQISeasonalAnalytics")
 DATA_PATH = Path(
@@ -123,13 +134,24 @@ st.set_page_config(
 
 apply_branding()
 page_header(
-    "Seasonal Air Quality Trends",
-    "Explore how CAMS EAC4 PM2.5 levels vary across winter, spring, summer and autumn in Egypt.",
+    "Seasonal PM2.5 Trends",
+    "Explore CAMS EAC4 PM2.5 seasonal patterns across 2024–2025.",
     section="CLIMATE & SEASONAL INTELLIGENCE",
+    badge="Research-Only Reanalysis",
+    badge_type="research",
+)
+provenance_banner(
+    "RESEARCH-ONLY REANALYSIS · NO GROUND-STATION VALIDATION CLAIM", "research"
 )
 st.info(
     "Research analytics only. Values are modeled CAMS EAC4 reanalysis estimates, "
     "not ground-station observations, official AQI measurements, forecasts or health alerts."
+)
+top_metadata(
+    refresh="Research source artifact",
+    timezone="Africa/Cairo",
+    coverage="27 governorates · 2024–2025 daily profiles",
+    data_type="CAMS EAC4 modeled reanalysis",
 )
 
 if not DATA_PATH.is_file() or not MANIFEST_PATH.is_file():
@@ -149,7 +171,7 @@ try:
 except Exception as exc:
     logger.error("Seasonal CAMS EAC4 analytics could not be prepared")
     st.error("The seasonal research dataset failed its validation checks.")
-    st.code(str(exc))
+    safe_technical_details("Technical details", exc)
     st.stop()
 
 governorates = (
@@ -163,10 +185,17 @@ governorate_labels = {
 }
 
 filter_year, filter_season, filter_governorate = st.columns([1, 1.15, 1.8])
+st.session_state.setdefault("season_selected_year", 2025)
+st.session_state.setdefault("season_selected_season", "All Seasons")
+st.session_state.setdefault("season_selected_governorate", NATIONAL_LABEL)
 with filter_year:
-    selected_year = st.selectbox("Season Year", [2024, 2025], index=1)
+    selected_year = st.selectbox(
+        "Season Year", [2024, 2025], index=1, key="season_selected_year"
+    )
 with filter_season:
-    selected_season = st.selectbox("Season", ["All Seasons", *SEASON_ORDER])
+    selected_season = st.selectbox(
+        "Season", ["All Seasons", *SEASON_ORDER], key="season_selected_season"
+    )
 with filter_governorate:
     selected_governorate = st.selectbox(
         "Geographic Scope",
@@ -176,7 +205,16 @@ with filter_governorate:
             if value == NATIONAL_LABEL
             else governorate_labels.get(str(value), str(value))
         ),
+        key="season_selected_governorate",
     )
+reset_filters_button(
+    {
+        "season_selected_year": 2025,
+        "season_selected_season": "All Seasons",
+        "season_selected_governorate": NATIONAL_LABEL,
+    },
+    key="reset_season_filters",
+)
 
 is_national = selected_governorate == NATIONAL_LABEL
 if is_national:
@@ -286,12 +324,30 @@ with tab_overview:
     if not selected_profile.empty:
         seasonal_chart = selected_profile.set_index("season")[["seasonal_mean"]]
         seasonal_chart.index = seasonal_chart.index.astype(str)
-        st.bar_chart(
-            seasonal_chart,
-            horizontal=True,
-            x_label="Mean PM2.5 Concentration (µg/m³)",
-            y_label="Season",
+        selected_profile["season"] = selected_profile["season"].astype(str)
+        seasonal_fig = px.bar(
+            selected_profile,
+            x="seasonal_mean",
+            y="season",
+            orientation="h",
+            labels={"seasonal_mean": "Mean PM2.5 (µg/m³)", "season": "Season"},
+        )
+        seasonal_fig.update_layout(
             height=300,
+            template="plotly_white",
+            margin={"l": 100, "r": 25, "t": 35, "b": 55},
+        )
+        seasonal_fig.update_traces(
+            marker_color="#087f8c",
+            hovertemplate="<b>%{y}</b><br>%{x:.2f} µg/m³<extra></extra>",
+        )
+        st.plotly_chart(seasonal_fig, width="stretch")
+        csv_download(
+            selected_profile.rename(
+                columns={"season": "Season", "seasonal_mean": "Mean PM2.5 (µg/m³)"}
+            ),
+            label="Download Seasonal Profile (CSV)",
+            file_name=f"EAQI_seasonal_profile_{selected_year}.csv",
         )
     else:
         st.info("No seasonal profile is available for this selection.")
@@ -304,29 +360,33 @@ with tab_overview:
     compare = compare.rename(columns={2024: "2024", 2025: "2025"})
     try:
         import plotly.express as px
+
         compare_long = compare.reset_index().melt(
             id_vars="season", var_name="Year", value_name="Mean PM2.5 (µg/m³)"
         )
         fig = px.bar(
-            compare_long, x="season", y="Mean PM2.5 (µg/m³)", color="Year",
-            barmode="group", text_auto=".1f",
+            compare_long,
+            x="season",
+            y="Mean PM2.5 (µg/m³)",
+            color="Year",
+            barmode="group",
+            text_auto=".1f",
             category_orders={"season": list(SEASON_ORDER)},
             color_discrete_map={"2024": "#eab308", "2025": "#0f9d78"},
             title="Seasonal Mean PM2.5 by Year",
         )
         fig.update_layout(
-            height=390, xaxis_title="Season", yaxis_title="Mean PM2.5 (µg/m³)",
-            legend_title="Year", margin=dict(l=20, r=20, t=65, b=20),
+            height=390,
+            xaxis_title="Season",
+            yaxis_title="Mean PM2.5 (µg/m³)",
+            legend_title="Year",
+            margin=dict(l=20, r=20, t=65, b=20),
         )
         fig.update_traces(textposition="outside", cliponaxis=False)
         st.plotly_chart(fig, width="stretch")
     except ImportError:
-        st.bar_chart(
-            compare,
-            x_label="Season",
-            y_label="Mean PM2.5 Concentration (µg/m³)",
-            height=320,
-        )
+        compare_reset = compare.reset_index()
+        st.dataframe(compare_reset, width="stretch", hide_index=True)
 
     coverage_lookup = season_coverage.set_index(["season_year", "season"])
     comparison_rows = []
@@ -374,12 +434,19 @@ with tab_overview:
         .sort_values("month_start")
     )
     st.subheader("Monthly Mean PM2.5 Trend")
-    st.line_chart(
-        monthly_profile.set_index("month_start")[["mean_pm25"]],
-        x_label="Month",
-        y_label="Mean PM2.5 Concentration (µg/m³)",
-        height=280,
+    fig = px.line(
+        monthly_profile,
+        x="month_start",
+        y="mean_pm25",
+        markers=True,
+        labels={"month_start": "Month", "mean_pm25": "Mean PM2.5 (µg/m³)"},
     )
+    fig.update_layout(height=280, template="plotly_white")
+    fig.update_traces(
+        line={"color": "#087f8c", "width": 3},
+        hovertemplate="%{x|%b %Y}<br>%{y:.2f} µg/m³<extra></extra>",
+    )
+    st.plotly_chart(fig, width="stretch")
     monthly_display = monthly_profile.rename(
         columns={
             "month_start": "Month",
@@ -388,26 +455,31 @@ with tab_overview:
         }
     )
     st.dataframe(monthly_display, width="stretch", hide_index=True)
+    csv_download(
+        monthly_display,
+        label="Download Monthly PM2.5 Trend (CSV)",
+        file_name=f"EAQI_seasonal_monthly_{selected_year}.csv",
+    )
 
     st.subheader("Daily Trend")
     daily_chart = analysis_daily.copy()
     daily_chart["local_date"] = pd.to_datetime(daily_chart["local_date"])
-    st.line_chart(
-        daily_chart.set_index("local_date")[[value_column]].rename(
-            columns={value_column: "Daily PM2.5 mean"}
-        ),
-        x_label="Date",
-        y_label="Daily Mean PM2.5 (µg/m³)",
-        height=260,
+    fig = px.line(
+        daily_chart,
+        x="local_date",
+        y=value_column,
+        labels={"local_date": "Date", value_column: "Daily PM2.5 mean (µg/m³)"},
     )
-    st.download_button(
-        "Download Selected Daily Series (CSV)",
-        data=daily_chart.to_csv(index=False).encode("utf-8-sig"),
-        file_name=(
-            f"EAQI_seasonal_daily_{selected_year}_"
-            f"{selected_season.lower().replace(' ', '_')}.csv"
-        ),
-        mime="text/csv",
+    fig.update_layout(height=260, template="plotly_white")
+    fig.update_traces(
+        line={"color": "#087f8c", "width": 2},
+        hovertemplate="%{x|%d %b %Y}<br>%{y:.2f} µg/m³<extra></extra>",
+    )
+    st.plotly_chart(fig, width="stretch")
+    csv_download(
+        daily_chart,
+        label="Download Selected Daily Series (CSV)",
+        file_name=f"EAQI_seasonal_daily_{selected_year}_{selected_season.lower().replace(' ', '_')}.csv",
     )
 
 with tab_governorates:
@@ -425,13 +497,26 @@ with tab_governorates:
         .sort_values("mean_pm25", ascending=False)
     )
     if not ranking.empty:
-        st.bar_chart(
-            ranking.set_index("governorate_name")[["mean_pm25"]],
-            horizontal=True,
-            x_label="Mean PM2.5 Concentration (µg/m³)",
-            y_label="Governorate",
-            height=620,
+        rank_plot = ranking.sort_values("mean_pm25", ascending=True)
+        fig = px.bar(
+            rank_plot,
+            x="mean_pm25",
+            y="governorate_name",
+            orientation="h",
+            color="mean_pm25",
+            color_continuous_scale=["#48b6c4", "#087f8c", "#d49a32", "#d66a45"],
+            labels={
+                "mean_pm25": "Mean PM2.5 (µg/m³)",
+                "governorate_name": "Governorate",
+            },
         )
+        fig.update_layout(
+            height=620,
+            template="plotly_white",
+            margin={"l": 120, "r": 25, "t": 35, "b": 55},
+        )
+        fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x:.2f} µg/m³<extra></extra>")
+        st.plotly_chart(fig, width="stretch")
         display_ranking = ranking.rename(
             columns={
                 "governorate_code": "Governorate Code",
@@ -442,11 +527,10 @@ with tab_governorates:
             }
         )
         st.dataframe(display_ranking, width="stretch", hide_index=True)
-        st.download_button(
-            "Download Governorate Seasonal Ranking (CSV)",
-            data=display_ranking.to_csv(index=False).encode("utf-8-sig"),
+        csv_download(
+            display_ranking,
+            label="Download Governorate Seasonal Ranking (CSV)",
             file_name=f"EAQI_governorate_seasonal_ranking_{selected_year}.csv",
-            mime="text/csv",
         )
 
     st.subheader("Governorate PM2.5 Geographic Distribution")
@@ -588,6 +672,10 @@ with tab_quality:
         for limitation in source_manifest.get("limitations", []):
             st.caption(f"• {limitation}")
 
+source_footer(
+    "CAMS EAC4 research-stage 2024–2025 source",
+    limitation="Modeled reanalysis estimates; not ground observations, official AQI, or health guidance.",
+)
 page_footer(
     "EAQI · CAMS EAC4 Seasonal Research Analytics · Africa/Cairo reporting time"
 )

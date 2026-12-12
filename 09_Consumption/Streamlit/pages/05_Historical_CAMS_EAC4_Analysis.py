@@ -8,13 +8,23 @@ from pathlib import Path
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
+import plotly.express as px
 
 from cams_eac4_research_data import (
     load_cams_eac4_map_dates,
     load_cams_eac4_map_frame,
     load_cams_eac4_map_periods,
 )
-from ui import apply_branding
+from ui import (
+    apply_branding,
+    csv_download,
+    page_header,
+    provenance_banner,
+    reset_filters_button,
+    safe_technical_details,
+    source_footer,
+    top_metadata,
+)
 
 
 logger = logging.getLogger("EAQICAMSEAC4")
@@ -111,10 +121,15 @@ st.set_page_config(
     page_title="Historical CAMS EAC4 Analysis | EAQI", page_icon="🌍", layout="wide"
 )
 apply_branding()
-
-st.title("Historical PM2.5 Analysis — CAMS EAC4")
-st.caption(
-    "Governorate-level PM2.5 analysis using the CAMS EAC4 atmospheric reanalysis product."
+page_header(
+    "Historical CAMS EAC4",
+    "Governorate-level PM2.5 reanalysis history, seasonal profiles, and monthly rankings.",
+    section="HISTORICAL ANALYSIS",
+    badge="Validated Gold + Research Map",
+    badge_type="validated",
+)
+provenance_banner(
+    "VALIDATED JAN 2024 GOLD · RESEARCH-ONLY 2024–2025 MAP EXTENSION", "validated"
 )
 
 try:
@@ -129,7 +144,7 @@ except Exception as exc:
         "Data is read from a consumer snapshot exported by Databricks after independent validation. "
         "This page does not read from PostgreSQL or run ML training."
     )
-    st.code(str(exc))
+    safe_technical_details("Technical details", exc)
     st.stop()
 
 source = payload.get("source") or {}
@@ -138,6 +153,12 @@ st.caption(
     f"Period: {payload.get('period_start', '—')} → {payload.get('period_end', '—')} | "
     f"Reporting timezone: {payload.get('reporting_timezone', 'Africa/Cairo')} | "
     f"Last export: {payload.get('generated_at_utc', '—')} UTC"
+)
+top_metadata(
+    refresh=payload.get("generated_at_utc") or "Not recorded",
+    timezone=payload.get("reporting_timezone", "Africa/Cairo"),
+    coverage="27 governorates · 3-hourly / daily / monthly CAMS EAC4",
+    data_type="CAMS EAC4 modeled reanalysis",
 )
 
 hourly_time = first_column(
@@ -264,6 +285,10 @@ for code, label in period_options:
 
 st.markdown("**Shared Analysis Filters**")
 filter_governorate, filter_period = st.columns(2)
+st.session_state.setdefault(
+    "cams_selected_governorate", governorates[gov_code].astype(str).tolist()[0]
+)
+st.session_state.setdefault("cams_shared_period", period_labels[0])
 with filter_governorate:
     selected_code = st.selectbox(
         "Select Governorate",
@@ -278,6 +303,13 @@ with filter_period:
         key="cams_shared_period",
     )
 selected_period_code = period_code_by_label.get(selected_period)
+reset_filters_button(
+    {
+        "cams_selected_governorate": governorates[gov_code].astype(str).tolist()[0],
+        "cams_shared_period": period_labels[0],
+    },
+    key="reset_cams_historical_filters",
+)
 st.caption(
     "The selected governorate is used in the deep dive, and the selected 8-hour period "
     "is shared by the map and the 3-hourly analysis. Daily and monthly Gold summaries "
@@ -326,9 +358,23 @@ else:
             format_func=lambda date: pd.to_datetime(date).strftime("%d %B %Y"),
             key="cams_map_date",
         )
+        reset_filters_button(
+            {
+                "cams_map_year": available_years[-1],
+                "cams_map_month": available_months[-1],
+                "cams_map_date": month_dates[-1],
+            },
+            key="reset_cams_map_filters",
+        )
     st.caption(
         f"Map source: {map_data_mode} | Selected date: {map_date} | "
         f"Shared 8-hour period: {selected_period}"
+    )
+    provenance_banner(
+        "VALIDATED MAP · JAN 2024 GOLD"
+        if map_data_mode.startswith("Validated")
+        else "RESEARCH-ONLY MAP EXTENSION · 2024–2025",
+        "validated" if map_data_mode.startswith("Validated") else "research",
     )
     if map_data_mode == "Research-stage 2024–2025 extension":
         map_rows = map_hourly[map_hourly["local_date"] == str(map_date)].copy()
@@ -618,7 +664,23 @@ if hourly_time and not selected_hourly.empty:
         hourly_time
     )
     st.markdown("**Three-hourly Time Series**")
-    st.line_chart(selected_hourly.set_index(hourly_time)[[hourly_value]], height=300)
+    _hourly_fig = px.line(
+        selected_hourly,
+        x=hourly_time,
+        y=hourly_value,
+        labels={hourly_time: "Cairo local time", hourly_value: "PM2.5 (µg/m³)"},
+    )
+    _hourly_fig.update_layout(height=300, template="plotly_white")
+    _hourly_fig.update_traces(
+        line={"color": "#087f8c", "width": 2},
+        hovertemplate="%{x}<br>%{y:.2f} µg/m³<extra></extra>",
+    )
+    st.plotly_chart(_hourly_fig, width="stretch")
+    csv_download(
+        selected_hourly,
+        label="Download Three-Hourly Series (CSV)",
+        file_name="EAQI_cams_eac4_three_hourly.csv",
+    )
 else:
     st.info(
         "The local-time field is unavailable in Hourly Gold; inspect the table to review available fields."
@@ -630,7 +692,26 @@ if daily_date and not selected_daily.empty:
     )
     selected_daily = selected_daily.dropna(subset=[daily_date]).sort_values(daily_date)
     st.markdown("**Daily Mean**")
-    st.line_chart(selected_daily.set_index(daily_date)[[daily_value]], height=260)
+    _daily_fig = px.line(
+        selected_daily,
+        x=daily_date,
+        y=daily_value,
+        labels={
+            daily_date: "Cairo local date",
+            daily_value: "Daily mean PM2.5 (µg/m³)",
+        },
+    )
+    _daily_fig.update_layout(height=260, template="plotly_white")
+    _daily_fig.update_traces(
+        line={"color": "#087f8c", "width": 3},
+        hovertemplate="%{x|%d %b %Y}<br>%{y:.2f} µg/m³<extra></extra>",
+    )
+    st.plotly_chart(_daily_fig, width="stretch")
+    csv_download(
+        selected_daily,
+        label="Download Daily CAMS EAC4 Series (CSV)",
+        file_name="EAQI_cams_eac4_daily.csv",
+    )
     daily_quality_fields = [
         daily_date,
         daily_value,
@@ -682,11 +763,26 @@ monthly_display = monthly_display.rename(
         "monthly_quality_status": "Quality Status",
     }
 )
-st.bar_chart(
-    monthly_display.set_index("Governorate")["Monthly Mean PM2.5 (µg/m³)"],
-    horizontal=True,
+rank_plot = monthly_display.sort_values("Monthly Mean PM2.5 (µg/m³)", ascending=True)
+fig = px.bar(
+    rank_plot,
+    x="Monthly Mean PM2.5 (µg/m³)",
+    y="Governorate",
+    orientation="h",
+    color="Monthly Mean PM2.5 (µg/m³)",
+    color_continuous_scale=["#48b6c4", "#087f8c", "#d49a32", "#d66a45"],
 )
+fig.update_layout(
+    height=760, template="plotly_white", margin={"l": 120, "r": 25, "t": 35, "b": 55}
+)
+fig.update_traces(hovertemplate="<b>%{y}</b><br>%{x:.2f} µg/m³<extra></extra>")
+st.plotly_chart(fig, width="stretch")
 st.dataframe(monthly_display, width="stretch", hide_index=True)
+csv_download(
+    monthly_display,
+    label="Download Monthly CAMS EAC4 Ranking (CSV)",
+    file_name="EAQI_cams_eac4_monthly_ranking.csv",
+)
 
 coverage_columns = [
     c
@@ -788,7 +884,24 @@ with eda_tabs[0]:
         {"Frequency": _hist_bins.values}, index=_hist_bins.index.astype(str)
     )
     st.markdown("**PM2.5 Concentration Distribution — 30 Bins**")
-    st.bar_chart(_hist_frame, height=280)
+    _hist_plot = _hist_frame.reset_index().rename(
+        columns={"index": "Concentration bin"}
+    )
+    _hist_fig = px.bar(
+        _hist_plot,
+        x="Concentration bin",
+        y="Frequency",
+        labels={"Concentration bin": "PM2.5 bin", "Frequency": "Frequency"},
+    )
+    _hist_fig.update_layout(
+        height=280, template="plotly_white", xaxis={"tickangle": -45}
+    )
+    st.plotly_chart(_hist_fig, width="stretch")
+    csv_download(
+        _hist_plot,
+        label="Download PM2.5 Distribution (CSV)",
+        file_name="EAQI_cams_eac4_pm25_distribution.csv",
+    )
     st.caption(
         "These statistics describe January 2024 only; they do not represent annual or seasonal distributions."
     )
@@ -801,9 +914,18 @@ with eda_tabs[1]:
         .sort_values("local_hour")
     )
     st.markdown("**Mean PM2.5 by Cairo Local Hour**")
-    st.line_chart(
-        _time_profile.set_index("local_hour")[["mean_pm25", "median_pm25"]], height=280
+    _time_fig = px.line(
+        _time_profile,
+        x="local_hour",
+        y=["mean_pm25", "median_pm25"],
+        labels={
+            "local_hour": "Cairo local hour",
+            "value": "PM2.5 (µg/m³)",
+            "variable": "Statistic",
+        },
     )
+    _time_fig.update_layout(height=280, template="plotly_white")
+    st.plotly_chart(_time_fig, width="stretch")
     _daily_profile = (
         eda_daily.groupby("local_date", as_index=False)
         .agg(
@@ -819,17 +941,55 @@ with eda_tabs[1]:
         _daily_profile["local_date"], errors="coerce"
     )
     st.markdown("**Daily Trend in the Governorate Mean**")
-    st.line_chart(_daily_profile.set_index("local_date")[["mean_pm25"]], height=280)
-    st.markdown("**Daily Governorate Completeness**")
-    st.area_chart(
-        _daily_profile.set_index("local_date")[["complete_governorates"]], height=180
+    _daily_profile_fig = px.line(
+        _daily_profile,
+        x="local_date",
+        y="mean_pm25",
+        labels={
+            "local_date": "Cairo local date",
+            "mean_pm25": "Daily mean PM2.5 (µg/m³)",
+        },
     )
+    _daily_profile_fig.update_layout(height=280, template="plotly_white")
+    st.plotly_chart(_daily_profile_fig, width="stretch")
+    csv_download(
+        _daily_profile,
+        label="Download Daily Temporal Profile (CSV)",
+        file_name="EAQI_cams_eac4_daily_profile.csv",
+    )
+    st.markdown("**Daily Governorate Completeness**")
+    _completeness_fig = px.area(
+        _daily_profile,
+        x="local_date",
+        y="complete_governorates",
+        labels={
+            "local_date": "Cairo local date",
+            "complete_governorates": "Complete governorates",
+        },
+    )
+    _completeness_fig.update_layout(height=180, template="plotly_white")
+    st.plotly_chart(_completeness_fig, width="stretch")
     if "local_period_code" in eda_hourly.columns:
         _period = eda_hourly.groupby("local_period_label", as_index=False).agg(
             mean_pm25=("pm25_ug_m3", "mean")
         )
         st.markdown("**Comparison of Local Eight-hour Periods**")
-        st.bar_chart(_period.set_index("local_period_label"), height=220)
+        _period_fig = px.bar(
+            _period,
+            x="local_period_label",
+            y="mean_pm25",
+            labels={
+                "local_period_label": "Local period",
+                "mean_pm25": "Mean PM2.5 (µg/m³)",
+            },
+        )
+        _period_fig.update_layout(height=220, template="plotly_white")
+        st.plotly_chart(_period_fig, width="stretch")
+        csv_download(
+            _period,
+            label="Download Period Comparison (CSV)",
+            file_name="EAQI_cams_eac4_period_comparison.csv",
+        )
 
 with eda_tabs[2]:
     st.subheader("Spatial Differences Across Governorates")
@@ -845,12 +1005,25 @@ with eda_tabs[2]:
         )
         .sort_values("mean_pm25", ascending=False)
     )
-    st.bar_chart(
-        _gov_profile.set_index("governorate_name")[["mean_pm25"]],
-        horizontal=True,
-        height=650,
+    _gov_fig = px.bar(
+        _gov_profile.sort_values("mean_pm25", ascending=True),
+        x="mean_pm25",
+        y="governorate_name",
+        orientation="h",
+        labels={"mean_pm25": "Mean PM2.5 (µg/m³)", "governorate_name": "Governorate"},
     )
+    _gov_fig.update_layout(
+        height=650,
+        template="plotly_white",
+        margin={"l": 120, "r": 25, "t": 35, "b": 55},
+    )
+    st.plotly_chart(_gov_fig, width="stretch")
     st.dataframe(_gov_profile, width="stretch", hide_index=True)
+    csv_download(
+        _gov_profile,
+        label="Download Governorate PM2.5 Profile (CSV)",
+        file_name="EAQI_cams_eac4_governorate_profile.csv",
+    )
     st.caption(
         "Governorate ranking is based on area-weighted CAMS EAC4 estimates, not ground-station observations."
     )
@@ -992,4 +1165,8 @@ st.info(
     "Exploratory analytics for this snapshot are complete. However, ML readiness remains PARTIAL: "
     "the period covers one month only, this source has no meteorological predictors, and CAMS EAC4 is a reanalysis rather than independent ground truth. "
     "Forecast data must be qualified and joined without temporal leakage before production training."
+)
+source_footer(
+    "CAMS EAC4 atmospheric reanalysis + Delta Gold verified snapshot",
+    limitation="Modeled reanalysis, not ground-station observations or regulatory measurements.",
 )

@@ -6,14 +6,37 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import plotly.express as px
 
-from ui import apply_branding
+from ui import (
+    apply_branding,
+    csv_download,
+    page_header,
+    provenance_banner,
+    reset_filters_button,
+    safe_technical_details,
+    source_footer,
+    top_metadata,
+)
 
 
 st.set_page_config(
-    page_title="Multi-Source Air Quality Analytics | EAQI", page_icon="🌍", layout="wide"
+    page_title="Multi-Source Air Quality Analytics | EAQI",
+    page_icon="🌍",
+    layout="wide",
 )
 apply_branding()
+page_header(
+    "Cross-Source Analytics",
+    "Explore exact joins and correlations across OpenAQ, weather reanalysis, CAMS EAC4, and CAMS Global.",
+    section="EXPLORATORY ANALYTICS",
+    badge="Artifacts · Correlation Only",
+    badge_type="model",
+)
+provenance_banner(
+    "MIXED-SOURCE RESEARCH · OBSERVATIONS AND MODELS ARE NOT REGULATORY MEASUREMENTS",
+    "model",
+)
 
 ROOT = Path(
     os.getenv(
@@ -44,7 +67,9 @@ REQUIRED_COLUMNS = {
 }
 
 
-@st.cache_data(ttl=600, max_entries=1, show_spinner="Loading cross-source analytics artifacts...")
+@st.cache_data(
+    ttl=600, max_entries=1, show_spinner="Loading cross-source analytics artifacts..."
+)
 def _load_artifacts(
     root_text: str, artifact_signature: tuple[tuple[str, int, int], ...]
 ):
@@ -113,16 +138,18 @@ except (FileNotFoundError, json.JSONDecodeError, OSError, ValueError) as exc:
         "Set the artifact path using EAQI_CROSS_SOURCE_ANALYTICS_DIR, "
         "then run scripts/run_cross_source_analytics.py to generate the artifacts."
     )
-    st.code(str(exc))
+    safe_technical_details("Technical details", exc)
     st.stop()
 
-st.title("Multi-Source Air Quality Analytics")
-st.caption(
-    "OpenAQ observations · Open-Meteo weather reanalysis · CAMS EAC4 · CAMS Global monthly"
-)
 st.info(
     "This page presents exploratory analysis from existing local artifacts. "
     "No new API extraction is performed by this page."
+)
+top_metadata(
+    refresh="Published local analytics artifacts",
+    timezone="UTC / Africa/Cairo",
+    coverage="Exact-timestamp joins and monthly profiles",
+    data_type="Mixed observations + modeled sources",
 )
 
 w = kpi.get("weather_reanalysis")
@@ -151,6 +178,9 @@ tabs = st.tabs(
 )
 
 with tabs[0]:
+    provenance_banner(
+        "OpenAQ observations + weather model · research relationship", "research"
+    )
     st.subheader("PM2.5 vs meteorological variables")
     if weather_join.empty:
         st.info("The OpenAQ-to-weather join artifact exists but contains no rows.")
@@ -171,10 +201,25 @@ with tabs[0]:
             ["pearson_r", "spearman_rho"]
         ].apply(pd.to_numeric, errors="coerce")
         st.dataframe(weather_corr.round(3), width="stretch", hide_index=True)
-        st.bar_chart(
-            weather_corr.set_index("weather_variable")[["pearson_r", "spearman_rho"]],
-            height=340,
+        corr_long = weather_corr.melt(
+            id_vars="weather_variable",
+            value_vars=["pearson_r", "spearman_rho"],
+            var_name="Coefficient",
+            value_name="Correlation",
         )
+        corr_long["Coefficient"] = corr_long["Coefficient"].replace(
+            {"pearson_r": "Pearson r", "spearman_rho": "Spearman rho"}
+        )
+        fig = px.bar(
+            corr_long,
+            x="weather_variable",
+            y="Correlation",
+            color="Coefficient",
+            barmode="group",
+            color_discrete_map={"Pearson r": "#087f8c", "Spearman rho": "#d49a32"},
+        )
+        fig.update_layout(height=340, template="plotly_white", yaxis_range=[-1, 1])
+        st.plotly_chart(fig, width="stretch")
 
     if not weather_join.empty:
         for column in (
@@ -187,29 +232,76 @@ with tabs[0]:
         ):
             weather_join[column] = pd.to_numeric(weather_join[column], errors="coerce")
         st.markdown("**OpenAQ PM2.5 time series**")
-        st.line_chart(weather_join.set_index("timestamp")[["pm25_ug_m3"]], height=240)
+        _pm_fig = px.line(
+            weather_join,
+            x="timestamp",
+            y="pm25_ug_m3",
+            labels={"timestamp": "UTC time", "pm25_ug_m3": "OpenAQ PM2.5 (µg/m³)"},
+            markers=True,
+        )
+        _pm_fig.update_layout(height=240, template="plotly_white")
+        st.plotly_chart(_pm_fig, width="stretch")
+        csv_download(
+            weather_join,
+            label="Download OpenAQ–Weather Join (CSV)",
+            file_name="EAQI_openaq_weather_join.csv",
+        )
         st.markdown("**Temperature and dew point (°C)**")
-        st.line_chart(
-            weather_join.set_index("timestamp")[["temperature_2m", "dew_point_2m"]],
-            height=240,
+        _temp_fig = px.line(
+            weather_join,
+            x="timestamp",
+            y=["temperature_2m", "dew_point_2m"],
+            labels={
+                "timestamp": "UTC time",
+                "value": "Temperature (°C)",
+                "variable": "Variable",
+            },
+            markers=True,
         )
+        _temp_fig.update_layout(height=240, template="plotly_white")
+        st.plotly_chart(_temp_fig, width="stretch")
         st.markdown("**Relative humidity and cloud cover (%)**")
-        st.line_chart(
-            weather_join.set_index("timestamp")[
-                ["relative_humidity_2m", "cloud_cover"]
-            ],
-            height=240,
+        _humidity_fig = px.line(
+            weather_join,
+            x="timestamp",
+            y=["relative_humidity_2m", "cloud_cover"],
+            labels={
+                "timestamp": "UTC time",
+                "value": "Percent (%)",
+                "variable": "Variable",
+            },
+            markers=True,
         )
+        _humidity_fig.update_layout(height=240, template="plotly_white")
+        st.plotly_chart(_humidity_fig, width="stretch")
         st.markdown("**Wind speed (m/s)**")
-        st.line_chart(
-            weather_join.set_index("timestamp")[["wind_speed_10m"]], height=200
+        _wind_fig = px.line(
+            weather_join,
+            x="timestamp",
+            y="wind_speed_10m",
+            labels={"timestamp": "UTC time", "wind_speed_10m": "Wind speed (m/s)"},
+            markers=True,
         )
+        _wind_fig.update_layout(height=200, template="plotly_white")
+        st.plotly_chart(_wind_fig, width="stretch")
         scatter_rows = weather_join.dropna(subset=["temperature_2m", "pm25_ug_m3"])
         if not scatter_rows.empty:
             st.markdown("**PM2.5 vs temperature**")
-            st.scatter_chart(
-                scatter_rows, x="temperature_2m", y="pm25_ug_m3", height=300
+            _scatter_fig = px.scatter(
+                scatter_rows,
+                x="temperature_2m",
+                y="pm25_ug_m3",
+                labels={
+                    "temperature_2m": "Temperature (°C)",
+                    "pm25_ug_m3": "OpenAQ PM2.5 (µg/m³)",
+                },
             )
+            _scatter_fig.update_layout(height=300, template="plotly_white")
+            _scatter_fig.update_traces(
+                marker={"color": "#087f8c"},
+                hovertemplate="Temperature %{x:.1f} °C<br>PM2.5 %{y:.2f} µg/m³<extra></extra>",
+            )
+            st.plotly_chart(_scatter_fig, width="stretch")
     st.info(
         "The station is "
         + _metric(w.get("station_to_weather_grid_distance_km"), 2, " km")
@@ -218,6 +310,9 @@ with tabs[0]:
     )
 
 with tabs[1]:
+    provenance_banner(
+        "OpenAQ observations + CAMS EAC4 reanalysis · correlation only", "research"
+    )
     st.subheader("Cairo OpenAQ sensor vs governorate-area CAMS EAC4")
     if cams_join.empty:
         st.info("The CAMS EAC4-to-OpenAQ join artifact contains no rows.")
@@ -239,19 +334,35 @@ with tabs[1]:
             subset=["valid_time_utc", "openaq_pm25_ug_m3", "pm25_ug_m3"]
         )
         if not cams_join.empty:
-            st.line_chart(
-                cams_join.set_index("valid_time_utc")[
-                    ["openaq_pm25_ug_m3", "pm25_ug_m3"]
-                ],
-                height=360,
+            _cams_line = px.line(
+                cams_join,
+                x="valid_time_utc",
+                y=["openaq_pm25_ug_m3", "pm25_ug_m3"],
+                labels={
+                    "valid_time_utc": "UTC time",
+                    "value": "PM2.5 (µg/m³)",
+                    "variable": "Source",
+                },
             )
-            st.scatter_chart(
+            _cams_line.update_layout(height=360, template="plotly_white")
+            st.plotly_chart(_cams_line, width="stretch")
+            _cams_scatter = px.scatter(
                 cams_join,
                 x="openaq_pm25_ug_m3",
                 y="pm25_ug_m3",
-                height=320,
+                labels={
+                    "openaq_pm25_ug_m3": "OpenAQ PM2.5 (µg/m³)",
+                    "pm25_ug_m3": "CAMS EAC4 PM2.5 (µg/m³)",
+                },
             )
+            _cams_scatter.update_layout(height=320, template="plotly_white")
+            st.plotly_chart(_cams_scatter, width="stretch")
             st.dataframe(cams_join.head(100), width="stretch", hide_index=True)
+            csv_download(
+                cams_join.head(100),
+                label="Download CAMS–OpenAQ Comparison (CSV)",
+                file_name="EAQI_cams_openaq_comparison.csv",
+            )
         else:
             st.info(
                 "No valid numeric time pairs are available for the CAMS EAC4 charts."
@@ -262,6 +373,9 @@ with tabs[1]:
     )
 
 with tabs[2]:
+    provenance_banner(
+        "CAMS Global monthly research series · separate from CAMS EAC4", "research"
+    )
     st.subheader("CAMS Global monthly coverage")
     st.write(
         {
@@ -288,6 +402,10 @@ with tabs[2]:
             selected_governorate = st.selectbox(
                 "Governorate", options, key="global_gov"
             )
+            reset_filters_button(
+                {"global_gov": options[0]},
+                key="reset_global_governorate",
+            )
             selected = (
                 cams_global.loc[
                     cams_global["name_en"].astype(str) == selected_governorate
@@ -304,11 +422,29 @@ with tabs[2]:
                     "No valid monthly values are available for the selected governorate."
                 )
             else:
-                st.line_chart(
-                    selected.set_index("month_start_date")[["average_value"]],
-                    height=320,
+                fig = px.line(
+                    selected,
+                    x="month_start_date",
+                    y="average_value",
+                    markers=True,
                 )
+                fig.update_layout(
+                    height=320,
+                    template="plotly_white",
+                    xaxis_title="Month",
+                    yaxis_title="CAMS Global PM2.5 (µg/m³)",
+                )
+                fig.update_traces(
+                    line={"color": "#087f8c", "width": 3},
+                    hovertemplate="%{x|%b %Y}<br>%{y:.2f} µg/m³<extra></extra>",
+                )
+                st.plotly_chart(fig, width="stretch")
                 st.dataframe(selected, width="stretch", hide_index=True)
+                csv_download(
+                    selected,
+                    label="Download CAMS Global Monthly Series (CSV)",
+                    file_name=f"EAQI_cams_global_{selected_governorate}.csv",
+                )
     st.caption(
         "CAMS Global monthly is a separate product from CAMS EAC4; the current data periods do not overlap."
     )
@@ -334,3 +470,7 @@ with tabs[3]:
             "cams_eac4_vs_openaq": c,
         }
     )
+source_footer(
+    "OpenAQ observations + Open-Meteo + CAMS EAC4/CAMS Global artifacts",
+    limitation="Correlation and exact joins do not establish causality; modeled sources are not ground observations.",
+)

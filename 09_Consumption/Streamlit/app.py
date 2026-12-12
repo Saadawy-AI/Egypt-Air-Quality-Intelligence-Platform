@@ -5,8 +5,16 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import plotly.express as px
 
-from ui import apply_branding
+from ui import (
+    apply_branding,
+    csv_download,
+    page_header,
+    safe_technical_details,
+    source_footer,
+    top_metadata,
+)
 
 
 logger = logging.getLogger("EAQIGovernorateRanking")
@@ -85,15 +93,17 @@ def load_snapshot(path_text: str, modified_ns: int):
 
 
 st.set_page_config(
-    page_title="Governorate PM2.5 Ranking | EAQI",
-    page_icon="🌍",
+    page_title="Egypt Overview | EAQI",
+    page_icon=":material/dashboard:",
     layout="wide",
 )
 apply_branding()
-
-st.title("Egypt Governorate Pollution Ranking")
-st.caption(
-    "Governorate ranking by average PM2.5 concentration across the latest complete 12-month period."
+page_header(
+    "Egypt Overview",
+    "Executive PM2.5 ranking across the latest complete 12-month publication window.",
+    section="NATIONAL AIR QUALITY INTELLIGENCE",
+    badge="Validated Publication",
+    badge_type="validated",
 )
 
 try:
@@ -108,7 +118,7 @@ except Exception as exc:
         "The analytics dashboard is sourced from Delta Lake through Databricks; "
         "no PostgreSQL OLAP reads are performed."
     )
-    st.code(str(exc))
+    safe_technical_details("Technical details", exc)
     st.stop()
 
 period_start = snapshot.get("period_start", "—")
@@ -125,7 +135,19 @@ if not generated_at and snapshot.get("generated_at_utc"):
         .isoformat()
     )
 if generated_at:
-    st.caption(f"Latest approved publication (Cairo time): {generated_at}")
+    refresh_label = str(generated_at)
+else:
+    refresh_label = "Not recorded"
+top_metadata(
+    refresh=refresh_label,
+    timezone="Africa/Cairo",
+    coverage="27 governorates · 12 complete months",
+    data_type="CAMS Global modeled PM2.5",
+)
+st.caption(
+    "National mean is unweighted across governorates. These values are model-derived, "
+    "not ground-station observations or regulatory measurements."
+)
 
 top = ranking.iloc[0]
 bottom = ranking.iloc[-1]
@@ -145,9 +167,34 @@ col3.metric(
 )
 
 st.subheader("Governorate Ranking — Highest to Lowest PM2.5")
-chart = ranking[["name_en", "pm25_average_12m_ugm3"]].copy()
-chart = chart.set_index("name_en")
-st.bar_chart(chart, horizontal=True)
+chart = ranking.sort_values("pm25_average_12m_ugm3", ascending=True).copy()
+fig = px.bar(
+    chart,
+    x="pm25_average_12m_ugm3",
+    y="name_en",
+    orientation="h",
+    text=chart["pm25_average_12m_ugm3"].round(2),
+    color="pm25_average_12m_ugm3",
+    color_continuous_scale=["#48b6c4", "#087f8c", "#e7b64a", "#d95f59"],
+    labels={
+        "pm25_average_12m_ugm3": "12-month mean PM2.5 (µg/m³)",
+        "name_en": "Governorate",
+    },
+    title="Average PM2.5 by Egyptian Governorate",
+)
+fig.update_layout(
+    height=760,
+    template="plotly_white",
+    coloraxis_showscale=True,
+    coloraxis_colorbar={"title": "µg/m³"},
+    margin={"l": 120, "r": 25, "t": 65, "b": 55},
+)
+fig.update_traces(
+    texttemplate="%{text:.2f}",
+    textposition="outside",
+    hovertemplate="<b>%{y}</b><br>%{x:.2f} µg/m³<extra></extra>",
+)
+st.plotly_chart(fig, width="stretch")
 
 display = ranking.rename(
     columns={
@@ -175,6 +222,25 @@ st.dataframe(
     width="stretch",
     hide_index=True,
 )
+csv_download(
+    display[
+        [
+            "Rank",
+            "Governorate Code",
+            "Governorate",
+            "12-Month Mean PM2.5 (µg/m³)",
+            "Temporal Coverage (%)",
+            "Months Present",
+            "Minimum Monthly Spatial Coverage (%)",
+        ]
+    ],
+    label="Download Governorate Ranking (CSV)",
+    file_name="EAQI_governorate_pm25_ranking.csv",
+)
+st.warning(
+    "Model-output disclaimer: PM2.5 values are atmospheric-model estimates and may not represent "
+    "ground monitoring conditions. They must not be used as regulatory observations or health alerts."
+)
 
 source = snapshot.get("source") or {}
 st.caption(
@@ -187,4 +253,8 @@ st.caption(
     "Publication source: Delta Gold / Unity Catalog. Transformations and Star Schema construction "
     "and ranking are implemented in Databricks with PySpark. This page presents the monthly ranking; "
     "the AQI Monitoring page presents hourly status and forecasts. ML features are not enabled here."
+)
+source_footer(
+    "Open-Meteo / CAMS Global via Delta Gold / Unity Catalog",
+    limitation="Modeled PM2.5 estimates; not ground-station or regulatory observations.",
 )

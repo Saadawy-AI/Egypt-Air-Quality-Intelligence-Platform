@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import psycopg
 import streamlit as st
+import plotly.express as px
 from psycopg.conninfo import make_conninfo
 
 from monitoring.oltp_repository import (
@@ -33,7 +34,7 @@ from monitoring.oltp_repository import (
     suppress_alert,
     update_preferences,
 )
-from ui import apply_branding
+from ui import apply_branding, reset_filters_button
 
 TZ = ZoneInfo(os.getenv("PROJECT_TIMEZONE", "Africa/Cairo"))
 FRESHNESS_MINUTES = int(os.getenv("OLTP_SERVICE_FRESHNESS_MINUTES", "5"))
@@ -229,7 +230,15 @@ with tabs[0]:
     with left:
         st.markdown("**Service status distribution**")
         if not status_counts.empty:
-            st.bar_chart(status_counts.set_index("Status"), horizontal=True)
+            status_fig = px.bar(
+                status_counts,
+                x="Services",
+                y="Status",
+                orientation="h",
+                labels={"Services": "Services", "Status": "Status"},
+            )
+            status_fig.update_layout(height=280, template="plotly_white")
+            st.plotly_chart(status_fig, width="stretch")
         else:
             st.info("No enabled services are registered.")
     with right:
@@ -272,13 +281,32 @@ with tabs[0]:
 with tabs[1]:
     st.subheader("Service inventory and telemetry")
     c1, c2, c3 = st.columns([2, 1.4, 1])
+    st.session_state.setdefault("operations_service_search", "")
+    st.session_state.setdefault("operations_service_category", "All")
+    st.session_state.setdefault("operations_include_disabled", False)
     with c1:
-        search = st.text_input("Search services", placeholder="Name or service code")
+        search = st.text_input(
+            "Search services",
+            placeholder="Name or service code",
+            key="operations_service_search",
+        )
     categories = sorted({row["service_category"] for row in all_services})
     with c2:
-        category = st.selectbox("Category", ["All"] + categories)
+        category = st.selectbox(
+            "Category", ["All"] + categories, key="operations_service_category"
+        )
     with c3:
-        include_disabled = st.toggle("Include disabled", value=False)
+        include_disabled = st.toggle(
+            "Include disabled", value=False, key="operations_include_disabled"
+        )
+    reset_filters_button(
+        {
+            "operations_service_search": "",
+            "operations_service_category": "All",
+            "operations_include_disabled": False,
+        },
+        key="reset_operations_service_filters",
+    )
     filtered_services = read_db(
         fetch_services,
         search=search,
@@ -327,13 +355,23 @@ with tabs[1]:
             with h1:
                 st.markdown("**CPU utilization**")
                 if cpu.notna().any():
-                    st.line_chart(cpu.dropna(), y_label="CPU %")
+                    cpu_frame = cpu.dropna().rename("CPU %").reset_index()
+                    cpu_fig = px.line(
+                        cpu_frame, x="observed_at", y="CPU %", markers=True
+                    )
+                    cpu_fig.update_layout(height=260, template="plotly_white")
+                    st.plotly_chart(cpu_fig, width="stretch")
                 else:
                     st.info("CPU samples are not available for this service.")
             with h2:
                 st.markdown("**Memory usage**")
                 if memory.notna().any():
-                    st.line_chart(memory.dropna(), y_label="GB")
+                    memory_frame = memory.dropna().rename("Memory (GB)").reset_index()
+                    memory_fig = px.line(
+                        memory_frame, x="observed_at", y="Memory (GB)", markers=True
+                    )
+                    memory_fig.update_layout(height=260, template="plotly_white")
+                    st.plotly_chart(memory_fig, width="stretch")
                 else:
                     st.info("Memory samples are not available for this service.")
             with st.expander("Raw service event history"):

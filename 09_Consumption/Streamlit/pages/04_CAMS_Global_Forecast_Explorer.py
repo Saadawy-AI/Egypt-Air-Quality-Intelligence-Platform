@@ -8,8 +8,18 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import plotly.express as px
 
-from ui import apply_branding
+from ui import (
+    apply_branding,
+    csv_download,
+    page_header,
+    provenance_banner,
+    reset_filters_button,
+    safe_technical_details,
+    source_footer,
+    top_metadata,
+)
 
 
 # Load this helper from its exact sibling path under a unique module name.
@@ -97,12 +107,14 @@ st.set_page_config(
     layout="wide",
 )
 apply_branding()
-
-st.title("CAMS Global Forecast Explorer")
-st.caption(
-    "Explore research models that emulate CAMS outputs at governorate level, "
-    "using archived forecast-vintage samples from the research cohort."
+page_header(
+    "CAMS Model Research Explorer",
+    "Explore archived CAMS-vintage research models and their +48h governorate predictions.",
+    section="MODEL RESEARCH",
+    badge="Research Only",
+    badge_type="research",
 )
+provenance_banner("RESEARCH ONLY · NOT APPROVED · NOT FOR OPERATIONAL USE", "research")
 
 st.info(
     "RESEARCH ONLY — these are not operational forecasts or air-quality alerts. "
@@ -130,7 +142,7 @@ try:
     )
 except Exception as exc:
     st.error("Unable to load the research model bundle or pass its integrity checks.")
-    st.code(str(exc))
+    safe_technical_details("Technical details", exc)
     st.stop()
 
 st.success(
@@ -141,6 +153,12 @@ st.caption(
     "Data source: CAMS Global Atmospheric Composition Forecasts | "
     "Period: 10–17 November 2026 | Initialization cycles: 00 and 12 UTC | "
     "Spatial coverage: 26 of 27 governorates; Damietta is excluded because no grid-cell center falls within its boundary."
+)
+top_metadata(
+    refresh="Archived research cohort",
+    timezone="UTC / Africa/Cairo",
+    coverage="26 governorates · 10–17 Nov 2026",
+    data_type="Research ML model vs persistence",
 )
 
 # This page deliberately browses archived forecast vintages; it does not call a live API.
@@ -160,11 +178,18 @@ with left:
         "CAMS Initialization Time",
         cycle_options,
         format_func=lambda value: cycle_labels[value],
+        key="cams_cycle",
     )
 cycle_cases = cases[cases["init_time_utc"] == selected_cycle].copy()
 governorates = sorted(cycle_cases["governorate"].astype(str).unique().tolist())
 with middle:
-    selected_governorate = st.selectbox("Governorate", governorates)
+    selected_governorate = st.selectbox(
+        "Governorate", governorates, key="cams_governorate"
+    )
+reset_filters_button(
+    {"cams_cycle": cycle_options[0], "cams_governorate": governorates[0]},
+    key="reset_cams_forecast_filters",
+)
 selected = cycle_cases[cycle_cases["governorate"] == selected_governorate].iloc[0]
 
 target_time = selected_cycle + pd.Timedelta(hours=48)
@@ -246,6 +271,11 @@ st.dataframe(
     width="stretch",
     hide_index=True,
 )
+csv_download(
+    display_metrics,
+    label="Download Held-Out Test Metrics (CSV)",
+    file_name="EAQI_cams_research_test_metrics.csv",
+)
 
 st.divider()
 st.subheader("Held-out Test Error by Governorate")
@@ -259,6 +289,10 @@ for pollutant, label in [("PM25", "PM2.5"), ("PM10", "PM10")]:
         [24, 48],
         index=1,
         key=f"analysis_horizon_{pollutant}",
+    )
+    reset_filters_button(
+        {f"analysis_horizon_{pollutant}": 48},
+        key=f"reset_cams_horizon_{pollutant}",
     )
     horizon_rows = pollutant_rows[pollutant_rows["horizon_hours"] == horizon].copy()
     horizon_rows["ML absolute error"] = (
@@ -278,7 +312,29 @@ for pollutant, label in [("PM25", "PM2.5"), ("PM10", "PM10")]:
     st.markdown(
         f"**{label} — +{horizon}h: Mean Absolute Error by Governorate (µg/m³)**"
     )
-    st.bar_chart(governorate_errors, height=320)
+    error_frame = governorate_errors.reset_index().melt(
+        id_vars="governorate",
+        var_name="Method",
+        value_name="Mean Absolute Error (µg/m³)",
+    )
+    fig = px.bar(
+        error_frame,
+        x="Mean Absolute Error (µg/m³)",
+        y="governorate",
+        color="Method",
+        barmode="group",
+        orientation="h",
+        color_discrete_map={
+            "ML absolute error": "#087f8c",
+            "Persistence absolute error": "#d49a32",
+        },
+    )
+    fig.update_layout(
+        height=620,
+        template="plotly_white",
+        margin={"l": 120, "r": 25, "t": 35, "b": 55},
+    )
+    st.plotly_chart(fig, width="stretch")
     st.dataframe(governorate_errors.round(2), width="stretch")
 
 st.divider()
@@ -342,10 +398,8 @@ try:
         "and the targets are CAMS outputs rather than independent station measurements."
     )
 except Exception as exc:
-    st.info(
-        "Unable to load the CAMS extension results or pass their integrity checks."
-    )
-    st.code(str(exc))
+    st.info("Unable to load the CAMS extension results or pass their integrity checks.")
+    safe_technical_details("Technical details", exc)
 
 st.markdown(
     """
@@ -359,4 +413,8 @@ st.markdown(
     - The model does not calculate AQI or issue health categories or alerts.
     - There is no Model Registry or Delta Gold deployment and no scheduled inference.
     """
+)
+source_footer(
+    "CAMS Global archived forecast vintages + verified research artifacts",
+    limitation="Research emulation only; not operational, not station-validated, and not approved for health decisions.",
 )

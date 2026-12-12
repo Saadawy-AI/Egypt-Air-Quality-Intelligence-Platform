@@ -35,9 +35,10 @@ def test_air_quality_client_pins_global_cams_domain(monkeypatch):
 
     assert captured["domains"] == "cams_global"
     assert captured["past_days"] == 1
-    assert (
-        captured["forecast_days"] == 3
-    )  # 72-hour request covers the 48-hour product horizon with a buffer.
+    from ingestion.config.settings import settings
+
+    assert captured["forecast_days"] == settings.OPEN_METEO_FORECAST_DAYS
+    assert captured["forecast_days"] >= 3  # Covers the 48-hour AQI consumer contract.
     assert "us_aqi" in captured["hourly"].split(",")
     assert "us_aqi_pm2_5" in captured["hourly"].split(",")
 
@@ -103,6 +104,8 @@ def test_open_meteo_clients_request_utc_event_time(monkeypatch):
         def json(self):
             return {"timezone": "UTC", "utc_offset_seconds": 0, "hourly": {"time": []}}
 
+    from ingestion.config.settings import settings
+
     for client_class, method_name in (
         (OpenMeteoAirQualityClient, "get_governorate_data"),
         (OpenMeteoWeatherClient, "get_governorate_weather"),
@@ -118,9 +121,8 @@ def test_open_meteo_clients_request_utc_event_time(monkeypatch):
         getattr(client, method_name)("Cairo")
         client.close()
         assert captured["timezone"] == "UTC"
-        assert (
-            captured["forecast_days"] == 3
-        )  # 72-hour request covers the 48-hour product horizon with a buffer.
+        assert captured["forecast_days"] == settings.OPEN_METEO_FORECAST_DAYS
+        assert captured["forecast_days"] >= 3  # Covers the 48-hour consumer horizon.
 
 
 @pytest.mark.parametrize(

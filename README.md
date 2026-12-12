@@ -1,12 +1,20 @@
 <!-- Project identity -->
 <p align="center">
-  <img src="docs/assets/eaqi-mark.svg" alt="Egypt Air Quality Intelligence logo" width="132">
+  <img src="docs/assets/eaqi-banner.svg" alt="Egypt Air Quality Intelligence — Air-quality data engineering platform for Egypt" width="100%">
+</p>
+<p align="center">
+  <img src="docs/assets/eaqi-mark.svg" alt="EAQI mark" width="76">
 </p>
 
 <h1 align="center">Egypt Air Quality Intelligence</h1>
 <p align="center"><strong>EAQI · End-to-end air-quality data engineering for Egypt</strong></p>
 <p align="center">
   Ingest · Stream · Process · Govern · Analyze · Monitor
+</p>
+<p align="center">
+  <a href="https://egypt-air-quality-intelligence-platform-kzg4nyxhvzpkcgmgjqpzvg.streamlit.app/"><strong>Launch the live dashboard ↗</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/PROJECT_MAP.md">Explore the architecture</a>
 </p>
 
 <p align="center">
@@ -24,6 +32,7 @@
   <img src="https://img.shields.io/badge/Kafka-Azure_Event_Hubs-231F20?logo=apachekafka&logoColor=white" alt="Kafka and Event Hubs">
   <img src="https://img.shields.io/badge/Azure-Databricks-0078D4?logo=databricks&logoColor=white" alt="Azure Databricks">
   <img src="https://img.shields.io/badge/Delta_Lake-Lakehouse-00A36C" alt="Delta Lake">
+  <img src="https://img.shields.io/badge/CatBoost-Research_Inference-FFCC00?logo=catboost&logoColor=black" alt="CatBoost research inference">
   <img src="https://img.shields.io/badge/Streamlit-Dashboards-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white" alt="Docker Compose">
 </p>
@@ -108,14 +117,15 @@ The main analytics interface is split into focused pages:
 
 | Page | Purpose |
 |---|---|
-| [Live AQI Monitoring](09_Consumption/Streamlit/pages/01_Live_AQI_Monitoring.py) | Current and near-term AQI monitoring across governorates. |
-| [Five-Day AI Air Quality Forecast](09_Consumption/Streamlit/pages/02_Five_Day_AI_Air_Quality_Forecast.py) | Research-only five-day PM2.5 / PM10 experiment. |
-| [Published AI Air Quality Forecast](09_Consumption/Streamlit/pages/03_Published_AI_Air_Quality_Forecast.py) | Approved forecast snapshot consumer; requires release approval. |
-| [CAMS Global Forecast Explorer](09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Explorer.py) | CAMS Global forecast exploration. |
-| [Historical CAMS EAC4 Analysis](09_Consumption/Streamlit/pages/05_Historical_CAMS_EAC4_Analysis.py) | Historical reanalysis analytics. |
-| [Multi-Source Air Quality Analytics](09_Consumption/Streamlit/pages/06_Multi_Source_Air_Quality_Analytics.py) | Cross-source analytics and comparisons. |
-| [Seasonal Air Quality Trends](09_Consumption/Streamlit/pages/07_Seasonal_Air_Quality_Trends.py) | Seasonal and temporal patterns. |
-| [Platform Operations Center](09_Consumption/Streamlit/pages/03_Platform_Operations.py) | Platform health, services, alerts, notifications, and audit visibility. |
+| [AQI Snapshot & Hourly Outlook](09_Consumption/Streamlit/pages/01_Live_AQI_Monitoring.py) | Validated governorate-level US AQI snapshot, pollutant sub-indices, and hourly outlook. |
+| [Experimental Five-Day PM2.5/PM10](09_Consumption/Streamlit/pages/02_Five_Day_AI_Air_Quality_Forecast.py) | Research-only five-day concentration experiment; not operationally approved. |
+| [Approved Five-Day Forecast](09_Consumption/Streamlit/pages/03_Published_AI_Air_Quality_Forecast.py) | Displays only a separately validated and release-approved Forecast Gold snapshot. |
+| [CAMS Model Research Explorer](09_Consumption/Streamlit/pages/04_CAMS_Global_Forecast_Explorer.py) | Archived CAMS forecast-vintage research models and held-out comparisons. |
+| [Historical CAMS EAC4](09_Consumption/Streamlit/pages/05_Historical_CAMS_EAC4_Analysis.py) | Historical reanalysis, seasonal profiles, and monthly analytics. |
+| [Cross-Source Analytics](09_Consumption/Streamlit/pages/06_Multi_Source_Air_Quality_Analytics.py) | Exploratory comparisons across station and atmospheric-model sources. |
+| [Seasonal PM2.5 Trends](09_Consumption/Streamlit/pages/07_Seasonal_Air_Quality_Trends.py) | Seasonal and temporal patterns from versioned CAMS EAC4 extracts. |
+
+The **Platform Operations Center** is a separate local application on port `18502`, not a page in the public analytics app on port `18501`. It uses private PostgreSQL and Airflow services and is intentionally excluded from Streamlit Community Cloud.
 
 ### Streamlit Community Cloud deployment
 
@@ -128,9 +138,9 @@ The Community Cloud deployment uses `streamlit_cloud/app.py` as its entrypoint a
 | Main file | streamlit_cloud/app.py |
 | Dependencies | streamlit_cloud/requirements.txt |
 | Python version | 3.13 |
-| Public URL | https://egypt-air-quality-intelligence-platform.streamlit.app |
+| Public URL | https://egypt-air-quality-intelligence-platform-kzg4nyxhvzpkcgmgjqpzvg.streamlit.app/ |
 
-The hosted app includes the same governorate ranking landing view and seven pages: Live AQI Monitoring, Five-Day AI Air Quality Forecast, Published AI Forecast, CAMS Global Forecast Explorer, Historical CAMS EAC4 Analysis, Multi-Source Analytics, and Seasonal Air Quality Trends. The separate Platform Operations dashboard is excluded because it runs locally on port 18502 and requires private PostgreSQL/Airflow services. Cloud pages use versioned data and research artifacts stored in the repository; Community Cloud does not start the local Docker/Airflow/Databricks services. For the current app instance created with Python 3.14.11, select Python 3.13 by deleting and redeploying only the Streamlit app instance while reusing the same repository, branch, entrypoint, public URL, and sharing settings. See `streamlit_cloud/README.md` for the exact procedure and the resource optimizations.
+The hosted app uses the same governorate-ranking landing view and seven canonical analytics pages listed above. The separate Platform Operations dashboard is excluded because it runs locally on port 18502 and requires private PostgreSQL/Airflow services. Cloud pages use versioned snapshots and research artifacts committed to the repository; Community Cloud does not start local Docker, Airflow, PostgreSQL, Spark, Kafka, or Databricks services. The Cloud runtime is configured for Python 3.13; see `streamlit_cloud/README.md` for deployment settings, dependency rationale, and the page/runtime boundaries.
 
 ## ⚙️ Airflow orchestration
 
@@ -259,12 +269,12 @@ python -m pytest tests/unit/airflow tests/unit/ingestion -q
 
 **Latest local verification (12 December 2026):**
 
-- 367 tests passed; 9 skipped in the Airflow and ingestion regression suites.
-- Airflow DAG discovery completed without import errors.
-- The manual platform-health run passed all 9 health checks.
-- Docker Compose configuration validation passed.
+- Full pytest suite: **743 passed, 14 skipped**.
+- Repository-wide Ruff lint: **passed**.
+- Ruff formatting check on the updated Streamlit modules: **passed**.
+- The skips are environment-gated Spark/PostgreSQL integration checks and research-artifact tests that require separately provisioned local datasets.
 
-These are local validation results for the workstation revision. They do not imply that every future run or the latest GitHub Actions workflow is green; use the live workflow badges above for CI status.
+The workstation suite is a local result, not a substitute for the hosted GitHub Actions matrix. CI separately exercises Python 3.11 and 3.12, the Spark runtime, PostgreSQL bootstrap/migrations, LFS-backed research artifacts, Docker images, and Compose validation. Use the live badges above for the current remote status.
 
 ## 🔐 Security, operations, and model guardrails
 

@@ -9,3 +9,10 @@ font = "sans serif"
 [client]
 toolbarMode = "minimal"
 showErrorDetails = false
+
+[server]
+runOnSave = false
+enableCORS = true
+
+[browser]
+gatherUsageStats = false

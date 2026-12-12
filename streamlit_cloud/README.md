@@ -12,20 +12,20 @@ This deployment runs the **same original Streamlit application and page implemen
 - Secrets: none required for the read-only dashboard
 - Public access: `This app is public and searchable`
 
-**Important for the already-created app:** Community Cloud cannot change the Python version of an existing deployment in place. The current instance reports Python 3.14.11. To move it to Python 3.13, record the app URL and settings, delete only the Streamlit app instance, then redeploy the same repository, branch, entrypoint, and custom subdomain with Python 3.13 selected in Advanced settings. Do not delete or modify the GitHub repository.
+**Python version note:** Community Cloud does not let an existing app change its Python runtime in place. The deployment was initially created with Python 3.14.11; if the app settings still show that version, record the app URL/settings, delete only the Streamlit app instance, and redeploy the same repository, branch, entrypoint, and custom subdomain with Python 3.13 selected in Advanced settings. Do not delete or modify the GitHub repository.
 
 ## Dashboard contents and navigation
 
 The main landing view and seven pages match the local port 18501 dashboard. The Cloud entrypoint uses `st.navigation` with explicit labels that mirror Streamlit's local `Analysis_Dashboard.py` and `pages/` filenames. This prevents the hosted root page from appearing as the generic `app` item and keeps the page order and labels consistent:
 
-- Analysis Dashboard (Governorate PM2.5 Ranking)
-- Live AQI Monitoring
-- Five Day AI Air Quality Forecast
-- Published AI Air Quality Forecast
-- CAMS Global Forecast Explorer
-- Historical CAMS EAC4 Analysis
-- Multi Source Air Quality Analytics
-- Seasonal Air Quality Trends
+- Egypt Overview
+- AQI Snapshot & Hourly Outlook
+- Approved Five-Day Forecast
+- Experimental Five-Day PM2.5/PM10
+- CAMS Model Research Explorer
+- Historical CAMS EAC4
+- Cross-Source Analytics
+- Seasonal PM2.5 Trends
 
 The separate Platform Operations dashboard is intentionally excluded. Locally, it runs in its own container on port 18502 and depends on private PostgreSQL/Airflow services; it is not part of the port 18501 application.
 
@@ -39,6 +39,6 @@ The Five-Day AI Air Quality Forecast and CAMS Global Forecast Explorer retain th
 
 ## Resource-conscious runtime
 
-The Streamlit Cloud dependency set contains only libraries imported by the deployed dashboard and its saved sklearn pipelines. CatBoost is intentionally excluded: the public dashboard reads the pre-published five-day forecast and the CAMS Global Explorer loads sklearn pipelines, so CatBoost is not needed at runtime. Uvicorn is pinned to 0.56.0 to keep the async server runtime compatible with the resolved WebSockets 17.x dependency.
+The Cloud dependency set is intentionally smaller than the full training environment, but it includes every library needed to deserialize the published artifacts. `catboost==1.2.8` is required by three CatBoostRegressor pipelines in the archived CAMS Global research cohort; the PM2.5 +48h pipeline uses ExtraTrees. Although the dashboard performs inference only, `joblib.load()` still needs the estimator package that was used to serialize each pipeline. Streamlit, pandas, NumPy, joblib, CatBoost, and scikit-learn are pinned to a tested compatibility set. Uvicorn is pinned to 0.56.0 to keep the async server runtime compatible with the resolved WebSockets 17.x dependency.
 
 The 2024–2025 CAMS EAC4 research map is loaded once into a shared read-only cache, using only the required CSV columns. Seasonal daily profiles, national summaries, and coverage metrics are cached by source file version so widget interactions do not repeat the expensive group-by work. Cache entry limits prevent older source versions from accumulating in memory.
