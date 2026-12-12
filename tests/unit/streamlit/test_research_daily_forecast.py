@@ -107,6 +107,27 @@ def test_sha256_is_stable_across_text_line_endings(tmp_path: Path):
     assert sha256_file(crlf_path) == expected
 
 
+def test_loads_forecast_bundle_after_linux_lf_checkout(tmp_path: Path):
+    daily_path = make_bundle(tmp_path)
+    manifest_path = daily_path.with_name("run_manifest.json")
+    period_path = daily_path.with_name(
+        "current_eaqi_period_pm25_pm10_5day_predictions.csv"
+    )
+
+    for path in (daily_path, manifest_path, period_path):
+        payload = path.read_bytes()
+        path.write_bytes(
+            payload.replace(bytes([13, 10]), bytes([10])).replace(
+                bytes([13]), bytes([10])
+            )
+        )
+
+    daily, _ = load_daily_research_forecast(daily_path)
+    periods, _ = load_period_research_forecast(period_path, daily_path)
+    assert len(daily) == 130
+    assert len(periods) == 780
+
+
 def test_loads_complete_26_governorate_five_day_product(tmp_path: Path):
     frame, manifest = load_daily_research_forecast(make_bundle(tmp_path))
     assert len(frame) == 130
