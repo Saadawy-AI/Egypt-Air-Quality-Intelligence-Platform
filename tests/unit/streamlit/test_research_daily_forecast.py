@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -13,6 +14,7 @@ sys.path.insert(0, str(ROOT / "09_Consumption" / "Streamlit"))
 from research_daily_forecast import (  # noqa: E402
     load_daily_research_forecast,
     load_period_research_forecast,
+    sha256_file,
 )
 
 
@@ -53,9 +55,7 @@ def make_bundle(tmp_path: Path) -> Path:
     }
     manifest_path = tmp_path / "run_manifest.json"
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-    import hashlib
-
-    digest = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    digest = sha256_file(manifest_path)
     manifest_path.with_name("run_manifest.sha256").write_text(digest, encoding="utf-8")
     period_rows = []
     for code in range(1, 27):
@@ -88,11 +88,23 @@ def make_bundle(tmp_path: Path) -> Path:
                     )
     period_path = tmp_path / "current_eaqi_period_pm25_pm10_5day_predictions.csv"
     pd.DataFrame(period_rows).to_csv(period_path, index=False)
-    period_digest = hashlib.sha256(period_path.read_bytes()).hexdigest()
+    period_digest = sha256_file(period_path)
     period_path.with_suffix(period_path.suffix + ".sha256").write_text(
         f"{period_digest}  {period_path.name}\\n", encoding="ascii"
     )
     return csv_path
+
+
+def test_sha256_is_stable_across_text_line_endings(tmp_path: Path):
+    lf_path = tmp_path / "manifest_lf.json"
+    crlf_path = tmp_path / "manifest_crlf.json"
+    payload = b'{"first": 1}' + bytes([10]) + b'{"second": 2}' + bytes([10])
+    lf_path.write_bytes(payload)
+    crlf_path.write_bytes(payload.replace(bytes([10]), bytes([13, 10])))
+
+    expected = hashlib.sha256(payload).hexdigest()
+    assert sha256_file(lf_path) == expected
+    assert sha256_file(crlf_path) == expected
 
 
 def test_loads_complete_26_governorate_five_day_product(tmp_path: Path):
@@ -154,10 +166,8 @@ def test_rejects_incomplete_period_grid(tmp_path: Path):
     period_path = tmp_path / "current_eaqi_period_pm25_pm10_5day_predictions.csv"
     frame = pd.read_csv(period_path)
     frame.iloc[:-1].to_csv(period_path, index=False)
-    import hashlib
-
     period_path.with_suffix(period_path.suffix + ".sha256").write_text(
-        hashlib.sha256(period_path.read_bytes()).hexdigest(), encoding="ascii"
+        sha256_file(period_path), encoding="ascii"
     )
     with pytest.raises(ValueError, match="780 unique"):
         load_period_research_forecast(period_path, daily_path)
@@ -169,10 +179,8 @@ def test_rejects_operationally_eligible_research_rows(tmp_path: Path):
     frame = pd.read_csv(period_path)
     frame.loc[0, "operational_forecast_eligible"] = True
     frame.to_csv(period_path, index=False)
-    import hashlib
-
     period_path.with_suffix(period_path.suffix + ".sha256").write_text(
-        hashlib.sha256(period_path.read_bytes()).hexdigest(), encoding="ascii"
+        sha256_file(period_path), encoding="ascii"
     )
     with pytest.raises(ValueError, match="operationally ineligible"):
         load_period_research_forecast(period_path, daily_path)

@@ -22,11 +22,17 @@ EXPECTED_AQI_METHOD = "US_EPA_AQI_2024_PM_BREAKPOINTS"
 
 
 def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as stream:
-        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    """Hash forecast text artifacts consistently across Windows and Linux.
+
+    Git normalizes tracked text files to LF in Linux deployments while a
+    Windows checkout may expose CRLF. Normalize line endings before hashing
+    JSON/CSV files so their SHA-256 sidecars remain portable across platforms.
+    """
+    path = Path(path)
+    payload = path.read_bytes()
+    if path.suffix.lower() in {".json", ".csv"}:
+        payload = payload.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(payload).hexdigest()
 
 
 def load_daily_research_forecast(

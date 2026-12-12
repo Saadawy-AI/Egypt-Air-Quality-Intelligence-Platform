@@ -1010,6 +1010,7 @@ def run_forecast(output_root: Path | None = None) -> dict[str, Any]:
         manifest_path.write_text(
             json.dumps(run_manifest, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
+            newline="\n",
         )
         manifest_sha256 = sha256_file(manifest_path)
         manifest_path.with_suffix(".sha256").write_text(
