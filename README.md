@@ -305,3 +305,5 @@ The workstation suite is a local result, not a substitute for the hosted GitHub 
   <strong>Built to make air-quality data traceable, testable, and useful.</strong><br>
   <sub>Egypt Air Quality Intelligence · EAQI</sub>
 </p>
+
+<!-- Profile repository ordering refresh: position 3 of 14 -->
