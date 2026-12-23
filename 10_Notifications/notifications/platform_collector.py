@@ -272,7 +272,7 @@ def main():
                             )
 
             time.sleep(INTERVAL)
-        except Exception as exc:
+        except Exception:
             log.exception("Collector cycle failed")
             time.sleep(min(INTERVAL, 30))
 

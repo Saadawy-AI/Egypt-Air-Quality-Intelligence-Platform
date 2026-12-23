@@ -10,7 +10,7 @@ DAGS_DIR = Path(__file__).resolve().parents[3] / "05_Orchestration" / "Airflow" 
 if str(DAGS_DIR) not in sys.path:
     sys.path.insert(0, str(DAGS_DIR))
 
-import eaqi_databricks_data_pipeline as pipeline  # noqa: E402
+import eventhubs_preflight as preflight  # noqa: E402
 
 
 def _connection(
@@ -27,14 +27,14 @@ def _connection(
 
 
 def test_eventhubs_connection_details_accept_matching_namespace_and_endpoint():
-    host, connection_string = pipeline._eventhubs_connection_details(_connection())
+    host, connection_string = preflight.eventhubs_connection_details(_connection())
     assert host == "eaqi-prod.servicebus.windows.net"
     assert "SharedAccessKey=test-secret" in connection_string
 
 
 def test_eventhubs_connection_details_reject_endpoint_host_mismatch():
     with pytest.raises(RuntimeError, match="does not match"):
-        pipeline._eventhubs_connection_details(
+        preflight.eventhubs_connection_details(
             _connection(endpoint="sb://different-namespace.servicebus.windows.net/")
         )
 
@@ -45,13 +45,13 @@ def test_eventhubs_connection_details_reject_missing_sas_key():
         password="Endpoint=sb://eaqi-prod.servicebus.windows.net/;SharedAccessKeyName=ListenOnly",
     )
     with pytest.raises(RuntimeError, match="connection string is invalid"):
-        pipeline._eventhubs_connection_details(connection)
+        preflight.eventhubs_connection_details(connection)
 
 
 def test_eventhubs_connection_details_reject_namespace_environment_drift(monkeypatch):
     monkeypatch.setenv("EVENTHUBS_NAMESPACE", "another-namespace")
     with pytest.raises(RuntimeError, match="does not match"):
-        pipeline._eventhubs_connection_details(_connection())
+        preflight.eventhubs_connection_details(_connection())
 
 
 def test_eventhubs_preflight_fails_fast_when_tcp_endpoint_is_unreachable():
@@ -59,7 +59,7 @@ def test_eventhubs_preflight_fails_fast_when_tcp_endpoint_is_unreachable():
         raise OSError("Name or service not known")
 
     with pytest.raises(RuntimeError, match="No source extraction or Databricks job was started"):
-        pipeline._preflight_eventhubs_endpoint(
+        preflight.preflight_eventhubs_endpoint(
             "eaqi-prod.servicebus.windows.net",
             _connection(),
             connector=fail_connect,
@@ -84,7 +84,7 @@ def test_eventhubs_preflight_verifies_sasl_and_required_topics():
         def __exit__(self, *_args):
             return None
 
-    result = pipeline._preflight_eventhubs_endpoint(
+    result = preflight.preflight_eventhubs_endpoint(
         "eaqi-prod.servicebus.windows.net",
         _connection(),
         connector=lambda *_args, **_kwargs: FakeSocket(),
@@ -117,7 +117,7 @@ def test_eventhubs_preflight_rejects_sasl_or_metadata_failure():
             return None
 
     with pytest.raises(RuntimeError, match="No source extraction or Databricks job was started"):
-        pipeline._preflight_eventhubs_endpoint(
+        preflight.preflight_eventhubs_endpoint(
             "eaqi-prod.servicebus.windows.net",
             _connection(),
             connector=lambda *_args, **_kwargs: FakeSocket(),
