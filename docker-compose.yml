@@ -54,6 +54,27 @@ x-airflow-common: &airflow-common
   user: "${AIRFLOW_UID:-50000}:0"
   mem_limit: 1g
 services:
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      DYNAMIC_CONFIG_ENABLED: "true"
+      KAFKA_CLUSTERS_0_NAME: "egypt-air-quality-local"
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka:29092"
+      KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: "SASL_SSL"
+      KAFKA_CLUSTERS_0_PROPERTIES_SASL_MECHANISM: "PLAIN"
+      KAFKA_CLUSTERS_0_PROPERTIES_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="airquality" password="${KAFKA_SASL_PASSWORD}";'
+      KAFKA_CLUSTERS_0_SSL_TRUSTSTORELOCATION: "/etc/kafka/secrets/kafka.truststore.p12"
+      KAFKA_CLUSTERS_0_SSL_TRUSTSTOREPASSWORD: "${KAFKA_TLS_STORE_PASSWORD:?Set KAFKA_TLS_STORE_PASSWORD in the ignored .env file}"
+      KAFKA_CLUSTERS_0_PROPERTIES_SSL_TRUSTSTORE_TYPE: "PKCS12"
+    volumes:
+      - ./data/kafka-certs:/etc/kafka/secrets:ro
+    restart: unless-stopped
+
   postgres:
     image: postgres:16
     env_file:
@@ -449,6 +470,68 @@ services:
       - project_data:/opt/project-data
       - ./data/kafka-certs:/etc/kafka/secrets:ro
     restart: on-failure
+  spark-ui-proxy:
+    image: egypt-air-quality-spark:local
+    entrypoint: ["/usr/bin/python3", "-u", "-c"]
+    command:
+      - |
+        import socket
+        import threading
+
+        TARGET = ("spark-bronze", 4040)
+        LISTEN = ("0.0.0.0", 4040)
+
+        def relay(source, destination):
+            try:
+                while True:
+                    data = source.recv(65536)
+                    if not data:
+                        break
+                    destination.sendall(data)
+            except OSError:
+                pass
+            finally:
+                try:
+                    destination.shutdown(socket.SHUT_WR)
+                except OSError:
+                    pass
+
+        def handle(client, address):
+            upstream = None
+            try:
+                upstream = socket.create_connection(TARGET, timeout=10)
+                threading.Thread(target=relay, args=(client, upstream), daemon=True).start()
+                relay(upstream, client)
+            except OSError as exc:
+                print(f"Spark UI proxy connection failed for {address}: {exc}", flush=True)
+            finally:
+                try:
+                    client.close()
+                except OSError:
+                    pass
+                if upstream is not None:
+                    try:
+                        upstream.close()
+                    except OSError:
+                        pass
+
+        server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        server.bind(LISTEN)
+        server.listen(128)
+        print("Spark UI proxy listening on 0.0.0.0:4040 -> spark-bronze:4040", flush=True)
+        while True:
+            connection, client_address = server.accept()
+            threading.Thread(target=handle, args=(connection, client_address), daemon=True).start()
+    ports:
+      - "127.0.0.1:4040:4040"
+    depends_on:
+      spark-bronze:
+        condition: service_healthy
+    networks:
+      default: {}
+    restart: unless-stopped
+
   spark-silver:
     profiles: ["local-silver"]
     image: egypt-air-quality-spark:local
