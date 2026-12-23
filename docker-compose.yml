@@ -177,6 +177,12 @@ services:
       postgres-migrations:
         condition: service_completed_successfully
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, psycopg; assert b'monitoring.notifications.worker' in open('/proc/1/cmdline','rb').read(); c=psycopg.connect(host=os.environ['PGHOST'], port=os.getenv('PGPORT','5432'), dbname=os.environ['PGDATABASE'], user=os.environ['PGUSER'], password=os.environ['PGPASSWORD'], connect_timeout=3); c.execute('SELECT 1'); c.close()"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 20s
     volumes:
       - ./10_Notifications/notifications/worker.py:/app/monitoring/notifications/worker.py:ro
     networks:
@@ -207,6 +213,12 @@ services:
       docker-socket-proxy:
         condition: service_started
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os, psycopg; from datetime import datetime, timezone; from urllib.request import urlopen; assert urlopen('http://docker-socket-proxy:2375/_ping', timeout=3).read() == b'OK'; c=psycopg.connect(host=os.environ['PGHOST'], port=os.getenv('PGPORT','5432'), dbname=os.environ['PGDATABASE'], user=os.environ['PGUSER'], password=os.environ['PGPASSWORD'], connect_timeout=3); t=c.execute('SELECT max(observed_at) FROM service_status_events').fetchone()[0]; assert t is not None and (datetime.now(timezone.utc)-t).total_seconds() < 180; c.close()"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 30s
     volumes:
       - ./10_Notifications/notifications/platform_collector.py:/app/monitoring/notifications/platform_collector.py:ro
     networks:
@@ -772,6 +784,12 @@ services:
     networks:
       - socket-control
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2375/_ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
   source-control-api:
     profiles: ["control-api"]
     build:
@@ -832,6 +850,12 @@ services:
       - ./07_Machine_Learning/Models/research/cams_global_forecast/cams_global_forecast_extension_20261118_20261125_v1:/opt/eaqi-research-extension-models:ro
       - ./06_Lakehouse_Storage/Analytics_Data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1:/opt/eaqi-research-extension-source:ro
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5).read()"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 30s
     networks:
       default: {}
 
@@ -862,6 +886,12 @@ services:
       airflow-api-server:
         condition: service_started
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5).read()"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+      start_period: 30s
     volumes:
       - ./09_Consumption/Streamlit/pages/03_Platform_Operations.py:/app/Operations_Dashboard.py:ro
       - ./09_Consumption/Streamlit/ui.py:/app/ui.py:ro

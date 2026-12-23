@@ -13,7 +13,7 @@ from psycopg.conninfo import make_conninfo
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("PlatformCollector")
-PROJECT = os.getenv("COMPOSE_PROJECT_NAME", "egypt-air-quality")
+PROJECT = os.getenv("COMPOSE_PROJECT_NAME")
 API = os.getenv("DOCKER_API_URL", "http://docker-socket-proxy:2375").rstrip("/")
 INTERVAL = max(20, int(os.getenv("COLLECTOR_INTERVAL_SECONDS", "60")))
 RETENTION_DAYS = max(7, int(os.getenv("SERVICE_STATUS_RETENTION_DAYS", "30")))
@@ -22,6 +22,25 @@ RETENTION_DAYS = max(7, int(os.getenv("SERVICE_STATUS_RETENTION_DAYS", "30")))
 def docker_get(path: str, timeout: int = 8):
     with urlopen(API + path, timeout=timeout) as response:
         return json.loads(response.read())
+
+
+def resolve_compose_project(containers: list[dict]) -> str:
+    """Identify this collector's Compose project without assuming a fixed name."""
+    if PROJECT:
+        return PROJECT
+    projects = {
+        labels.get("com.docker.compose.project")
+        for item in containers
+        for labels in [item.get("Labels") or {}]
+        if labels.get("com.docker.compose.service") == "platform-collector"
+        and labels.get("com.docker.compose.project")
+    }
+    if len(projects) != 1:
+        raise RuntimeError(
+            "Could not uniquely identify the platform-collector Compose project; "
+            "set COMPOSE_PROJECT_NAME explicitly."
+        )
+    return next(iter(projects))
 
 
 def resource_sample(
@@ -155,10 +174,11 @@ def main():
     while True:
         try:
             containers = docker_get("/containers/json?all=1")
+            project = resolve_compose_project(containers)
             current = {}
             for item in containers:
                 labels = item.get("Labels") or {}
-                if labels.get("com.docker.compose.project") != PROJECT:
+                if labels.get("com.docker.compose.project") != project:
                     continue
                 service = labels.get("com.docker.compose.service")
                 if not service:
@@ -253,7 +273,7 @@ def main():
 
             time.sleep(INTERVAL)
         except Exception as exc:
-            log.error("Collector cycle failed (%s)", type(exc).__name__)
+            log.exception("Collector cycle failed")
             time.sleep(min(INTERVAL, 30))
 
 
