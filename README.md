@@ -12,7 +12,7 @@
   Ingest · Stream · Process · Govern · Analyze · Monitor
 </p>
 <p align="center">
-  <a href="https://egypt-air-quality-intelligence-platform-kzg4nyxhvzpkcgmgjqpzvg.streamlit.app/"><strong>Launch the live dashboard ↗</strong></a>
+  <a href="https://egypt-air-quality-intelligence-platform.streamlit.app/"><strong>Launch the live dashboard ↗</strong></a>
   &nbsp;·&nbsp;
   <a href="docs/PROJECT_MAP.md">Explore the architecture</a>
 </p>
@@ -154,7 +154,7 @@ The Community Cloud deployment uses `streamlit_cloud/app.py` as its entrypoint a
 | Main file | streamlit_cloud/app.py |
 | Dependencies | streamlit_cloud/requirements.txt |
 | Python version | 3.13 |
-| Public URL | https://egypt-air-quality-intelligence-platform-kzg4nyxhvzpkcgmgjqpzvg.streamlit.app/ |
+| Public URL | https://egypt-air-quality-intelligence-platform.streamlit.app/ |
 
 The hosted app uses the same governorate-ranking landing view and seven canonical analytics pages listed above. The separate Platform Operations dashboard is excluded because it runs locally on port 18502 and requires private PostgreSQL/Airflow services. Cloud pages use versioned snapshots and research artifacts committed to the repository; Community Cloud does not start local Docker, Airflow, PostgreSQL, Spark, Kafka, or Databricks services. The Cloud runtime is configured for Python 3.13; see `streamlit_cloud/README.md` for deployment settings, dependency rationale, and the page/runtime boundaries.
 
