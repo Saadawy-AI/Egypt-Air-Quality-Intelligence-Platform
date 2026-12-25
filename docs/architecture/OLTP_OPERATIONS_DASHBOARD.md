@@ -39,7 +39,9 @@ Canonical bootstrap: `12_Infrastructure_DevOps/PostgreSQL/oltp/schema.sql`.
 | `notification_delivery_attempts` | Append-only outcome history for each delivery |
 | `platform_migrations` | Applied OLTP migration versions |
 
-The live database contains 10 public tables: the nine application tables above plus the migration ledger. The current schema has explicit primary keys, foreign keys, unique constraints, finite ranges/checks where applicable, and indexes for recent/history lookups. The runtime registry has 15 enabled services and 9 disabled optional/retired historical entries.
+The live database contains 10 public tables: the nine application tables above plus the migration ledger. The 11 December 2026 implementation closeout verified six FK relationships: service_status_events.service_key → service_registry.service_key; nullable control_action_audit.service_key → service_registry.service_key; notification_preferences.recipient_id → notification_recipients.recipient_id; notification_deliveries.notification_id → notification_events.notification_id; notification_deliveries.recipient_id → notification_recipients.recipient_id; and notification_delivery_attempts.delivery_id → notification_deliveries.delivery_id. The current schema has explicit primary keys, foreign keys, unique constraints, finite ranges/checks where applicable, and indexes for recent/history lookups. The runtime registry snapshot at that closeout had 15 enabled services and 9 disabled optional/retired historical entries.
+
+ERD assets: [OLTP schema PNG](erd/OLTP_OPERATIONS_ERD.png) · [Editable draw.io source](erd/OLTP_OPERATIONS_ERD.drawio).
 
 ## 3. Runtime ingestion of operational telemetry
 

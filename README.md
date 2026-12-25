@@ -141,6 +141,29 @@ The Community Cloud deployment uses `streamlit_cloud/app.py` as its entrypoint a
 
 The hosted app uses the same governorate-ranking landing view and seven canonical analytics pages listed above. The separate Platform Operations dashboard is excluded because it runs locally on port 18502 and requires private PostgreSQL/Airflow services. Cloud pages use versioned snapshots and research artifacts committed to the repository; Community Cloud does not start local Docker, Airflow, PostgreSQL, Spark, Kafka, or Databricks services. The Cloud runtime is configured for Python 3.13; see `streamlit_cloud/README.md` for deployment settings, dependency rationale, and the page/runtime boundaries.
 
+## Operational PostgreSQL OLTP
+
+The local operations runtime uses **PostgreSQL 16** in the egypt_air_operations database. This is an operational store, not the analytical warehouse. The canonical bootstrap defines **10 public tables**; the implementation closeout dated 11 December 2026 verified **6 foreign-key relationships**:
+
+| Relationship | Cardinality |
+|---|---|
+| service_status_events.service_key → service_registry.service_key | One service to many status events |
+| control_action_audit.service_key → service_registry.service_key | Optional service reference; one service to many audit records |
+| notification_preferences.recipient_id → notification_recipients.recipient_id | One recipient to many preferences |
+| notification_deliveries.notification_id → notification_events.notification_id | One event to many deliveries |
+| notification_deliveries.recipient_id → notification_recipients.recipient_id | One recipient to many deliveries |
+| notification_delivery_attempts.delivery_id → notification_deliveries.delivery_id | One delivery to many attempts |
+
+The 10 tables cover the service registry and telemetry, control-action audit, stored anomaly-alert records, notification recipients/preferences/events/deliveries/attempt history, and the migration ledger. anomaly_alerts keeps source, governorate, and metric codes as descriptive values; it has no FK into analytical dimensions.
+
+**System boundaries:** Airflow metadata is stored by its own PostgreSQL service. Analytics dimensions, facts, and Gold products belong to the Azure Databricks / PySpark / Delta Lake lakehouse on ADLS Gen2, not to this OLTP database. No cross-system foreign keys are used.
+
+The separate local Platform Operations Center has six tabs for service telemetry, historical anomaly records, notifications, read-only Airflow visibility, database diagnostics, and audit. Its 11 December 2026 local closeout recorded a successful health check and a Streamlit AppTest with zero exceptions; this is local verification, not a claim of public/cloud deployment. Hourly pollutant anomaly scoring is currently parked, so stored anomaly records are historical.
+
+**ERD:** [PNG](docs/architecture/erd/OLTP_OPERATIONS_ERD.png) · [Editable draw.io source](docs/architecture/erd/OLTP_OPERATIONS_ERD.drawio) · [Operations architecture](docs/architecture/OLTP_OPERATIONS_DASHBOARD.md)
+
+---
+
 ## ⚙️ Airflow orchestration
 
 The Airflow control plane currently discovers six EAQI DAGs:
