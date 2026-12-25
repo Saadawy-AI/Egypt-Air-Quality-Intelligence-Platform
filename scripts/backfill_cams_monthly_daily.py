@@ -3,6 +3,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import time
 from datetime import datetime, timezone, date, timedelta
 from pathlib import Path
@@ -14,7 +15,21 @@ from shapely.geometry import shape, Point
 from shapely import contains_xy
 
 ROOT = Path(__file__).resolve().parents[1]
-GEO = ROOT / "data/reference/geography/capmas_governorates_2017.geojson"
+GEO_OVERRIDE = os.getenv("EAQI_CAPMAS_GEOJSON_PATH", "").strip()
+GEO_CANDIDATES = (
+    (Path(GEO_OVERRIDE).expanduser(),)
+    if GEO_OVERRIDE
+    else (
+        ROOT / "data/reference/geography/capmas_governorates_2017.geojson",
+        ROOT / "06_Lakehouse_Storage/Analytics_Data/capmas_governorates_2017_validated.geojson",
+    )
+)
+GEO = next((path.resolve() for path in GEO_CANDIDATES if path.is_file()), None)
+if GEO is None:
+    raise FileNotFoundError(
+        "CAPMAS governorate GeoJSON was not found. Set EAQI_CAPMAS_GEOJSON_PATH, "
+        "or materialize the tracked Analytics_Data GeoJSON with git lfs pull."
+    )
 OUT = ROOT / "data/processed/analytics_backfill/cams_global_pm25_2025-12_2026-11"
 RAW = OUT / "raw_batches"
 START, END = "2025-12-01", "2026-11-30"
@@ -341,7 +356,7 @@ manifest = {
         "note": "UTC hourly source instants are grouped by Africa/Cairo calendar day; per-cell daily means require 95% of expected local-day hours; Gold contains monthly grain only.",
     },
     "geography": {
-        "file": "data/reference/geography/capmas_governorates_2017.geojson",
+        "file": str(GEO.relative_to(ROOT)) if GEO.is_relative_to(ROOT) else str(GEO),
         "sha256": hashlib.sha256(GEO.read_bytes()).hexdigest(),
         "sampling": "CAMS 0.4-degree grid centres within CAPMAS governorate polygons",
         "area_weight": "sin(latitude+0.2deg)-sin(latitude-0.2deg), radians",
