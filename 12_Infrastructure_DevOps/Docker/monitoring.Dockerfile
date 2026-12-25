@@ -8,4 +8,4 @@ ENV PYTHONUNBUFFERED=1
 RUN useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin app
 ENV HOME=/home/app
 USER 10001:10001
-CMD ["python", "-u", "-m", "monitoring.alerts.anomaly_detector"]
+CMD ["python", "-u", "-m", "monitoring.notifications.worker"]
