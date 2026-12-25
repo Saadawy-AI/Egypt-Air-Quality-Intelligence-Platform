@@ -24,13 +24,12 @@ def test_backfill_uses_repository_relative_root_and_configurable_geometry() -> N
     assert ast.unparse(root_assignment.value) == "Path(__file__).resolve().parents[1]"
     assert 'os.getenv("EAQI_CAPMAS_GEOJSON_PATH", "").strip()' in source
     assert "capmas_governorates_2017_validated.geojson" in source
-    assert "D:\\\\Projects\\\\egypt_air_quality" not in source
+    assert "D:\\Projects\\egypt_air_quality" not in source
     assert '"file": str(GEO.relative_to(ROOT)) if GEO.is_relative_to(ROOT) else str(GEO)' in source
 
 
 def test_backfill_records_native_and_api_served_cams_cadence_separately() -> None:
     source = _source()
-    tree = ast.parse(source)
 
     assert 'api_served_seconds = int(model_meta["temporal_resolution_seconds"])' in source
     assert "if api_served_seconds != 3600:" in source
