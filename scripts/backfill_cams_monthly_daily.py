@@ -3,6 +3,7 @@ import gzip
 import hashlib
 import json
 import math
+import os
 import time
 from datetime import datetime, timezone, date, timedelta
 from pathlib import Path
@@ -13,8 +14,22 @@ import requests
 from shapely.geometry import shape, Point
 from shapely import contains_xy
 
-ROOT = Path(r"D:\Projects\egypt_air_quality\Egypt-Air-Quality-Intelligence-Platform")
-GEO = ROOT / "data/reference/geography/capmas_governorates_2017.geojson"
+ROOT = Path(__file__).resolve().parents[1]
+GEO_OVERRIDE = os.getenv("EAQI_CAPMAS_GEOJSON_PATH", "").strip()
+GEO_CANDIDATES = (
+    (Path(GEO_OVERRIDE).expanduser(),)
+    if GEO_OVERRIDE
+    else (
+        ROOT / "data/reference/geography/capmas_governorates_2017.geojson",
+        ROOT / "06_Lakehouse_Storage/Analytics_Data/capmas_governorates_2017_validated.geojson",
+    )
+)
+GEO = next((path.resolve() for path in GEO_CANDIDATES if path.is_file()), None)
+if GEO is None:
+    raise FileNotFoundError(
+        "CAPMAS governorate GeoJSON was not found. Set EAQI_CAPMAS_GEOJSON_PATH, "
+        "or materialize the tracked Analytics_Data GeoJSON with git lfs pull."
+    )
 OUT = ROOT / "data/processed/analytics_backfill/cams_global_pm25_2025-12_2026-11"
 RAW = OUT / "raw_batches"
 START, END = "2025-12-01", "2026-11-30"
@@ -93,10 +108,13 @@ meta_response = requests.get(
 )
 meta_response.raise_for_status()
 model_meta = meta_response.json()
-native_seconds = int(model_meta["temporal_resolution_seconds"])
-if native_seconds != 3600:
+# Open-Meteo serves this endpoint on an hourly axis. CAMS Global itself
+# is a 3-hourly native product; the API interpolates model output to 1 hour.
+api_served_seconds = int(model_meta["temporal_resolution_seconds"])
+if api_served_seconds != 3600:
     raise RuntimeError(
-        f"Provider metadata changed: temporal_resolution_seconds={native_seconds}; stop for review"
+        "Open-Meteo API-served temporal resolution changed: "
+        f"temporal_resolution_seconds={api_served_seconds}; stop for review"
     )
 
 # Reuse the eight already validated batches; fetch only the four missing batches.
@@ -331,13 +349,14 @@ manifest = {
         "source_code": "open_meteo_cams_global",
         "source_type": "model_output",
         "model": "CAMS Global",
-        "native_temporal_resolution_seconds": native_seconds,
+        "documented_native_temporal_resolution_seconds": 10800,
+        "api_served_temporal_resolution_seconds": api_served_seconds,
         "spatial_resolution": "0.4 degrees (~45 km)",
         "unit": "μg/m³",
         "note": "UTC hourly source instants are grouped by Africa/Cairo calendar day; per-cell daily means require 95% of expected local-day hours; Gold contains monthly grain only.",
     },
     "geography": {
-        "file": "data/reference/geography/capmas_governorates_2017.geojson",
+        "file": str(GEO.relative_to(ROOT)) if GEO.is_relative_to(ROOT) else str(GEO),
         "sha256": hashlib.sha256(GEO.read_bytes()).hexdigest(),
         "sampling": "CAMS 0.4-degree grid centres within CAPMAS governorate polygons",
         "area_weight": "sin(latitude+0.2deg)-sin(latitude-0.2deg), radians",
