@@ -2,7 +2,11 @@
 
 Dated reports are retained as an evidence trail. Versioned V1–V9 and timestamped files record distinct audit iterations; they are not disposable duplicates.
 
-Indexed files: **133** (.md and .json; excludes this index file).
+Indexed files: **134** (.md and .json; excludes this index file).
+
+## Source catalog and provider semantics correction
+
+- [EAQI_SOURCE_CATALOG_CORRECTION_2026-12-25.md](EAQI_SOURCE_CATALOG_CORRECTION_2026-12-25.md)
 
 ## Airflow runtime and AQI horizon follow-up
 

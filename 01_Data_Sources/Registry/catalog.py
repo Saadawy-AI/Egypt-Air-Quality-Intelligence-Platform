@@ -40,8 +40,12 @@ def validate_source_catalog(
     if not isinstance(catalog, dict):
         return ["catalog root must be an object"]
 
-    if catalog.get("catalog_version") != "1.0.0":
-        errors.append("catalog_version must be '1.0.0'")
+    if catalog.get("catalog_version") != "1.1.0":
+        errors.append("catalog_version must be '1.1.0'")
+
+    geography = catalog.get("geography")
+    if not isinstance(geography, dict) or geography.get("target_governorates") != 27:
+        errors.append("geography.target_governorates must be 27; provider coverage belongs in source-specific qualification")
 
     sources = catalog.get("sources")
     if not isinstance(sources, list) or not sources:
@@ -51,6 +55,13 @@ def validate_source_catalog(
         from ingestion.sources import SOURCE_REGISTRY
 
         runtime_registry = dict(SOURCE_REGISTRY)
+
+    from ingestion.config.settings import settings
+
+    configured_variables = {
+        "open_meteo_air_quality": list(settings.OPEN_METEO_AIR_QUALITY_VARIABLES),
+        "open_meteo_weather": list(settings.OPEN_METEO_WEATHER_VARIABLES),
+    }
 
     seen: set[str] = set()
     for index, source in enumerate(sources):
@@ -92,6 +103,29 @@ def validate_source_catalog(
             errors.append(f"{prefix} needs family and independence_group")
         if not isinstance(source.get("blockers"), list):
             errors.append(f"{prefix}.blockers must be a list")
+
+        if source_id in configured_variables:
+            if source.get("variables") != configured_variables[source_id]:
+                errors.append(
+                    f"{prefix}.variables must exactly match the runtime request configuration"
+                )
+
+        if source_id == "openaq_station_observations":
+            if source.get("variables") != [
+                "sensor.parameter.name (dynamic; read from each OpenAQ sensor record)"
+            ]:
+                errors.append(
+                    f"{prefix}.variables must describe dynamic per-sensor parameters, not a fixed pollutant list"
+                )
+            snapshot = source.get("inventory_snapshot")
+            if not isinstance(snapshot, dict) or not snapshot.get("observed_at_utc"):
+                errors.append(f"{prefix}.inventory_snapshot needs an evidence timestamp")
+            elif source.get("training_label_eligible") is True and snapshot.get(
+                "training_labels_approved"
+            ) == 0:
+                errors.append(
+                    f"{prefix} cannot be training-label eligible when the latest qualified snapshot approved zero labels"
+                )
 
         if source.get("operational_predictor_eligible") is True:
             gate = source.get("operational_gate_status")
@@ -158,7 +192,12 @@ def build_ingestion_readiness_summary(
     for source in sources:
         status = source["runtime_status"]
         if status == "runtime_client_enabled":
-            route_status = "CLIENT_IMPLEMENTED_NOT_AUTO_TRIGGERED"
+            if source.get("requires_api_key") and source.get("optional_when_unconfigured"):
+                route_status = "CLIENT_IMPLEMENTED_OPTIONAL_AUTH"
+            elif source.get("scheduled_orchestration"):
+                route_status = "CLIENT_IMPLEMENTED_SCHEDULED"
+            else:
+                route_status = "CLIENT_IMPLEMENTED"
         elif status == "local_research_archive":
             route_status = "LOCAL_ARCHIVE_RESEARCH_ONLY"
         elif status == "awaiting_data_delivery":
@@ -175,6 +214,9 @@ def build_ingestion_readiness_summary(
                 "runtime_status": status,
                 "route_status": route_status,
                 "runtime_source_code": source.get("runtime_source_code"),
+                "activation_condition": source.get("activation_condition"),
+                "scheduled_orchestration": list(source.get("scheduled_orchestration", [])),
+                "requires_api_key": bool(source.get("requires_api_key")),
                 "operational_predictor_eligible": bool(
                     source.get("operational_predictor_eligible")
                 ),
@@ -189,6 +231,16 @@ def build_ingestion_readiness_summary(
         "runtime_status_counts": status_counts,
         "implemented_runtime_clients": sum(
             source["runtime_status"] == "runtime_client_enabled" for source in sources
+        ),
+        "scheduled_orchestration_sources": sum(
+            bool(source.get("scheduled_orchestration"))
+            for source in sources
+            if source["runtime_status"] == "runtime_client_enabled"
+        ),
+        "optional_auth_runtime_clients": sum(
+            bool(source.get("requires_api_key") and source.get("optional_when_unconfigured"))
+            for source in sources
+            if source["runtime_status"] == "runtime_client_enabled"
         ),
         "operational_predictor_eligible_sources": sum(
             source.get("operational_predictor_eligible") is True for source in sources

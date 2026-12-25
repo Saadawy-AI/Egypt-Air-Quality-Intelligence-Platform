@@ -47,7 +47,7 @@ The platform combines Python ingestion services, Kafka-compatible event transpor
 
 ### What the platform delivers
 
-- **Multi-source ingestion** from Open-Meteo / CAMS Global, OpenAQ, weather feeds, and CAMS EAC4 reanalysis.
+- **Three implemented external API adapters:** OpenAQ v3 station/sensor measurements (optional API-key source), Open-Meteo Air Quality (CAMS Global model output), and Open-Meteo Weather (provider-selected model forecast). CAMS Global direct archives and CAMS EAC4 reanalysis are separate research routes.
 - **Event-driven transport** through Azure Event Hubs using the Kafka protocol, with local Kafka reserved for development and diagnostics.
 - **Distributed processing** in Azure Databricks using PySpark and Delta Lake.
 - **Medallion lakehouse** organization: Bronze → Silver → Gold.
@@ -58,6 +58,21 @@ The platform combines Python ingestion services, Kafka-compatible event transpor
 
 > [!IMPORTANT]
 > The five-day PM2.5 / PM10 model is a **research-only emulator**, not an approved operational forecast. Its targets are CAMS EAC4 modeled values rather than independent ground-station measurements. It is not promoted to Forecast Gold or represented as regulatory air-quality guidance.
+
+### Source semantics and current eligibility
+
+EAQI deliberately separates physical station measurements from atmospheric-model outputs:
+
+| Source route | What the data represents | Current interpretation |
+|---|---|---|
+| OpenAQ API v3 | Measurements reported by individual station/sensor providers | Sparse station-point evidence. The default collector uses /measurements, not the hourly /hours aggregation route. Per-sensor parameters/units and location/provider/owner/license metadata are retained. OpenAQ requires OPENAQ_API_KEY; it is skipped when the key is empty. |
+| Open-Meteo Air Quality (cams_global) | CAMS Global model output, including pollutant estimates and U.S. AQI indices | Model output, not ground truth. The requested 7 days do not guarantee 7 complete CAMS Global days; published product documentation says 5 days. us_aqi is a U.S. index, not an Egyptian regulatory AQI. |
+| Open-Meteo Weather | Provider-selected hourly gridded weather forecast | Best Match is used because no models parameter is sent. Grid-cell forecasts are not station observations. |
+| CAMS EAC4 / NOAA GFS / direct CAMS research | Retrospective reanalysis or archived forecast-vintage research | Separate research tracks; not automatically operational predictors or observation labels. |
+
+The platform scope is 27 governorates; provider coverage is product-specific. A 10 December 2026 Open-Meteo AQ recheck found 48 complete future hours for the seven consumed U.S.-AQI fields at all 27 configured coordinates. The qualified direct CAMS Global gridded pilot covered 26/27 governorates, with no in-polygon grid-cell centre in Damietta for that particular 0.4° grid; this does not remove Damietta from the platform. The latest qualified OpenAQ inventory (10 December 2026) had zero sensors approved as ground-truth labels and must be treated as a historical snapshot, not a current live inventory.
+
+No current source is approved as a new operational PIT predictor or training label in the 25 December 2026 source review. See the detailed [source correction audit](docs/reports/EAQI_SOURCE_CATALOG_CORRECTION_2026-12-25.md) and the versioned [source catalog](01_Data_Sources/Registry/catalog.json).
 
 ## 📊 Products and release status
 

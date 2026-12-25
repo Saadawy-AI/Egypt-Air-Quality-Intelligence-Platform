@@ -150,6 +150,19 @@ def test_open_meteo_normalizer_distinguishes_native_and_returned_cadence():
     )
     assert metadata["provider_model_metadata_observed_at_utc"] == "2026-12-08T10:00:00Z"
     assert metadata["provider_run_initialisation_utc"] == "2026-12-08T00:00:00Z"
+    # The latest model metadata is not tied to this exact response. Its
+    # native cadence must not be used to label the response as interpolated.
     assert metadata["native_model_interval_seconds"] == "10800"
     assert metadata["returned_time_step_seconds"] == "3600"
-    assert metadata["interpolation_semantics"] == "provider_interpolated"
+    assert metadata["interpolation_semantics"] == "unknown"
+
+    bound_record = {
+        **source_record,
+        "provider_model_metadata": {
+            **source_record["provider_model_metadata"],
+            "metadata_binding_status": "bound_to_response",
+            "provider_run_id": "cams-global-run-20261208T0000Z",
+        },
+    }
+    bound_metadata = normalize_meteo_records(bound_record)[0]["metadata"]
+    assert bound_metadata["interpolation_semantics"] == "provider_interpolated"

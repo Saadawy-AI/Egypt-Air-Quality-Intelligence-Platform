@@ -193,7 +193,15 @@ def normalize_meteo_records(record):
             )
         interval_seconds = observed_intervals[0] if observed_intervals else None
         model_metadata = record.get("provider_model_metadata") or {}
-        native_interval = model_metadata.get("native_model_interval_seconds")
+        # Latest-model metadata is retrieved separately from the forecast
+        # response. It must not be used to infer the native cadence of this
+        # exact payload unless the provider explicitly binds it to the response.
+        metadata_binding_status = model_metadata.get("metadata_binding_status")
+        native_interval = (
+            model_metadata.get("native_model_interval_seconds")
+            if metadata_binding_status == "bound_to_response"
+            else None
+        )
         if interval_seconds is None or native_interval is None:
             interpolation_semantics = "unknown"
         elif native_interval > interval_seconds:

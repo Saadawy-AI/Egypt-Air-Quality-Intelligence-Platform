@@ -1,6 +1,6 @@
 # EAQI Project Map and Runtime Boundaries
 
-Last reviewed: **2026-12-12**
+Last reviewed: **2026-12-25**
 Primary timezone: Africa/Cairo
 
 This is the navigation map for the repository. It separates the deployed analytics path, local development stack, research-only ML work, and the blocked five-day operational forecast.
@@ -40,6 +40,19 @@ ADLS Gen2 / Delta Lake
 Airflow coordinates source publishing, Databricks job submission/observation, and validated snapshot handoff. Spark and Delta transformations run in Databricks for the cloud analytics path. Local Kafka/Spark services are development and diagnostic infrastructure; they are not interchangeable with cloud Event Hubs, Databricks jobs, or ADLS checkpoints.
 
 PostgreSQL is reserved for operational OLTP and Airflow metadata. It is not the analytical warehouse. A fresh authenticated Databricks Workspace API read and the 11 December Azure ARM response both confirm that Unity Catalog is enabled and attached to the live workspace (`isUcEnabled=true`, default catalog `eaqi_databricks_workspace`). The earlier ARM `false` observation was stale and is superseded.
+
+## 1.1 Source roles and evidence boundaries
+
+The three implemented external API adapters are not three equivalent ground-observation feeds:
+
+- **OpenAQ API v3:** per-sensor station measurements. The normal collector calls /measurements; only the separate /hours method requests hourly means. This optional adapter is skipped when OPENAQ_API_KEY is empty. Its last qualified Egypt sensor inventory is dated 10 December 2026 and had zero sensors approved as ground-truth labels.
+- **Open-Meteo Air Quality (domains=cams_global):** CAMS Global model output. EAQI requests 15 variables, including seven U.S.-AQI fields. us_aqi is not an Egyptian regulatory AQI. A forecast_days=7 request does not guarantee seven complete CAMS Global days; the documented product length is five days.
+- **Open-Meteo Weather:** hourly gridded model forecasts with default Best Match selection; no explicit models parameter is sent. It is not station-observed weather.
+- **Direct CAMS Global Forecast, CAMS EAC4, NOAA GFS:** separate archive/research routes. CAMS EAC4 is retrospective reanalysis, not a forecast vintage. Open-Meteo CAMS Global and the direct CAMS Global route share a model-family independence group.
+- **CAPMAS:** 27-governorate spatial reference data, not a pollution observation source.
+- **CHMESR / EEAA:** partner station data intake is registered but actual measurement deliveries remain pending.
+
+The 27 governorates describe EAQI's reporting scope, not complete coverage for every provider. The 26/27 result is specific to the qualified 0.4° direct CAMS Global grid pilot; it does not exclude Damietta from the platform or from other providers. Current source eligibility, response-vintage limitations and attribution rules are in the [source correction audit](reports/EAQI_SOURCE_CATALOG_CORRECTION_2026-12-25.md).
 
 ## 2. Main repository areas
 

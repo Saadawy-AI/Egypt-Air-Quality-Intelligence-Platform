@@ -1,13 +1,42 @@
 {
-  "catalog_version": "1.0.0",
-  "effective_date": "2026-12-10",
+  "catalog_version": "1.1.0",
+  "effective_date": "2026-12-25",
   "project": "Egypt Air Quality Intelligence Platform",
   "geography": {
     "country_code": "EG",
     "reporting_timezone": "Africa/Cairo",
-    "target_governorates": 26,
-    "excluded_governorate": "Damietta",
-    "exclusion_reason": "No in-polygon CAMS Global grid-cell centre in the qualified 0.4-degree source grid; not a general statement that other sources lack Damietta data."
+    "target_governorates": 27,
+    "coverage_policy": "27 governorates is the platform reporting scope, not a guarantee that every provider has a station, native grid-cell centre, or complete forecast coverage in every governorate. Coverage must be qualified per source and product.",
+    "source_specific_coverage": [
+      {
+        "source_id": "open_meteo_air_quality",
+        "evidence_as_of": "2026-12-10",
+        "result": "A read-only recheck at 27 configured governorate coordinates found 48 consecutive complete future hours for all seven consumed US-AQI fields in all 27 requests.",
+        "limitation": "This is a dated 48-hour completeness check, not proof of a complete seven-day forecast or current availability."
+      },
+      {
+        "source_id": "open_meteo_weather",
+        "coverage_semantics": "Point/grid-cell forecast requested at each configured governorate coordinate; this does not mean station observations or areal coverage of the whole governorate."
+      },
+      {
+        "source_id": "cams_global_forecast",
+        "evidence_as_of": "2026-12-10",
+        "result": "The qualified direct CAMS Global grid pilot had an in-polygon grid-cell centre in 26 of 27 governorates.",
+        "limitation": "Damietta was not represented by an in-polygon grid-cell centre in that qualified 0.4-degree grid. This is specific to that CAMS grid pilot and must not be generalized to Open-Meteo point requests, OpenAQ stations, weather data, or the platform's 27-governorate scope.",
+        "qualified_governorates": 26,
+        "target_governorates": 27,
+        "excluded_from_that_grid_pilot": "Damietta",
+        "scope_warning": "This qualification applies only to the specified CAMS Global gridded pilot and must not be generalized to other providers or the platform-wide 27-governorate scope."
+      },
+      {
+        "source_id": "openaq_station_observations",
+        "coverage_semantics": "Sparse station-point inventory only; never interpret it as complete national or governorate-area coverage."
+      },
+      {
+        "source_id": "capmas_governorate_geography",
+        "coverage_semantics": "Reference boundaries for all 27 governorates; geography coverage does not imply provider measurement coverage."
+      }
+    ]
   },
   "policy": {
     "adopt_all_sources_for_appropriate_research_or_ingestion_tracks": true,
@@ -17,7 +46,13 @@
     "never_infer_provider_availability_from_local_retrieval_or_ingestion_time": true,
     "keep_correlated_access_paths_in_same_independence_group": true,
     "incomplete_or_unavailable_sources_remain_registered": true,
-    "no_imputation_or_source_substitution": true
+    "no_imputation_or_source_substitution": true,
+    "forecast_request_length_is_not_proof_of_returned_or_complete_horizon": true,
+    "source_variable_lists_must_match_runtime_request_configuration": true,
+    "preserve_sensor_parameter_unit_owner_provider_and_location_license": true,
+    "never_describe_us_aqi_as_an_egyptian_regulatory_index": true,
+    "never_describe_provider_model_outputs_as_ground_observations": true,
+    "coverage_is_source_and_product_specific": true
   },
   "sources": [
     {
@@ -33,34 +68,112 @@
       "ingestion_mode": "live_api",
       "runtime_status": "runtime_client_enabled",
       "runtime_source_code": "open_meteo_air_quality",
+      "requires_api_key": false,
+      "scheduled_orchestration": [
+        "eaqi_databricks_data_pipeline: hourly at minute 25 Africa/Cairo, Event Hubs target",
+        "eaqi_local_ingestion: hourly at minute 00 Africa/Cairo, local Kafka development target"
+      ],
+      "activation_condition": "The configured Open-Meteo Air Quality request is attempted during run_ingestion; only returned variables and time ranges that pass response validation may be published.",
       "independence_group": "cams_global_model_family",
       "variables": [
-        "pm2_5",
         "pm10",
+        "pm2_5",
         "carbon_monoxide",
         "nitrogen_dioxide",
         "sulphur_dioxide",
         "ozone",
         "dust",
-        "us_aqi"
+        "uv_index",
+        "us_aqi",
+        "us_aqi_pm2_5",
+        "us_aqi_pm10",
+        "us_aqi_nitrogen_dioxide",
+        "us_aqi_carbon_monoxide",
+        "us_aqi_ozone",
+        "us_aqi_sulphur_dioxide"
       ],
       "units": [
-        "provider-declared; normalize explicitly before canonical use"
+        "PM10, PM2.5, CO, NO2, SO2, O3 and dust: μg/m³ per Open-Meteo Air Quality API documentation; retain response hourly_units.",
+        "UV Index: index; retain response hourly_units.",
+        "us_aqi and us_aqi_*: U.S. AQI index, not an Egyptian regulatory AQI; retain response hourly_units."
       ],
       "spatial_support": "provider_grid_or_point_request",
-      "evidence_status": "response_http_metadata_capture_implemented; provider run metadata not bound to exact response",
+      "evidence_status": "15 requested hourly variables match the runtime settings list. Exact HTTP response metadata and raw payload are captured. Latest CAMS metadata is captured separately but is not bound to the exact response; native-cadence discrepancy remains explicitly unresolved.",
       "operational_predictor_eligible": false,
       "training_label_eligible": false,
       "blockers": [
-        "Separate latest-model metadata endpoint is not bound to the exact Air Quality response.",
-        "No response-bound provider run ID and verified provider availability time.",
-        "CAMS Global model lineage is correlated with the direct CAMS Global route; do not count as independent ensemble evidence."
+        "Latest model metadata is not bound to the exact Air Quality response; no immutable response-bound provider run ID or verified per-response provider availability timestamp exists.",
+        "Published CAMS Global product documentation specifies 0.4-degree, 3-hourly native data with a 5-day forecast, while historical latest-metadata snapshots in this project reported a 1-hour temporal_resolution_seconds value. Resolve against response-bound immutable vintages before making native-cadence or run-specific claims.",
+        "A forecast_days=7 request does not prove a seven-day CAMS Global forecast. The returned time range and completeness must be measured for each source response and governorate.",
+        "CAMS Global Forecast and the Open-Meteo Air Quality CAMS Global route are correlated access paths to the same model family, not independent ensemble members."
       ],
       "existing_code": [
+        "02_Data_Ingestion/Source_Adapters/open_meteo_air_quality/client.py",
         "02_Data_Ingestion/Collectors/ingestion/open_meteo_air_quality/client.py",
-        "02_Data_Ingestion/Collectors/ingestion/common/open_meteo_pipeline.py"
+        "02_Data_Ingestion/Collectors/ingestion/common/open_meteo_pipeline.py",
+        "02_Data_Ingestion/Collectors/ingestion/config/settings.py"
       ],
-      "evidence_report": "docs/reports/ML_MULTI_SOURCE_PIT_READINESS_AUDIT_V9_2026-12-10.md"
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_PIT_READINESS_AUDIT_V9_2026-12-10.md",
+      "variable_groups": {
+        "pollutant_concentrations": [
+          "pm10",
+          "pm2_5",
+          "carbon_monoxide",
+          "nitrogen_dioxide",
+          "sulphur_dioxide",
+          "ozone",
+          "dust"
+        ],
+        "uv_index": [
+          "uv_index"
+        ],
+        "us_aqi_indices": [
+          "us_aqi",
+          "us_aqi_pm2_5",
+          "us_aqi_pm10",
+          "us_aqi_nitrogen_dioxide",
+          "us_aqi_carbon_monoxide",
+          "us_aqi_ozone",
+          "us_aqi_sulphur_dioxide"
+        ]
+      },
+      "aqi_standard": "United States AQI (US AQI)",
+      "aqi_interpretation": "The consolidated us_aqi is the maximum of the pollutant-specific US AQI sub-indices. It is a provider/model-derived U.S. index, not a regulatory classification issued by an Egyptian authority.",
+      "product_characteristics": {
+        "upstream_model_family": "Copernicus Atmosphere Monitoring Service (CAMS) Global Atmospheric Composition Forecast",
+        "native_grid_resolution": "0.4° (approximately 45 km)",
+        "documented_native_temporal_resolution": "3-hourly",
+        "documented_forecast_length_days": 5,
+        "documented_update_frequency_hours": 12,
+        "api_response_time_axis": "Hourly arrays are returned by the API. An hourly response spacing must not be described as proof that the underlying CAMS Global model is natively hourly; provider interpolation/resampling semantics must be retained."
+      },
+      "request_contract": {
+        "endpoint": "https://air-quality-api.open-meteo.com/v1/air-quality",
+        "requested_domain": "cams_global",
+        "requested_timezone": "UTC",
+        "requested_past_days": 1,
+        "configured_forecast_days_request": 7,
+        "api_parameter_max_forecast_days": 7,
+        "horizon_rule": "The request parameter accepts up to 7 days, but the documented CAMS Global dataset forecast length is 5 days. Only the actual response timestamp range and per-variable completeness may be published. Never claim seven complete CAMS Global forecast days from the request parameter alone."
+      },
+      "model_metadata_binding": {
+        "status": "latest_model_metadata_not_bound_to_individual_response",
+        "description": "The client fetches the latest CAMS Global metadata endpoint once per client instance. These run and availability fields are not immutably bound to each Air Quality response and must not be used as an exact per-response run ID or forecast-vintage proof.",
+        "known_discrepancy": "The static Open-Meteo dataset documentation describes CAMS Global as 3-hourly, while historical latest-metadata snapshots stored by this project reported temporal_resolution_seconds=3600. Because the latest metadata is not response-bound and conflicts with the published product specification, do not assert per-response native cadence until this is reconciled with immutable response/vintage evidence."
+      },
+      "lineage_capture": [
+        "Exact Air Quality HTTP response status/headers/request-start/response-received metadata.",
+        "Raw response body snapshot.",
+        "Requested coordinates and requested CAMS Global domain.",
+        "Returned timestamps, hourly_units and returned hourly variable names.",
+        "Observed response timestamp spacing and a provisional interpolation classification."
+      ],
+      "attribution_and_usage": {
+        "display_attribution": "Air quality data by Open-Meteo, based on CAMS.",
+        "data_license": "Open-Meteo API data attribution is governed by CC BY 4.0; hosted free API use is non-commercial. Commercial use requires an appropriate paid/commercial arrangement.",
+        "source_link": "https://open-meteo.com/en/docs/air-quality-api",
+        "license_link": "https://creativecommons.org/licenses/by/4.0/"
+      }
     },
     {
       "source_id": "open_meteo_weather",
@@ -74,6 +187,12 @@
       "ingestion_mode": "live_api",
       "runtime_status": "runtime_client_enabled",
       "runtime_source_code": "open_meteo_weather",
+      "requires_api_key": false,
+      "scheduled_orchestration": [
+        "eaqi_databricks_data_pipeline: hourly at minute 25 Africa/Cairo, Event Hubs target",
+        "eaqi_local_ingestion: hourly at minute 00 Africa/Cairo, local Kafka development target"
+      ],
+      "activation_condition": "The configured Open-Meteo Weather request is attempted during run_ingestion; response completeness and freshness gates remain separate.",
       "independence_group": "open_meteo_weather_model_family",
       "variables": [
         "temperature_2m",
@@ -84,26 +203,60 @@
         "precipitation"
       ],
       "units": [
-        "°C",
-        "%",
-        "km/h",
-        "degrees",
-        "hPa",
-        "mm"
+        "temperature_2m: °C (API default)",
+        "relative_humidity_2m: %",
+        "wind_speed_10m: km/h",
+        "wind_direction_10m: degrees (°)",
+        "surface_pressure: hPa",
+        "precipitation: mm (preceding-hour accumulation semantics as defined by the API)"
       ],
       "spatial_support": "provider_grid_or_point_request",
-      "evidence_status": "exact_http_response_metadata_capture_implemented; provider run and availability metadata not supplied/bound",
+      "evidence_status": "Six requested variables match runtime configuration; exact HTTP response metadata and raw response body are captured. The response does not provide response-bound provider model/run identity in the current adapter.",
       "operational_predictor_eligible": false,
       "training_label_eligible": false,
       "blockers": [
-        "Weather client does not provide response-bound provider model run identity.",
-        "Provider publication/availability at each forecast origin is unverified."
+        "The client does not select a specific model and does not capture a response-bound provider model/run ID.",
+        "Provider publication/availability time at each forecast origin is not verified; do not claim point-in-time forecast-vintage eligibility.",
+        "Governorate-coordinate requests are model grid-cell forecasts, not local weather-station observations or complete areal coverage."
       ],
       "existing_code": [
+        "02_Data_Ingestion/Source_Adapters/open_meteo_weather/client.py",
         "02_Data_Ingestion/Collectors/ingestion/open_meteo_weather/client.py",
-        "02_Data_Ingestion/Collectors/ingestion/common/open_meteo_pipeline.py"
+        "02_Data_Ingestion/Collectors/ingestion/common/open_meteo_pipeline.py",
+        "02_Data_Ingestion/Collectors/ingestion/config/settings.py"
       ],
-      "evidence_report": "docs/reports/ML_MULTI_SOURCE_PIT_READINESS_AUDIT_V9_2026-12-10.md"
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_PIT_READINESS_AUDIT_V9_2026-12-10.md",
+      "product_characteristics": {
+        "product": "Open-Meteo Weather Forecast API",
+        "temporal_output": "Hourly",
+        "model_selection": "No models parameter is sent by the client; Open-Meteo provider default / Best Match selection applies.",
+        "configured_forecast_days_limit": 7,
+        "note": "The Weather Forecast API supports a longer horizon than the Air Quality API, but this project's client configuration is deliberately limited to 7 requested days. Actual returned coverage must still be inspected."
+      },
+      "request_contract": {
+        "endpoint": "https://api.open-meteo.com/v1/forecast",
+        "requested_timezone": "UTC",
+        "requested_hourly_variables": [
+          "temperature_2m",
+          "relative_humidity_2m",
+          "wind_speed_10m",
+          "wind_direction_10m",
+          "surface_pressure",
+          "precipitation"
+        ],
+        "unit_policy": "The client relies on API default units and retains the response hourly_units; no unit-conversion claim is made."
+      },
+      "lineage_capture": [
+        "Exact HTTP response metadata and raw response body.",
+        "Requested coordinates, request parameters, UTC retrieval timestamp and returned hourly units.",
+        "Provider model metadata explicitly records not_provided_by_weather_client."
+      ],
+      "attribution_and_usage": {
+        "display_attribution": "Weather data by Open-Meteo.com",
+        "data_license": "Open-Meteo data is provided under CC BY 4.0; hosted free API use is non-commercial. Commercial use requires an appropriate paid/commercial arrangement.",
+        "source_link": "https://open-meteo.com/en/docs",
+        "license_link": "https://creativecommons.org/licenses/by/4.0/"
+      }
     },
     {
       "source_id": "openaq_station_observations",
@@ -118,28 +271,79 @@
       "ingestion_mode": "live_api",
       "runtime_status": "runtime_client_enabled",
       "runtime_source_code": "openaq",
+      "requires_api_key": true,
+      "optional_when_unconfigured": true,
+      "scheduled_orchestration": [
+        "eaqi_databricks_data_pipeline: hourly at minute 25 Africa/Cairo, Event Hubs target, only when OPENAQ_API_KEY is non-empty",
+        "eaqi_local_ingestion: hourly at minute 00 Africa/Cairo, local Kafka development target, only when OPENAQ_API_KEY is non-empty"
+      ],
+      "activation_condition": "Requires a non-empty OPENAQ_API_KEY. The ingestion orchestrator deliberately skips this optional source when the key is empty; a configured but invalid source is treated as a failure.",
       "independence_group": "openaq_station_network",
       "variables": [
-        "PM2.5"
+        "sensor.parameter.name (dynamic; read from each OpenAQ sensor record)"
       ],
       "units": [
-        "sensor-declared; must be checked per sensor"
+        "Sensor-declared parameter.units; preserve exact per-sensor units and do not apply a blanket conversion."
       ],
       "spatial_support": "station_point",
-      "evidence_status": "page-level measurement/sensor/location HTTP response lineage implemented for new fetches; current station and coordinate QA is not approved",
+      "evidence_status": "OpenAQ API v3 client and response-page lineage are implemented. The last qualified Egypt inventory snapshot is dated 2026-12-10 and is retained as historical evidence only; a fresh provider inventory was not obtained in the 2026-12-25 review.",
       "operational_predictor_eligible": false,
       "training_label_eligible": false,
       "blockers": [
-        "Current Egypt inventory has four locations and twelve sensors; four PM2.5 sensors and no PM10 sensors.",
-        "No station currently passes the complete sensor QA, coordinate provenance, averaging-period and data-owner approval gate.",
+        "The last qualified inventory snapshot (2026-12-10) contained 4 locations and 12 sensors: 4 PM2.5 sensors and 0 PM10 sensors. These counts are historical, not a current live inventory.",
+        "No station passed the complete sensor QA, coordinate provenance, averaging-period and data-owner approval gate in that snapshot; no training label or operational predictor was approved.",
         "Station-point coverage is sparse and cannot be treated as national governorate-area support.",
-        "Provider publication/availability time is not verified."
+        "Provider publication/availability time is not verified for the source records.",
+        "The frozen sensor inventory contained provider coverage.percentCoverage values above 100. Retain this field as raw provider metadata only; never use it as a percentage or QA pass criterion until its semantics are clarified.",
+        "A non-empty OpenAQ API key was not available to the 2026-12-25 read-only review process, so the historical inventory could not be refreshed."
       ],
       "existing_code": [
+        "02_Data_Ingestion/Source_Adapters/openaq/client.py",
         "02_Data_Ingestion/Collectors/ingestion/openaq/client.py",
-        "02_Data_Ingestion/Collectors/ingestion/openaq/pipeline.py"
+        "02_Data_Ingestion/Collectors/ingestion/openaq/pipeline.py",
+        "02_Data_Ingestion/Collectors/ingestion/processors/normalizer.py",
+        "02_Data_Ingestion/Collectors/ingestion/config/settings.py"
       ],
-      "evidence_report": "docs/reports/OPENAQ_SENSOR_READINESS_LEDGER_V2_2026-12-10.md"
+      "evidence_report": "docs/reports/OPENAQ_SENSOR_READINESS_LEDGER_V2_2026-12-10.md",
+      "variable_examples_in_last_qualified_inventory": [
+        "PM2.5",
+        "PM1",
+        "relative humidity",
+        "temperature",
+        "PM0.3 particle count"
+      ],
+      "inventory_snapshot": {
+        "observed_at_utc": "2026-12-10T09:50:46.856339Z",
+        "freshness": "Historical snapshot; not a live inventory as of 2026-12-25.",
+        "locations": 4,
+        "sensors": 12,
+        "pm25_sensors": 4,
+        "pm10_sensors": 0,
+        "sensor_quality_approved": 0,
+        "calibration_evidence_present": 0,
+        "independent_owner_approval": 0,
+        "provider_availability_verified": 0,
+        "training_labels_approved": 0,
+        "ancillary_parameter_examples": [
+          "PM1",
+          "relative humidity",
+          "temperature",
+          "PM0.3 particle count"
+        ]
+      },
+      "runtime_configuration": {
+        "api_key_required": true,
+        "optional_when_unconfigured": true,
+        "behavior_when_api_key_empty": "run_ingestion deliberately skips OpenAQ and continues with Open-Meteo; a configured but invalid/unavailable OpenAQ route is treated as a source failure.",
+        "scheduled_path": "The source is called by the Airflow ingestion DAG through ingestion.main when configured; registry membership alone does not guarantee a successful fetch."
+      },
+      "measurement_semantics": {
+        "default_fetch_endpoint": "GET /v3/sensors/{sensor_id}/measurements",
+        "default_fetch_semantics": "Original measurement value as reported by the upstream provider; period.interval and datetimeFrom/datetimeTo are retained. It is not guaranteed to be an hourly mean.",
+        "separate_hourly_endpoint": "GET /v3/sensors/{sensor_id}/hours",
+        "separate_hourly_semantics": "Hourly average/mean resource, available through a separate client method; the current fetch_all_measurements path calls /measurements, not /hours."
+      },
+      "license_policy": "The API returns provider, owner and location-level license/attribution metadata. Preserve the license records and validity dates per location; do not claim a single OpenAQ-wide license for all upstream station data."
     },
     {
       "source_id": "cams_global_forecast",
@@ -164,24 +368,30 @@
         "10m_v_wind",
         "surface_pressure"
       ],
-      "native_resolution": "0.4-degree grid; qualified pilot leads 0, 24 and 48 hours",
+      "native_resolution": "0.4-degree grid (~45 km); 3-hourly native product; 5-day published forecast length; update cycle every 12 hours (Open-Meteo documentation for the routed CAMS Global family).",
       "spatial_support": "gridded_area_aggregation",
       "evidence_status": "two bounded historical research cohorts available; response-bound retrieval/availability and run identity not retained in canonical panels",
       "operational_predictor_eligible": false,
       "training_label_eligible": false,
       "blockers": [
-        "Qualified source pilot was 26/27 governorates; Damietta lacked in-polygon grid-cell centres.",
-        "Qualified direct CAMS forecast pilot supports leads only through 48 hours; separate five-day source probe reached 120 hours but does not cover the full 5-day Cairo period boundary requirement.",
-        "Canonical panels lack verified provider availability and response-bound run metadata."
+        "Qualified direct CAMS forecast pilot supports leads only through 48 hours; the separate five-day source probe reached 120 hours but did not cover the complete five-day Cairo period-boundary requirement.",
+        "The qualified 0.4-degree gridded pilot had in-polygon cell-centre support in 26/27 governorates; Damietta was not represented. This is not a platform-wide governorate exclusion.",
+        "Canonical research panels lack verified provider availability and response-bound model-run metadata.",
+        "CAMS Global Forecast and Open-Meteo Air Quality using CAMS Global are correlated model-family routes; do not treat them as independent observations or ensemble members."
       ],
       "existing_code": [
         "scripts/qualify_cams_global_five_day_source.py",
         "07_Machine_Learning/Evaluation/forecast_vintage_archive.py"
       ],
-      "local_artifacts": [
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_global_forecast_vintage_extension_20261118_20261125_v1"
-      ],
-      "evidence_report": "docs/reports/EAQI_FIVE_DAY_SOURCE_QUALIFICATION_2026-12-10.md"
+      "evidence_report": "docs/reports/EAQI_FIVE_DAY_SOURCE_QUALIFICATION_2026-12-10.md",
+      "geographic_qualification": {
+        "evidence_as_of": "2026-12-10",
+        "qualified_governorates": 26,
+        "target_governorates": 27,
+        "excluded_from_that_grid_pilot": "Damietta",
+        "reason": "No in-polygon grid-cell centre in the qualified 0.4-degree source grid.",
+        "scope_warning": "This qualification applies only to the specified CAMS Global gridded pilot."
+      }
     },
     {
       "source_id": "noaa_gfs_forecast",
@@ -212,10 +422,8 @@
         "07_Machine_Learning/Evaluation/noaa_gfs_forecast_vintage.py",
         "07_Machine_Learning/Evaluation/noaa_gfs_spatial.py"
       ],
-      "local_artifacts": [
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/noaa_gfs_eac4_emulation_v1"
-      ],
-      "evidence_report": "docs/reports/NOAA_GFS_EAC4_EMULATION_COHORT_READINESS_2026-12-10.md"
+      "evidence_report": "docs/reports/NOAA_GFS_EAC4_EMULATION_COHORT_READINESS_2026-12-10.md",
+      "local_archive_scope": "Research archives are retained in the local project workspace; their working directories are not packaged as portable files in the public GitHub repository. Refer to the source-specific evidence report for dated cohort details."
     },
     {
       "source_id": "cams_eac4_pm_reanalysis",
@@ -250,13 +458,8 @@
         "07_Machine_Learning/Evaluation/build_eac4_reanalysis_supervised_dataset.py",
         "07_Machine_Learning/Training/train_eac4_reanalysis_research.py"
       ],
-      "local_artifacts": [
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_full_year_2024",
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_full_year_2025",
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_pm10_full_year_2024",
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_pm10_full_year_2025"
-      ],
-      "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md"
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md",
+      "local_archive_scope": "Research archives are retained in the local project workspace; their working directories are not packaged as portable files in the public GitHub repository. Refer to the source-specific evidence report for dated cohort details."
     },
     {
       "source_id": "cams_eac4_auxiliary_reanalysis",
@@ -297,13 +500,8 @@
       "existing_code": [
         "07_Machine_Learning/Evaluation/build_eac4_research_feature_candidate.py"
       ],
-      "local_artifacts": [
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_additional_single_level_2024",
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_additional_single_level_2025",
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_additional_trace_gases_level60_2024",
-        "06_Lakehouse_Storage/Analytics_Data/staging/research/cams_eac4_additional_trace_gases_level60_2025"
-      ],
-      "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md"
+      "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md",
+      "local_archive_scope": "Research archives are retained in the local project workspace; their working directories are not packaged as portable files in the public GitHub repository. Refer to the source-specific evidence report for dated cohort details."
     },
     {
       "source_id": "cams_global_analysis",
@@ -509,5 +707,16 @@
       ],
       "evidence_report": "docs/reports/ML_MULTI_SOURCE_SOURCE_AUDIT_2026-12-10.md"
     }
-  ]
+  ],
+  "review": {
+    "reviewed_on": "2026-12-25",
+    "review_scope": "Source identity, official API documentation, implemented request parameters, normalizer behavior, runtime scheduling, source eligibility, geographic coverage semantics, and license/attribution handling.",
+    "evidence_freshness": {
+      "open_meteo_api_documentation": "Reviewed against official API documentation on 2026-12-25.",
+      "openaq_inventory_snapshot": "2026-12-10T09:50:46.856339Z",
+      "openaq_inventory_refreshed_on_review_date": false,
+      "openaq_refresh_reason": "A non-empty OpenAQ API key was not available to the read-only review process. The dated inventory below must not be presented as a current live count."
+    },
+    "assurance_boundary": "Catalog consistency and documented API semantics are verified against code and provider documentation. Provider-specific availability, model-vintage binding, sensor QA/calibration, and current response completeness remain runtime evidence gates."
+  }
 }
