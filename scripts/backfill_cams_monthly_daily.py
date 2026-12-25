@@ -13,7 +13,7 @@ import requests
 from shapely.geometry import shape, Point
 from shapely import contains_xy
 
-ROOT = Path(r"D:\Projects\egypt_air_quality\Egypt-Air-Quality-Intelligence-Platform")
+ROOT = Path(__file__).resolve().parents[1]
 GEO = ROOT / "data/reference/geography/capmas_governorates_2017.geojson"
 OUT = ROOT / "data/processed/analytics_backfill/cams_global_pm25_2025-12_2026-11"
 RAW = OUT / "raw_batches"
@@ -93,10 +93,13 @@ meta_response = requests.get(
 )
 meta_response.raise_for_status()
 model_meta = meta_response.json()
-native_seconds = int(model_meta["temporal_resolution_seconds"])
-if native_seconds != 3600:
+# Open-Meteo serves this endpoint on an hourly axis. CAMS Global itself
+# is a 3-hourly native product; the API interpolates model output to 1 hour.
+api_served_seconds = int(model_meta["temporal_resolution_seconds"])
+if api_served_seconds != 3600:
     raise RuntimeError(
-        f"Provider metadata changed: temporal_resolution_seconds={native_seconds}; stop for review"
+        "Open-Meteo API-served temporal resolution changed: "
+        f"temporal_resolution_seconds={api_served_seconds}; stop for review"
     )
 
 # Reuse the eight already validated batches; fetch only the four missing batches.
@@ -331,7 +334,8 @@ manifest = {
         "source_code": "open_meteo_cams_global",
         "source_type": "model_output",
         "model": "CAMS Global",
-        "native_temporal_resolution_seconds": native_seconds,
+        "documented_native_temporal_resolution_seconds": 10800,
+        "api_served_temporal_resolution_seconds": api_served_seconds,
         "spatial_resolution": "0.4 degrees (~45 km)",
         "unit": "μg/m³",
         "note": "UTC hourly source instants are grouped by Africa/Cairo calendar day; per-cell daily means require 95% of expected local-day hours; Gold contains monthly grain only.",
