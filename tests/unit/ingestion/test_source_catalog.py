@@ -178,6 +178,35 @@ def test_open_aq_parameter_scope_and_inventory_are_snapshot_scoped():
     assert source["runtime_configuration"]["optional_when_unconfigured"] is True
 
 
+def test_live_open_meteo_probe_distinguishes_request_axis_from_non_null_forecast_coverage():
+    catalog = load_source_catalog()
+    by_id = {source["source_id"]: source for source in catalog["sources"]}
+    air_quality = by_id["open_meteo_air_quality"]["live_response_probe"]
+    weather = by_id["open_meteo_weather"]["product_characteristics"]["live_response_probe"]
+
+    assert air_quality["locations_returned"] == 27
+    assert air_quality["requested_variable_count"] == 15
+    assert air_quality["minimum_common_future_hours_all_15_variables"] == 104
+    assert air_quality["requested_forecast_days"] == 7
+    assert air_quality["missing_variable_names"] == []
+    assert weather["locations_returned"] == 27
+    assert weather["future_complete_hours_all_6_variables_per_location"] == 163
+    assert weather["returned_hourly_slots_per_location"] == 168
+
+
+def test_cams_native_and_api_served_cadence_are_not_mislabeled_as_a_conflict():
+    catalog = load_source_catalog()
+    source = next(
+        item for item in catalog["sources"] if item["source_id"] == "open_meteo_air_quality"
+    )
+    metadata = source["model_metadata_binding"]
+    assert source["product_characteristics"]["documented_native_temporal_resolution"] == "3-hourly"
+    assert "interpolated" in source["product_characteristics"]["api_response_time_axis"]
+    assert "does not contradict" in metadata["served_vs_native_cadence_semantics"]
+    assert "3600 seconds is not evidence" in metadata["served_vs_native_cadence_semantics"]
+    assert metadata["status"] == "latest_model_metadata_not_bound_to_individual_response"
+
+
 def test_geographic_exclusion_is_scoped_only_to_cams_global_grid_pilot():
     catalog = load_source_catalog()
     geography = catalog["geography"]

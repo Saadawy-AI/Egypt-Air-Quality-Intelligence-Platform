@@ -52,6 +52,8 @@ The three implemented external API adapters are not three equivalent ground-obse
 - **CAPMAS:** 27-governorate spatial reference data, not a pollution observation source.
 - **CHMESR / EEAA:** partner station data intake is registered but actual measurement deliveries remain pending.
 
+The 25 December 2026 live Open-Meteo check returned all 27 locations for both APIs. Weather had 163 complete future hourly rows across all six fields at each point. Air Quality returned all 15 requested variable names but only 104 common complete future rows across all 15 fields per point; the 7-day request is therefore not a complete 7-day AQ forecast in that observed run. CAMS latest metadata reported data_end_time=2026-12-29T13:00:00Z, but was not bound to the exact response. The 3600-second metadata value describes the hourly API output/interpolation and does not invalidate the 3-hourly native CAMS Global product specification. See [live source probe](reports/EAQI_LIVE_SOURCE_PROBE_2026-12-25.json).
+
 The 27 governorates describe EAQI's reporting scope, not complete coverage for every provider. The 26/27 result is specific to the qualified 0.4° direct CAMS Global grid pilot; it does not exclude Damietta from the platform or from other providers. Current source eligibility, response-vintage limitations and attribution rules are in the [source correction audit](reports/EAQI_SOURCE_CATALOG_CORRECTION_2026-12-25.md).
 
 ## 2. Main repository areas

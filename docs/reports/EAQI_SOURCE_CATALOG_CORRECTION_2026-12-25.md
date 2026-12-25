@@ -58,9 +58,17 @@ The API uses domains=cams_global, UTC, one past day, and a configured forecast-d
 
 us_aqi means **United States AQI**, not an Egyptian regulatory AQI. It must be labelled clearly in consumer-facing UI. Pollutant concentrations, UV Index, and AQI sub-indices remain distinct variables and units. Response hourly_units is preserved.
 
-The client's CAMS metadata endpoint is fetched separately from the Air Quality response. The metadata carries latest_model_metadata_not_bound_to_individual_response, so run initialization, availability, and temporal resolution are not an immutable response-bound vintage. Historical snapshots in this project reported a one-hour temporal-resolution value, while the published product page specifies a 3-hourly native product. This discrepancy remains explicit and unresolved; no exact per-response native cadence or run identity is claimed.
+The client's CAMS metadata endpoint is fetched separately from the Air Quality response. The metadata carries latest_model_metadata_not_bound_to_individual_response, so run initialization and availability are not immutable response-bound vintage proof.
 
-A read-only recheck on 10 December 2026 found 48 complete future hours for the seven consumed U.S.-AQI fields at all 27 configured governorate coordinates. This is a dated 48-hour result, not proof of a seven-day complete forecast or current provider availability.
+The one-hour temporal-resolution metadata does not contradict the native 3-hour CAMS Global product. Open-Meteo's Metadata API documentation explicitly says that output is interpolated to a 1-hour resolution by default even when underlying model steps are 3 or 6 hours. Thus temporal_resolution_seconds=3600 describes the hourly API-served/interpolated cadence and is not evidence that the native CAMS Global model is hourly. The exact metadata still is not bound to an individual Air Quality response.
+
+A live multi-coordinate probe on **25 December 2026 at 05:12 UTC** returned HTTP 200 for all 27 configured governorate points and all 15 requested variable names. The hourly time axis ran from 24 December 00:00 through 31 December 23:00 UTC, but only **104 common future hourly rows across all 15 Air Quality variables** were non-null at each point (104 common hours also across the seven U.S.-AQI fields). The axis extending to 31 December must therefore not be mistaken for seven days of valid forecast data.
+
+The same-time latest CAMS metadata endpoint returned: initialization 2026-12-24T12:00:00Z; availability 2026-12-24T21:51:15Z; data_end_time=2026-12-29T13:00:00Z; temporal_resolution_seconds=3600; and update interval 43,200 seconds. These metadata values were observed separately and remain unbound to the exact Air Quality response.
+
+The Weather API returned HTTP 200 for all 27 points, all six requested variables, and 168 hourly slots from 25 December 00:00 through 31 December 23:00 UTC. At the 05:00 UTC measurement boundary, 163 future rows were complete for all six variables at every point.
+
+The earlier 10 December 2026 Air Quality check had found 48 complete future hours across the seven consumed U.S.-AQI fields. The new 25 December check supersedes that as the most recent dated completeness observation; neither probe is a permanent service-level guarantee.
 
 ### 4. Open-Meteo Weather Forecast API
 
@@ -106,6 +114,8 @@ The current adapter explicitly records that provider model/run metadata is not s
 - 01_Data_Sources/Registry/catalog.py
 - 02_Data_Ingestion/Collectors/ingestion/sources/catalog.json
 - 02_Data_Ingestion/Collectors/ingestion/processors/normalizer.py
+- 02_Data_Ingestion/Collectors/ingestion/config/settings.py
+- docs/reports/EAQI_LIVE_SOURCE_PROBE_2026-12-25.json
 - tests/unit/ingestion/test_source_catalog.py
 - tests/unit/ingestion/test_provenance_metadata.py
 
@@ -113,8 +123,8 @@ The normalizer now classifies interpolation semantics using native cadence only 
 
 ## Verification
 
-- Focused source-catalog and provenance tests: **18 passed**.
-- Full ingestion unit suite: **314 passed, 9 skipped**. The 9 skipped cases require a dedicated isolated PostgreSQL identity-registry test DSN.
+- Focused source-catalog and provenance tests: **20 passed**.
+- Full ingestion unit suite after live-evidence additions: **316 passed, 9 skipped**. The 9 skipped cases require a dedicated isolated PostgreSQL identity-registry test DSN.
 - Implementation-contract regression tests: **6 passed**.
 - Ruff checks for the modified catalog validator, normalizer, and source/provenance tests: passed.
 - Portfolio Contact API tests and portfolio smoke tests: passed.
@@ -122,7 +132,7 @@ The normalizer now classifies interpolation semantics using native cadence only 
 - Portfolio CV rebuilt as a one-page PDF and visually inspected.
 - The ingestion catalog mirror is byte-for-byte identical to the canonical source catalog.
 - No live OpenAQ count is asserted for 25 December because a non-empty API key was unavailable to the read-only inventory check.
-- No provider ingestion, Kafka/Event Hubs publication, Airflow run, Databricks job, Azure mutation, or ML training was triggered by this correction.
+- The live checks were read-only direct API requests. No project ingestion pipeline, Kafka/Event Hubs publication, Airflow run, Databricks job, Azure mutation, or ML training was triggered.
 - GitHub CI and production deployment statuses are not asserted in this report until the corresponding commits are pushed and their runs/deployments are inspected.
 
 ## Official provider references
@@ -130,5 +140,6 @@ The normalizer now classifies interpolation semantics using native cadence only 
 - OpenAQ API v3 measurements: https://docs.openaq.org/resources/measurements
 - OpenAQ locations and provider/owner/license metadata: https://docs.openaq.org/resources/locations
 - Open-Meteo Air Quality API: https://open-meteo.com/en/docs/air-quality-api
+- Open-Meteo model metadata semantics: https://open-meteo.com/en/docs/model-updates
 - Open-Meteo Weather Forecast API: https://open-meteo.com/en/docs
 - Creative Commons Attribution 4.0: https://creativecommons.org/licenses/by/4.0/

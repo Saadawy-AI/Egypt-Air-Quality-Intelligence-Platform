@@ -1,0 +1,79 @@
+{
+  "observed_at_utc": "2026-12-25T05:12:45Z",
+  "api_response_date_header": "Fri, 25 Dec 2026 05:12:45 GMT",
+  "target_governorates": 27,
+  "air_quality": {
+    "http_status": 200,
+    "locations_returned": 27,
+    "requested_variable_count": 15,
+    "returned_variable_names_count": 15,
+    "missing_variable_names": [],
+    "requested_forecast_days": 7,
+    "time_axis_first_utc": "2026-12-24T00:00",
+    "time_axis_last_utc": "2026-12-31T23:00",
+    "returned_hourly_interval_seconds": [
+      3600
+    ],
+    "minimum_common_future_hours_all_15_variables": 104,
+    "minimum_common_future_hours_all_7_us_aqi_fields": 104,
+    "all_27_governorates_have_same_minimum_complete_future_hours": true,
+    "per_variable_minimum_future_non_null_hours": {
+      "pm10": 104,
+      "pm2_5": 104,
+      "carbon_monoxide": 104,
+      "nitrogen_dioxide": 104,
+      "sulphur_dioxide": 104,
+      "ozone": 104,
+      "dust": 104,
+      "uv_index": 104,
+      "us_aqi": 105,
+      "us_aqi_pm2_5": 105,
+      "us_aqi_pm10": 105,
+      "us_aqi_nitrogen_dioxide": 104,
+      "us_aqi_carbon_monoxide": 105,
+      "us_aqi_ozone": 105,
+      "us_aqi_sulphur_dioxide": 104
+    },
+    "interpretation": "Although the response time axis covers the requested 7-day calendar window, only 104 future hourly rows per governorate were non-null for all 15 requested variables at this probe time. The 7-day request must not be reported as a 7-day complete AQ forecast."
+  },
+  "weather": {
+    "http_status": 200,
+    "locations_returned": 27,
+    "requested_variable_count": 6,
+    "returned_variable_names_count": 6,
+    "missing_variable_names": [],
+    "requested_forecast_days": 7,
+    "time_axis_first_utc": "2026-12-25T00:00",
+    "time_axis_last_utc": "2026-12-31T23:00",
+    "returned_hourly_interval_seconds": [
+      3600
+    ],
+    "returned_hourly_slots_per_location": 168,
+    "future_complete_hours_all_6_variables_per_location": 163,
+    "all_27_governorates_complete": true,
+    "per_variable_future_non_null_hours": {
+      "temperature_2m": 163,
+      "relative_humidity_2m": 163,
+      "wind_speed_10m": 163,
+      "wind_direction_10m": 163,
+      "surface_pressure": 163,
+      "precipitation": 163
+    }
+  },
+  "cams_latest_metadata": {
+    "http_status": 200,
+    "observed_at_utc": "2026-12-25T05:11:44Z",
+    "last_run_initialisation_time_utc": "2026-12-24T12:00:00Z",
+    "last_run_availability_time_utc": "2026-12-24T21:51:15Z",
+    "data_end_time_utc": "2026-12-29T13:00:00Z",
+    "temporal_resolution_seconds": 3600,
+    "update_interval_seconds": 43200,
+    "binding_status": "latest_model_metadata_not_bound_to_individual_response",
+    "interpretation": "The latest-model metadata endpoint is a separate provider observation and is not immutably tied to either exact Air Quality response. The Open-Meteo metadata documentation says model data are interpolated to 1-hour resolution by default even when the underlying model has 3- or 6-hour steps; therefore 3600 seconds is not evidence that the underlying CAMS model is natively hourly."
+  },
+  "openaq": {
+    "status": "not_run",
+    "reason": "No non-empty OPENAQ_API_KEY was present in the project environment or .env during this review. The key value was never emitted.",
+    "last_qualified_inventory_snapshot_utc": "2026-12-10T09:50:46Z"
+  }
+}

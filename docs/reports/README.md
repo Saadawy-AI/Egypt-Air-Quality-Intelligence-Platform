@@ -2,7 +2,11 @@
 
 Dated reports are retained as an evidence trail. Versioned V1–V9 and timestamped files record distinct audit iterations; they are not disposable duplicates.
 
-Indexed files: **134** (.md and .json; excludes this index file).
+Indexed files: **135** (.md and .json; excludes this index file).
+
+## Live source response probe
+
+- [EAQI_LIVE_SOURCE_PROBE_2026-12-25.json](EAQI_LIVE_SOURCE_PROBE_2026-12-25.json)
 
 ## Source catalog and provider semantics correction
 

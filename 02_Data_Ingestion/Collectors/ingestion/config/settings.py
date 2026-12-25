@@ -55,8 +55,10 @@ class Settings:
         "https://openmeteo.s3.amazonaws.com/data/cams_global/static/meta.json",
     )
 
-    # Both providers are requested for the full approved user-facing horizon.
-    # Air Quality API supports up to 7 forecast days; Weather supports more.
+    # Request the configured horizon from both APIs. This setting does not
+    # guarantee that every source/variable has non-null values for all days:
+    # validate the returned timestamps and per-variable completeness.
+    # Air Quality API accepts up to 7 days; Weather supports longer horizons.
     OPEN_METEO_FORECAST_DAYS = int(os.getenv("OPEN_METEO_FORECAST_DAYS", "7"))
     if not 1 <= OPEN_METEO_FORECAST_DAYS <= 7:
         raise ValueError("OPEN_METEO_FORECAST_DAYS must be between 1 and 7")

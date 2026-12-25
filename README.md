@@ -72,6 +72,8 @@ EAQI deliberately separates physical station measurements from atmospheric-model
 
 The platform scope is 27 governorates; provider coverage is product-specific. A 10 December 2026 Open-Meteo AQ recheck found 48 complete future hours for the seven consumed U.S.-AQI fields at all 27 configured coordinates. The qualified direct CAMS Global gridded pilot covered 26/27 governorates, with no in-polygon grid-cell centre in Damietta for that particular 0.4° grid; this does not remove Damietta from the platform. The latest qualified OpenAQ inventory (10 December 2026) had zero sensors approved as ground-truth labels and must be treated as a historical snapshot, not a current live inventory.
 
+A live Open-Meteo probe on 25 December 2026 returned HTTP 200 for all 27 governorate coordinates. Weather returned 163 complete future hours for all six configured fields. Air Quality returned the 15 requested variable names, but only 104 common future hours were non-null across all 15 fields at each point; it is not a seven-day complete AQ feed at that observation time. The latest CAMS metadata reported data_end_time=2026-12-29T13:00:00Z but was not bound to the exact response. See the [live source probe](docs/reports/EAQI_LIVE_SOURCE_PROBE_2026-12-25.json).
+
 No current source is approved as a new operational PIT predictor or training label in the 25 December 2026 source review. See the detailed [source correction audit](docs/reports/EAQI_SOURCE_CATALOG_CORRECTION_2026-12-25.md) and the versioned [source catalog](01_Data_Sources/Registry/catalog.json).
 
 ## 📊 Products and release status
